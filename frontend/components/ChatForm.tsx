@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { Send, CheckCircle, FileText, Search, Upload, Clock, Coins, Download, RefreshCw } from "lucide-react";
 
 interface FormField {
@@ -532,6 +533,13 @@ export function SubmissionResult({ numero_suivi, delai, lieu_retrait, langue, pd
             <p className="text-xs font-bold text-gray-800">{delai}</p>
           </div>
         </div>
+
+        {/* Lien suivi */}
+        <Link href={`/suivi?ref=${numero_suivi}`}
+          className="w-full flex items-center justify-center gap-2 py-2.5 bg-blue-50 border border-blue-200 text-[#1F5C99] rounded-xl text-sm font-semibold hover:bg-blue-100 transition">
+          <Search className="w-4 h-4" />
+          {isWolof ? "Topp sa demande en ligne" : "Suivre ma demande en ligne"}
+        </Link>
 
         {/* Bouton PDF */}
         <button
