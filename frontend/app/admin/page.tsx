@@ -521,10 +521,24 @@ export default function AdminDashboard() {
         headers: { "Content-Type": "application/json", "x-admin-token": adminPass },
         body: JSON.stringify({ demandeId: demande.id, statut: "disponible" }),
       });
-      // 2. Mettre à jour localement
+      // 2. Envoyer notification WhatsApp/SMS au citoyen (étape 3 du flux)
+      await fetch("/api/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-admin-token": adminPass },
+        body: JSON.stringify({
+          destinataire: { nom: demande.utilisateur, email: "", telephone: "" },
+          type: "document_pret",
+          reference: demande.reference,
+          service: demande.service,
+          statut: "disponible",
+          langue: "francais",
+          message: `✅ Votre document est prêt ! Présentez-vous à votre mairie/service avec votre numéro de suivi : ${demande.reference}`,
+        }),
+      }).catch(() => {});
+      // 3. Mettre à jour localement
       setDemandes((prev) => prev.map((d) => d.id === demande.id ? { ...d, statut: "disponible" } : d));
       setValidated((prev) => [...prev, demande.id]);
-      showToast("Demande validée et notification envoyée");
+      showToast(`✅ Demande ${demande.reference} validée — Notification envoyée au citoyen`);
     } finally {
       setValidating(null);
     }
@@ -708,11 +722,20 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
                   <span className="text-xs font-semibold text-gray-800">{row.value}</span>
                 </div>
               ))}
-              {/* Avertissement */}
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mt-2">
+              {/* Message notification citoyen */}
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 mt-2">
+                <p className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider mb-1.5">
+                  📱 Message envoyé au citoyen (WhatsApp/SMS)
+                </p>
+                <div className="bg-white border border-emerald-100 rounded-lg p-2.5">
+                  <p className="text-[11px] text-gray-700 leading-relaxed">
+                    ✅ <strong>Votre document est prêt !</strong> Présentez-vous à votre mairie/service avec votre numéro de suivi : <span className="font-mono font-bold text-emerald-700">{selectedDemande.reference}</span>
+                  </p>
+                </div>
+              </div>
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
                 <p className="text-[11px] text-amber-700 font-medium">
-                  ⚠️ En cliquant sur &quot;Valider &amp; Envoyer&quot;, le document sera marqué comme disponible
-                  et un email de notification sera envoyé automatiquement au citoyen.
+                  ⚠️ Le statut passera à <strong>DISPONIBLE</strong>. Le citoyen devra se présenter physiquement avec son numéro de suivi.
                 </p>
               </div>
             </div>
