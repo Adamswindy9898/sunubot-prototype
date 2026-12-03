@@ -274,7 +274,35 @@ export default function Home() {
   const [showServices, setShowServices] = useState(true);
   const [selectedLang, setSelectedLang] = useState<"auto" | "wolof" | "francais">("auto");
   const [currentLangue, setCurrentLangue] = useState<string>("francais");
+  const [placeholderIdx, setPlaceholderIdx] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const PLACEHOLDERS_FR = [
+    "Je veux mon acte de naissance...",
+    "Comment obtenir un NINEA ?",
+    "Dama begg bind ci CNSS...",
+    "Suivre ma demande DEM-2024-001...",
+    "Comment payer mes impôts à la DGID ?",
+    "Je veux une bourse d'études...",
+  ];
+  const PLACEHOLDERS_WO = [
+    "Dama begg sama kart becceg...",
+    "Naka laa bind ci CNSS ?",
+    "Lan mooy NINEA ?",
+    "Dama begg topp sama demande...",
+    "Naka laa feyee sama wall ci DGID ?",
+    "Dama bëgg bourse njang...",
+  ];
+
+  useEffect(() => {
+    if (messages.length > 0) return;
+    const total = PLACEHOLDERS_FR.length;
+    const timer = setInterval(() => {
+      setPlaceholderIdx((i) => (i + 1) % total);
+    }, 3000);
+    return () => clearInterval(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages.length]);
 
   // Auth
   const { compte, login, logout, ajouterDemande } = useAuth();
@@ -2149,7 +2177,9 @@ export default function Home() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); sendMessage(); } }}
-                placeholder={t.placeholder}
+                placeholder={messages.length === 0
+                  ? (uiLang === "wo" ? PLACEHOLDERS_WO[placeholderIdx] : PLACEHOLDERS_FR[placeholderIdx])
+                  : t.placeholder}
                 aria-label="Tapez votre message"
                 maxLength={2000}
                 className={`w-full px-4 py-3 text-sm placeholder:text-gray-400 rounded-2xl outline-none transition-all duration-200 ${darkMode ? "text-gray-100 border border-white/15 bg-white/5 focus:border-blue-400 focus:bg-white/10 focus:ring-2 focus:ring-blue-400/20" : "text-gray-900 border border-gray-200 bg-gray-50/80 focus:border-[#1F5C99] focus:bg-white focus:ring-2 focus:ring-[#1F5C99]/15 focus:shadow-lg"}`}

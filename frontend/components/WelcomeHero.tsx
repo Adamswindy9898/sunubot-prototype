@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 interface UIText {
   welcome: string;
   subtitle: string;
@@ -12,39 +14,114 @@ interface WelcomeHeroProps {
   sendMessage: (msg: string) => void;
 }
 
+function CountUp({ target, duration = 1200 }: { target: number; duration?: number }) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (target === 0) return;
+    const steps = 30;
+    const inc = target / steps;
+    let cur = 0;
+    const timer = setInterval(() => {
+      cur += inc;
+      if (cur >= target) { setCount(target); clearInterval(timer); }
+      else setCount(Math.floor(cur));
+    }, duration / steps);
+    return () => clearInterval(timer);
+  }, [target, duration]);
+  return <>{count}</>;
+}
+
 export default function WelcomeHero({ uiLang, t, sendMessage }: WelcomeHeroProps) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setVisible(true), 100); return () => clearTimeout(t); }, []);
+
+  const STATS = [
+    { value: 4,    suffix: "",    label: uiLang === "wo" ? "Serveurs MCP" : "Serveurs MCP", icon: "🔗" },
+    { value: 2,    suffix: "",    label: uiLang === "wo" ? "Langues" : "Langues",           icon: "🌍" },
+    { value: 8,    suffix: "+",   label: uiLang === "wo" ? "Services" : "Services",         icon: "⚡" },
+    { value: 24,   suffix: "/7",  label: uiLang === "wo" ? "Disponible" : "Disponible",    icon: "🕐" },
+  ];
+
+  const SERVICES = [
+    {
+      icon: "📄", label: uiLang === "wo" ? "Bind" : "S'inscrire",
+      desc: uiLang === "wo" ? "État civil, DGID, CNSS" : "État civil, DGID, CNSS",
+      message: uiLang === "wo" ? "Dama begg bind" : "Je veux m'inscrire",
+      gradient: "from-blue-500 to-blue-700", badge: null,
+    },
+    {
+      icon: "📋", label: uiLang === "wo" ? "Laaj kart" : "Acte de naissance",
+      desc: uiLang === "wo" ? "Acte naissance, mariage..." : "Acte naissance, mariage...",
+      message: uiLang === "wo" ? "Dama begg sama kart becceg" : "Je veux mon acte de naissance",
+      gradient: "from-emerald-500 to-emerald-700", badge: uiLang === "wo" ? "Jëkkël" : "Populaire",
+    },
+    {
+      icon: "🏛️", label: uiLang === "wo" ? "DGID / Wàll" : "Impôts / DGID",
+      desc: uiLang === "wo" ? "TVA, patente, NINEA" : "TVA, patente, NINEA",
+      message: uiLang === "wo" ? "Lan laa man a def ci DGID?" : "Afficher les options de la DGID",
+      gradient: "from-amber-500 to-orange-600", badge: null,
+    },
+    {
+      icon: "❤️", label: uiLang === "wo" ? "CNSS / CMU" : "CNSS / Santé",
+      desc: uiLang === "wo" ? "Allocations, retraite" : "Allocations, retraite",
+      message: uiLang === "wo" ? "Dama begg bind ci CNSS" : "Je veux m'inscrire à la CNSS",
+      gradient: "from-rose-500 to-red-600", badge: null,
+    },
+    {
+      icon: "🎓", label: uiLang === "wo" ? "Bourse njang" : "Bourse d'études",
+      desc: uiLang === "wo" ? "Université, formation" : "Université, formation",
+      message: uiLang === "wo" ? "Dama bëgg bourse njang" : "Je veux demander une bourse d'études",
+      gradient: "from-violet-500 to-purple-700", badge: uiLang === "wo" ? "Yëngël" : "Nouveau",
+    },
+    {
+      icon: "🔍", label: uiLang === "wo" ? "Topp dossier" : "Consulter dossier",
+      desc: uiLang === "wo" ? "NINEA, CNSS, suivi" : "NINEA, CNSS, suivi",
+      message: uiLang === "wo" ? "Dama begg seetal sama informations" : "Je veux consulter mon dossier",
+      gradient: "from-cyan-500 to-teal-600", badge: null,
+    },
+  ];
+
   return (
-    <div className="w-full max-w-3xl mx-auto space-y-5 animate-[fadeIn_0.6s_ease-out]">
+    <div className={`w-full max-w-3xl mx-auto space-y-4 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
+
       {/* Hero Card */}
-      <div className="relative bg-gradient-to-br from-[#0a2a4a] via-[#1F5C99] to-[#2d7cc9] rounded-3xl p-6 md:p-8 text-white shadow-2xl overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-blue-400/10 rounded-full translate-y-1/2 -translate-x-1/2 blur-2xl" />
+      <div className="relative bg-gradient-to-br from-[#0a2a4a] via-[#1F5C99] to-[#2d7cc9] rounded-3xl p-6 md:p-7 text-white shadow-2xl overflow-hidden">
+        <div className="absolute top-0 right-0 w-72 h-72 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-56 h-56 bg-blue-400/10 rounded-full translate-y-1/2 -translate-x-1/2 blur-2xl pointer-events-none" />
+
         <div className="relative">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-xl">
-              <span className="text-2xl font-black bg-gradient-to-br from-white to-blue-200 bg-clip-text text-transparent">SB</span>
+          {/* Logo + titre */}
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-xl shrink-0">
+              <span className="text-xl font-black text-white">SB</span>
             </div>
             <div>
-              <h2 className="text-2xl md:text-3xl font-black tracking-tight">{t.welcome}</h2>
-              <p className="text-sm text-white/70 mt-0.5">{t.subtitle}</p>
+              <h2 className="text-xl md:text-2xl font-black tracking-tight leading-tight">{t.welcome}</h2>
+              <p className="text-xs text-white/60 mt-0.5">{t.subtitle}</p>
+            </div>
+            {/* Badge live */}
+            <div className="ml-auto flex items-center gap-1.5 bg-green-500/20 border border-green-400/30 px-3 py-1.5 rounded-xl">
+              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+              <span className="text-[10px] text-green-300 font-semibold">En ligne</span>
             </div>
           </div>
-          <p className="text-sm text-white/80 leading-relaxed max-w-lg mb-5">
+
+          <p className="text-xs text-white/70 leading-relaxed max-w-lg mb-4">
             {uiLang === "wo"
-              ? "Plateforme bii day la dimbalé ci demarches administratives yi, ci Wolof walla ci Français."
-              : "Plateforme intelligente de services administratifs pour les citoyens sénégalais. Inscrivez-vous, demandez vos documents ou consultez votre dossier."}
+              ? "Plateforme bi day la dimbalé ci demarches administratives yi — ci Wolof walla ci Français, 24h/24."
+              : "Plateforme intelligente pour les démarches administratives au Sénégal — en Français ou Wolof, sans file d'attente."}
           </p>
-          <div className="grid grid-cols-4 gap-3">
-            {[
-              { value: "4", label: "Serveurs MCP", icon: "🔗" },
-              { value: "2", label: "Langues", icon: "🌍" },
-              { value: "8+", label: "Services", icon: "⚡" },
-              { value: "24/7", label: "Disponible", icon: "🕐" },
-            ].map((stat, i) => (
-              <div key={i} className="text-center bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/10">
-                <span className="text-lg block mb-0.5">{stat.icon}</span>
-                <p className="text-xl font-black">{stat.value}</p>
-                <p className="text-[9px] text-white/60 uppercase tracking-wider font-semibold">{stat.label}</p>
+
+          {/* Stats avec compteurs animés */}
+          <div className="grid grid-cols-4 gap-2">
+            {STATS.map((stat, i) => (
+              <div key={i} className="text-center bg-white/10 backdrop-blur-sm rounded-xl p-2.5 border border-white/10 hover:bg-white/15 transition-all">
+                <span className="text-base block mb-0.5">{stat.icon}</span>
+                <p className="text-lg font-black tabular-nums">
+                  {visible ? <CountUp target={stat.value} duration={1000 + i * 200} /> : 0}
+                  {stat.suffix}
+                </p>
+                <p className="text-[8px] text-white/50 uppercase tracking-wider font-semibold leading-tight">{stat.label}</p>
               </div>
             ))}
           </div>
@@ -53,72 +130,54 @@ export default function WelcomeHero({ uiLang, t, sendMessage }: WelcomeHeroProps
 
       {/* Services Grid */}
       <div>
-        <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-          <span className="w-6 h-0.5 bg-[#1F5C99] rounded-full" />
-          {uiLang === "wo" ? "Lan ngay soxla ?" : "Que souhaitez-vous faire ?"}
-        </h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {[
-            {
-              icon: "📄", label: uiLang === "wo" ? "Bind" : "S'inscrire",
-              desc: uiLang === "wo" ? "État civil, DGID, CNSS" : "État civil, DGID, CNSS",
-              message: uiLang === "wo" ? "Dama begg bind" : "Je veux m'inscrire",
-              gradient: "from-blue-500 to-blue-700", ring: "ring-blue-200",
-            },
-            {
-              icon: "📋", label: uiLang === "wo" ? "Laaj kart" : "Demander un document",
-              desc: uiLang === "wo" ? "Acte naissance, mariage..." : "Acte naissance, mariage...",
-              message: uiLang === "wo" ? "Dama begg sama kart becceg" : "Je veux mon acte de naissance",
-              gradient: "from-emerald-500 to-emerald-700", ring: "ring-emerald-200",
-            },
-            {
-              icon: "🏛️", label: uiLang === "wo" ? "DGID / Wàll" : "Impôts / DGID",
-              desc: uiLang === "wo" ? "TVA, patente, NINEA" : "TVA, patente, NINEA",
-              message: uiLang === "wo" ? "Lan laa man a def ci DGID?" : "Afficher les options de la DGID",
-              gradient: "from-amber-500 to-orange-600", ring: "ring-amber-200",
-            },
-            {
-              icon: "❤️", label: uiLang === "wo" ? "CNSS / CMU" : "CNSS / Santé",
-              desc: uiLang === "wo" ? "Allocations, retraite" : "Allocations, retraite",
-              message: uiLang === "wo" ? "Dama begg bind ci CNSS" : "Je veux m'inscrire à la CNSS",
-              gradient: "from-rose-500 to-red-600", ring: "ring-rose-200",
-            },
-            {
-              icon: "🎓", label: uiLang === "wo" ? "Bourse njang" : "Bourse d'études",
-              desc: uiLang === "wo" ? "Université, formation" : "Université, formation",
-              message: uiLang === "wo" ? "Dama bëgg bourse njang" : "Je veux demander une bourse d'études",
-              gradient: "from-violet-500 to-purple-700", ring: "ring-violet-200",
-            },
-            {
-              icon: "🔍", label: uiLang === "wo" ? "Seetal dossier" : "Consulter dossier",
-              desc: uiLang === "wo" ? "NINEA, CNSS, suivi" : "NINEA, CNSS, suivi",
-              message: uiLang === "wo" ? "Dama begg seetal sama informations" : "Je veux consulter mon dossier",
-              gradient: "from-cyan-500 to-teal-600", ring: "ring-cyan-200",
-            },
-          ].map((item, i) => (
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+            <span className="w-5 h-0.5 bg-[#1F5C99] rounded-full" />
+            {uiLang === "wo" ? "Lan ngay soxla ?" : "Que souhaitez-vous faire ?"}
+          </h3>
+          <span className="text-[9px] text-gray-400">{uiLang === "wo" ? "Teral ci bouton bi" : "Cliquez pour commencer"} →</span>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
+          {SERVICES.map((item, i) => (
             <button
               key={i}
               onClick={() => sendMessage(item.message)}
-              className={`group relative bg-gradient-to-br ${item.gradient} rounded-2xl p-4 text-white text-left transition-all duration-300 shadow-lg hover:shadow-2xl hover:-translate-y-1 hover:scale-[1.02] ring-1 ${item.ring} ring-opacity-0 hover:ring-opacity-50`}
+              className={`group relative bg-gradient-to-br ${item.gradient} rounded-2xl p-3.5 text-white text-left transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-1 hover:scale-[1.02]`}
+              style={{ animationDelay: `${i * 80}ms` }}
             >
+              {/* Hover overlay */}
               <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 rounded-2xl transition-all duration-300" />
+              {/* Badge */}
+              {item.badge && (
+                <span className="absolute top-2 right-2 text-[8px] font-black bg-white/25 px-1.5 py-0.5 rounded-full border border-white/30 leading-tight">
+                  {item.badge}
+                </span>
+              )}
               <div className="relative">
-                <span className="text-2xl block mb-2">{item.icon}</span>
-                <p className="text-sm font-bold leading-tight">{item.label}</p>
-                <p className="text-[10px] text-white/70 mt-1 leading-tight">{item.desc}</p>
+                <span className="text-xl block mb-1.5 group-hover:scale-110 transition-transform duration-200">{item.icon}</span>
+                <p className="text-xs font-bold leading-tight">{item.label}</p>
+                <p className="text-[9px] text-white/60 mt-0.5 leading-tight">{item.desc}</p>
               </div>
+              {/* Arrow on hover */}
+              <span className="absolute bottom-2.5 right-3 text-white/0 group-hover:text-white/60 transition-all duration-200 text-xs">→</span>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Hint + tech compact */}
-      <div className="flex items-center justify-between bg-white/60 backdrop-blur-sm rounded-2xl border border-gray-200/60 px-4 py-3 shadow-sm">
-        <p className="text-[11px] text-gray-400 italic">{t.hint}</p>
-        <div className="flex items-center gap-1.5 shrink-0">
-          {["mBERT", "Mistral", "MCP", "Wolof"].map((tech) => (
-            <span key={tech} className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-50 border border-blue-100 text-blue-600">
-              {tech}
+      {/* Hint bar compacte */}
+      <div className="flex items-center justify-between bg-white/60 backdrop-blur-sm rounded-2xl border border-gray-200/60 px-4 py-2.5 shadow-sm">
+        <p className="text-[10px] text-gray-400 italic">{t.hint}</p>
+        <div className="flex items-center gap-1 shrink-0">
+          {[
+            { label: "mBERT", color: "text-blue-600 bg-blue-50 border-blue-100" },
+            { label: "Mistral", color: "text-amber-600 bg-amber-50 border-amber-100" },
+            { label: "MCP", color: "text-purple-600 bg-purple-50 border-purple-100" },
+            { label: "Wolof", color: "text-green-600 bg-green-50 border-green-100" },
+          ].map((tech) => (
+            <span key={tech.label} className={`text-[8px] font-bold px-1.5 py-0.5 rounded-full border ${tech.color}`}>
+              {tech.label}
             </span>
           ))}
         </div>
