@@ -643,9 +643,9 @@ export function SuiviDemande({ numeroDemande, langue }: SuiviDemandeProps) {
   };
 
   useEffect(() => {
-    fetchSuivi();
+    const timer = setTimeout(() => fetchSuivi(), 0);
     const interval = setInterval(fetchSuivi, 30000);
-    return () => clearInterval(interval);
+    return () => { clearTimeout(timer); clearInterval(interval); };
   }, []); // eslint-disable-line
 
   const ETAPES = [

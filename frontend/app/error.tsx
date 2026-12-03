@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -24,12 +25,12 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
           >
             Réessayer
           </button>
-          <a
+          <Link
             href="/"
             className="border border-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition"
           >
             Accueil
-          </a>
+          </Link>
         </div>
         <p className="text-[10px] text-gray-400 mt-6">
           SunuBot — Mémoire M2 IA — Université de Thiès

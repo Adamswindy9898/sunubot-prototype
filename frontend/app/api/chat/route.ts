@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
   // Rate limiting : 30 requetes/minute par IP
   const { rateLimit } = await import("@/lib/rate-limit");
   const ip = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown";
-  const { allowed, remaining } = rateLimit(`chat:${ip}`, 30, 60_000);
+  const { allowed, remaining: _remaining } = rateLimit(`chat:${ip}`, 30, 60_000);
   if (!allowed) {
     return NextResponse.json(
       { error: "Trop de requêtes. Veuillez patienter une minute." },

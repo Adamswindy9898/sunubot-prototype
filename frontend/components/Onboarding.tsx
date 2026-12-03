@@ -36,9 +36,12 @@ export default function Onboarding() {
   const [lang, setLang] = useState<"fr" | "wo">("fr");
 
   useEffect(() => {
-    if (!localStorage.getItem("sunubot-onboarded")) {
-      setShow(true);
-    }
+    const timer = setTimeout(() => {
+      if (!localStorage.getItem("sunubot-onboarded")) {
+        setShow(true);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const close = () => {

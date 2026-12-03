@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import {
   Users, FileText, Server, Activity, Bell, LogOut, Shield,
   TrendingUp, CheckCircle, Clock, AlertTriangle, RefreshCw,
-  MessageSquare, MapPin, Download, Eye, Star, Search
+  MessageSquare, Download, Eye, Star, Search
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -444,37 +444,47 @@ export default function AdminDashboard() {
     return () => clearInterval(interval);
   }, [isAuthed]);
 
-  // Auth admin simplifiée
+  // Auth admin
   if (!isAuthed) {
     return (
-      <div className="min-h-screen bg-[#f5f7fa] flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-8">
-          <div className="text-center mb-6">
-            <div className="w-14 h-14 bg-[#1F5C99] rounded-2xl flex items-center justify-center mx-auto mb-3">
-              <Shield className="w-7 h-7 text-white" />
+      <div className="min-h-screen bg-gradient-to-br from-[#0a2a4a] via-[#1F5C99] to-[#0f3d6e] flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-50 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-blue-400/10 rounded-full translate-y-1/2 -translate-x-1/2 blur-2xl pointer-events-none" />
+
+        <div className="relative bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl w-full max-w-sm p-8 border border-white/20">
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
+              <Shield className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-xl font-bold text-gray-800">Administration SunuBot</h1>
-            <p className="text-sm text-gray-500 mt-1">Accès réservé aux administrateurs</p>
+            <h1 className="text-2xl font-black text-white tracking-tight">Administration</h1>
+            <p className="text-sm text-white/60 mt-1">SunuBot — Accès sécurisé</p>
           </div>
           <div className="space-y-3">
             <input type="password" value={adminPass} onChange={(e) => setAdminPass(e.target.value)}
-              placeholder="Mot de passe admin"
+              placeholder="Mot de passe administrateur"
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   if (adminPass === "admin2024" || adminPass === "sunubot-admin") setIsAuthed(true);
-                  else setAuthError("Mot de passe incorrect. (admin2024)");
+                  else setAuthError("Mot de passe incorrect");
                 }
               }}
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#1F5C99]" />
-            {authError && <p className="text-xs text-red-600">{authError}</p>}
+              className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-white/50 focus:bg-white/15 transition" />
+            {authError && (
+              <div className="flex items-center gap-2 text-xs text-red-300 bg-red-500/20 border border-red-400/30 rounded-lg px-3 py-2">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {authError}
+              </div>
+            )}
             <button onClick={() => {
               if (adminPass === "admin2024" || adminPass === "sunubot-admin") setIsAuthed(true);
-              else setAuthError("Mot de passe incorrect. (admin2024)");
-            }} className="w-full bg-[#1F5C99] text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-[#174a7a] transition">
+              else setAuthError("Mot de passe incorrect");
+            }} className="w-full bg-white text-[#1F5C99] py-3 rounded-xl text-sm font-black hover:bg-white/90 transition shadow-lg">
               Accéder au tableau de bord
             </button>
           </div>
-          <p className="text-center text-xs text-gray-400 mt-4">Mot de passe démo : <span className="font-mono">admin2024</span></p>
+          <p className="text-center text-[11px] text-white/40 mt-6">
+            Mot de passe démo : <span className="font-mono text-white/60">admin2024</span>
+          </p>
         </div>
       </div>
     );
@@ -617,39 +627,46 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f7fa] flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-[#f0f4f8] via-white to-[#e8f0fe] flex flex-col">
       {/* Header */}
-      <header className="bg-gradient-to-r from-[#1F5C99] to-[#174a7a] text-white px-6 py-3 flex items-center gap-3 shadow-lg">
-        <div className="w-8 h-8 bg-white/15 rounded-lg flex items-center justify-center font-bold text-xs">SB</div>
-        <div className="flex-1">
-          <h1 className="font-bold text-sm">SunuBot — Administration</h1>
-          <p className="text-white/60 text-[10px]">Tableau de bord — données temps réel (PostgreSQL 14)</p>
+      <header className="bg-gradient-to-r from-[#0a2a4a] via-[#1F5C99] to-[#0f3d6e] text-white px-6 py-4 flex items-center gap-3 shadow-2xl relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-50 pointer-events-none" />
+        <div className="relative flex items-center gap-3 flex-1">
+          <div className="w-10 h-10 bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl flex items-center justify-center shadow-lg">
+            <Shield className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h1 className="font-black text-sm tracking-tight">SunuBot — Administration</h1>
+            <p className="text-white/50 text-[10px]">Tableau de bord — PostgreSQL 14 · données temps réel</p>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] text-white/60">Mis à jour : {new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>
-          <button onClick={() => setRefreshKey((k) => k + 1)} className="p-1.5 hover:bg-white/10 rounded-lg transition" title="Rafraîchir">
-            <RefreshCw className="w-3.5 h-3.5" />
-          </button>
-          <button onClick={exporterRapportPDF} className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs transition border border-white/20">
-            <Download className="w-3.5 h-3.5" /> Rapport PDF
-          </button>
-          <button onClick={async () => {
-            const res = await fetch("/api/export/conversations", { headers: { Authorization: `Bearer ${adminPass}` } });
-            if (res.ok) { const blob = await res.blob(); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `sunubot_conversations_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url); showToast("CSV exporté avec succès"); }
-          }} className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs transition border border-white/20">
-            <Download className="w-3.5 h-3.5" /> CSV
-          </button>
+        <div className="relative flex items-center gap-2">
           {healthStatus && (
-            <span className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border ${healthStatus.status === "healthy" ? "bg-green-500/20 border-green-400/30 text-green-200" : "bg-amber-500/20 border-amber-400/30 text-amber-200"}`}>
+            <span className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold border ${healthStatus.status === "healthy" ? "bg-green-500/20 border-green-400/30 text-green-200" : "bg-amber-500/20 border-amber-400/30 text-amber-200"}`}>
               <span className={`w-2 h-2 rounded-full ${healthStatus.status === "healthy" ? "bg-green-400 animate-pulse" : "bg-amber-400"}`} />
               {healthStatus.status === "healthy" ? "Système OK" : "Dégradé"}
             </span>
           )}
-          <button onClick={() => window.location.href = "/"} className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg text-xs transition border border-white/20">
+          <span className="text-[10px] text-white/40 hidden md:block">
+            {new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+          </span>
+          <button onClick={() => setRefreshKey((k) => k + 1)} className="p-2 hover:bg-white/10 rounded-xl transition border border-white/10" title="Rafraîchir">
+            <RefreshCw className="w-3.5 h-3.5" />
+          </button>
+          <button onClick={exporterRapportPDF} className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl text-xs font-semibold transition border border-white/20">
+            <Download className="w-3.5 h-3.5" /> PDF
+          </button>
+          <button onClick={async () => {
+            const res = await fetch("/api/export/conversations", { headers: { Authorization: `Bearer ${adminPass}` } });
+            if (res.ok) { const blob = await res.blob(); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `sunubot_conversations_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url); showToast("CSV exporté avec succès"); }
+          }} className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl text-xs font-semibold transition border border-white/20">
+            <Download className="w-3.5 h-3.5" /> CSV
+          </button>
+          <button onClick={() => window.location.href = "/"} className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl text-xs font-semibold transition border border-white/20">
             <Activity className="w-3.5 h-3.5" /> SunuBot
           </button>
-          <button onClick={() => setIsAuthed(false)} className="flex items-center gap-1.5 text-white/60 hover:text-white px-2 py-1.5 text-xs transition">
-            <LogOut className="w-3.5 h-3.5" />
+          <button onClick={() => setIsAuthed(false)} className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition" title="Déconnexion">
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </header>
@@ -724,19 +741,21 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
       )}
 
       {/* Tabs */}
-      <div className="bg-white border-b border-gray-200 px-6 flex gap-1">
+      <div className="bg-white/80 backdrop-blur-sm border-b border-gray-200/80 px-6 flex gap-0.5 shadow-sm">
         {[
-          { key: "overview",  label: "Vue d'ensemble", icon: TrendingUp },
-          { key: "demandes",  label: "Demandes",       icon: FileText },
-          { key: "users",     label: "Utilisateurs",   icon: Users },
-          { key: "mcp",       label: "Serveurs MCP",   icon: Server },
+          { key: "overview",     label: "Vue d'ensemble", icon: TrendingUp },
+          { key: "demandes",     label: "Demandes",       icon: FileText },
+          { key: "users",        label: "Utilisateurs",   icon: Users },
+          { key: "mcp",          label: "Serveurs MCP",   icon: Server },
           { key: "nlp",          label: "NLP / mBERT",    icon: TrendingUp },
-          { key: "satisfaction", label: "Satisfaction",    icon: Star },
+          { key: "satisfaction", label: "Satisfaction",   icon: Star },
           { key: "logs",         label: "Journaux",       icon: Activity },
         ].map((tab) => (
           <button key={tab.key} onClick={() => setActiveTab(tab.key as typeof activeTab)}
-            className={`flex items-center gap-1.5 px-4 py-3 text-xs font-medium border-b-2 transition ${
-              activeTab === tab.key ? "border-[#1F5C99] text-[#1F5C99]" : "border-transparent text-gray-500 hover:text-gray-700"
+            className={`flex items-center gap-1.5 px-4 py-3.5 text-xs font-semibold border-b-2 transition-all ${
+              activeTab === tab.key
+                ? "border-[#1F5C99] text-[#1F5C99] bg-blue-50/50"
+                : "border-transparent text-gray-500 hover:text-[#1F5C99] hover:bg-gray-50"
             }`}>
             <tab.icon className="w-3.5 h-3.5" />
             {tab.label}
@@ -751,11 +770,11 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
           <div className="space-y-6">
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
               {statCards.map((s, i) => (
-                <div key={i} className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition">
-                  <div className={`w-8 h-8 ${s.bg} rounded-lg flex items-center justify-center mb-2`}>
+                <div key={i} className="bg-white rounded-2xl border border-gray-200/80 p-4 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 group">
+                  <div className={`w-9 h-9 ${s.bg} rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
                     <s.icon className={`w-4 h-4 ${s.color}`} />
                   </div>
-                  <p className="text-2xl font-bold text-gray-800">{s.value}</p>
+                  <p className="text-2xl font-black text-gray-800">{s.value}</p>
                   <p className="text-[11px] text-gray-500 mt-0.5">{s.label}</p>
                   {s.trend && <p className={`text-[10px] mt-1 ${s.color}`}>{s.trend}</p>}
                 </div>
@@ -1115,7 +1134,7 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
                       {srv.status}
                     </span>
                   </div>
-                  <MapPin className="w-4 h-4 text-gray-300" />
+                  <Server className="w-4 h-4 text-gray-300" />
                 </div>
                 <div className="grid grid-cols-3 gap-4">
                   <div className="bg-gray-50 rounded-lg p-3 text-center">

@@ -22,21 +22,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Restaurer la session au démarrage
   useEffect(() => {
     const savedToken = localStorage.getItem("sunubot_token");
     if (savedToken) {
-      setToken(savedToken);
-      fetch("/api/auth/me", {
-        headers: { Authorization: `Bearer ${savedToken}` },
-      })
-        .then((r) => r.json())
-        .then((data) => {
-          if (data.success) setCompte(data.compte);
-          else { localStorage.removeItem("sunubot_token"); setToken(null); }
-        })
-        .catch(() => { localStorage.removeItem("sunubot_token"); setToken(null); })
-        .finally(() => setIsLoading(false));
+      const restoreSession = async () => {
+        try {
+          const r = await fetch("/api/auth/me", {
+            headers: { Authorization: `Bearer ${savedToken}` },
+          });
+          const data = await r.json();
+          if (data.success) {
+            setToken(savedToken);
+            setCompte(data.compte);
+          } else {
+            localStorage.removeItem("sunubot_token");
+          }
+        } catch {
+          localStorage.removeItem("sunubot_token");
+        } finally {
+          setIsLoading(false);
+        }
+      };
+      restoreSession();
     } else {
       // Vérifier le cookie httpOnly via /api/auth/me
       fetch("/api/auth/me")

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useCallback } from "react";
 import { Mic, MicOff, Volume2, VolumeX, Loader2 } from "lucide-react";
 
 // Déclarations pour la Web Speech API (non incluses dans lib TypeScript par défaut)
@@ -40,15 +40,13 @@ interface VoiceInputProps {
 export default function VoiceInput({ onTranscript, langue, disabled }: VoiceInputProps) {
   const [isListening, setIsListening] = useState(false);
   const [interim, setInterim] = useState("");
-  const [supported, setSupported] = useState(true);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
-
-  useEffect(() => {
+  const [supported] = useState(() => {
     if (typeof window !== "undefined") {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) setSupported(false);
+      return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
     }
-  }, []);
+    return true;
+  });
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
 
   const stopListening = useCallback(() => {
     recognitionRef.current?.stop();

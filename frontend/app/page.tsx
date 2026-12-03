@@ -10,6 +10,8 @@ import VoiceInput, { TTSButton, TranslationHint } from "@/components/VoiceInput"
 import GeoMap from "@/components/GeoMap";
 import SatisfactionForm from "@/components/SatisfactionForm";
 import Onboarding from "@/components/Onboarding";
+import Sidebar from "@/components/Sidebar";
+import WelcomeHero from "@/components/WelcomeHero";
 
 interface Message {
   id: string;
@@ -18,6 +20,9 @@ interface Message {
   langue?: string;
   tools_used?: string[];
   timestamp: Date;
+  confiance?: number;
+  mode?: string;
+  domaine?: string;
   // Composants interactifs
   component?: "form" | "citizen_info" | "submission_result" | "search" | "doc_choice" | "menu_choice" | "suivi";
   componentData?: Record<string, unknown>;
@@ -279,10 +284,18 @@ export default function Home() {
   const [showSatisfaction, setShowSatisfaction] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [nlpMode, setNlpMode] = useState<string | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("sunubot-dark");
     if (saved === "true") setDarkMode(true);
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/health").then(r => r.json()).then(d => {
+      const detail = d?.services?.nlp?.detail;
+      if (detail) setNlpMode(detail);
+    }).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -314,7 +327,9 @@ export default function Home() {
   };
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length > 0) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   }, [messages]);
 
   useEffect(() => {
@@ -1718,6 +1733,9 @@ export default function Home() {
       // Reponse normale du chatbot
       addAssistantMessage(data.response, {
         tools_used: data.tools_used,
+        confiance: data.confiance,
+        mode: data.nlp_mode,
+        domaine: data.domaine,
       });
     } catch {
       addAssistantMessage("Desole, une erreur est survenue. Veuillez reessayer.");
@@ -1858,13 +1876,6 @@ export default function Home() {
   const uiLang = selectedLang === "wolof" ? "wo" : selectedLang === "francais" ? "fr" : (currentLangue === "wolof" ? "wo" : "fr");
   const t = UI_TEXT[uiLang];
 
-  const MCP_SERVERS = [
-    { name: "Etat Civil", color: "bg-blue-500", status: "En ligne" },
-    { name: "DGID", color: "bg-amber-500", status: "En ligne" },
-    { name: "Wolof NLP", color: "bg-purple-500", status: "En ligne" },
-    { name: "Formulaires", color: "bg-orange-500", status: "En ligne" },
-  ];
-
   return (
     <div className={`flex flex-col h-screen transition-colors duration-300 ${darkMode ? "bg-[#1a1a2e] text-gray-100" : "bg-[#f0f7f4]"}`} role="application" aria-label="SunuBot — Assistant administratif du Sénégal">
       {/* Skip to content */}
@@ -1872,17 +1883,20 @@ export default function Home() {
         Aller au chat
       </a>
       {/* Header */}
-      <header role="banner" aria-label="Navigation SunuBot" className={`${darkMode ? "bg-gradient-to-r from-[#0d1b2a] via-[#1b2838] to-[#0d1b2a] border-b border-white/10" : "bg-gradient-to-r from-[#1F5C99] via-[#1a54a0] to-[#0f3d6e]"} text-white px-5 py-3.5 shadow-xl flex items-center gap-3`}>
+      <header role="banner" aria-label="Navigation SunuBot" className={`${darkMode ? "bg-gradient-to-r from-[#0d1b2a] via-[#1b2838] to-[#0d1b2a] border-b border-white/10" : "bg-gradient-to-r from-[#0a2a4a] via-[#1F5C99] to-[#0f3d6e]"} text-white px-5 py-3 shadow-2xl flex items-center gap-3 backdrop-blur-xl relative overflow-hidden`}>
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-50 pointer-events-none" />
         {/* Logo */}
-        <div className="w-10 h-10 rounded-2xl bg-white/20 border border-white/30 ring-2 ring-white/20 flex items-center justify-center font-black text-sm shadow-inner">
-          SB
+        <div className="relative w-11 h-11 rounded-2xl bg-white/15 border border-white/25 ring-2 ring-white/15 flex items-center justify-center font-black text-sm shadow-lg backdrop-blur-sm">
+          <span className="bg-gradient-to-br from-white to-blue-200 bg-clip-text text-transparent text-base">SB</span>
+          <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-[#1F5C99] animate-pulse" />
         </div>
-        <div className="flex-1 min-w-0">
-          <h1 className="font-black text-base tracking-tight flex items-center gap-1.5">
-            🇸🇳 SunuBot
-            <span className="text-[9px] bg-white/15 border border-white/20 px-1.5 py-0.5 rounded-full font-medium hidden sm:inline">M2 IA</span>
+        <div className="relative flex-1 min-w-0">
+          <h1 className="font-black text-lg tracking-tight flex items-center gap-2">
+            <span className="bg-gradient-to-r from-white via-blue-100 to-white bg-clip-text text-transparent">SunuBot</span>
+            <span className="text-[9px] bg-white/15 border border-white/20 px-2 py-0.5 rounded-full font-semibold hidden sm:inline tracking-wider">🇸🇳 Sénégal</span>
+            <span className="text-[8px] bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 px-1.5 py-0.5 rounded-full font-semibold hidden md:inline">v2.0</span>
           </h1>
-          <span className="text-[10px] text-white/70 truncate block">{t.subtitle}</span>
+          <span className="text-[10px] text-white/60 truncate block">{t.subtitle}</span>
         </div>
         <div className="flex items-center gap-1.5">
           {/* Badge MCP */}
@@ -1999,233 +2013,78 @@ export default function Home() {
 
       {/* Body : Sidebar + Chat */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar */}
-        <aside className={`w-[240px] ${darkMode ? "bg-[#1e1e36] border-r border-white/10" : "bg-white border-r border-gray-200"} flex-shrink-0 overflow-y-auto hidden md:flex flex-col`}>
-          {/* MCP Servers */}
-          <div className="p-3 border-b border-gray-100 bg-gradient-to-b from-green-50/50 to-white">
-            <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold mb-2">
-              {uiLang === "wo" ? "Serveurs MCP yi" : "Serveurs MCP"}
-            </p>
-            {MCP_SERVERS.map((srv, i) => (
-              <div key={i} className="flex items-center gap-2 px-2 py-1.5 rounded-md border border-gray-100 mb-1 hover:border-green-200 hover:bg-blue-50/50 transition-all duration-200">
-                <span className={`w-2 h-2 rounded-full ${srv.color}`} />
-                <span className="text-[11px] font-medium text-gray-700 flex-1">{srv.name}</span>
-                <span className="text-[9px] text-green-600 font-medium">{srv.status}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Bouton carte géo */}
-          <div className="p-3 border-b border-gray-100">
-            <button
-              onClick={() => setShowMap(true)}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition text-left"
-            >
-              <span className="text-base">🗺️</span>
-              <div>
-                <p className="text-[11px] font-semibold text-emerald-800">
-                  {uiLang === "wo" ? "Carte yi" : "Carte des services"}
-                </p>
-                <p className="text-[9px] text-emerald-600">
-                  {uiLang === "wo" ? "Mairies, CNSS, Impôts..." : "Mairies, CNSS, Impôts..."}
-                </p>
-              </div>
-            </button>
-          </div>
-
-          {/* Raccourcis services */}
-          <div className="p-3 border-b border-gray-100 flex-1 overflow-y-auto">
-            <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold mb-2">
-              {uiLang === "wo" ? "Ndimbal yu gaw" : "Actions rapides"}
-            </p>
-            {SERVICES.map((service, i) => {
-              const shortcuts = uiLang === "wo" ? service.shortcuts_wo : service.shortcuts_fr;
-              const label = uiLang === "wo" ? service.label_wo : service.label_fr;
-              return (
-                <div key={i} className="mb-2">
-                  <p className="text-[10px] text-gray-500 font-semibold mb-1 flex items-center gap-1">
-                    <service.icon className="w-3 h-3" />
-                    {label}
-                  </p>
-                  {shortcuts.map((s, j) => (
-                    <button
-                      key={j}
-                      onClick={() => sendMessage(s.message)}
-                      className="block w-full text-left px-2.5 py-1.5 text-[11px] text-gray-600 border border-gray-100 rounded-md mb-1 hover:bg-blue-50 hover:text-[#1F5C99] hover:border-blue-200 hover:translate-x-0.5 transition-all"
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Mes demandes */}
-          <div className="p-3">
-            <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold mb-2">
-              {uiLang === "wo" ? "Sama demandes yi" : "Mes demandes"}
-            </p>
-            {messages.filter(m => m.component === "submission_result").length === 0 ? (
-              <p className="text-[10px] text-gray-300 italic">
-                {uiLang === "wo" ? "Demande amul" : "Aucune demande"}
-              </p>
-            ) : (
-              messages.filter(m => m.component === "submission_result").map((m, i) => (
-                <div key={i} className="px-2 py-1.5 border border-gray-100 rounded-md mb-1 cursor-pointer hover:bg-green-50 hover:border-green-200 transition">
-                  <p className="text-[9px] font-mono text-[#1F5C99] font-semibold">{(m.componentData?.numero_suivi as string) || "DEM-..."}</p>
-                  <p className="text-[10px] text-green-600">
-                    {uiLang === "wo" ? "Bind na" : "Enregistree"}
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-
-          {/* Liens rapides */}
-          <div className="p-3 border-t border-gray-100 mt-auto">
-            <div className="space-y-1">
-              {[
-                { href: "/aide", icon: "❓", label: uiLang === "wo" ? "Ndimbal" : "Aide & FAQ" },
-                { href: "/admin", icon: "🔒", label: "Administration" },
-              ].map((link) => (
-                <a key={link.href} href={link.href}
-                  className="flex items-center gap-2 px-2 py-1.5 rounded-md text-[11px] text-gray-500 hover:bg-blue-50 hover:text-[#1F5C99] transition">
-                  <span>{link.icon}</span> {link.label}
-                </a>
-              ))}
-            </div>
-            <p className="text-[8px] text-gray-300 text-center mt-2">SunuBot v1.0 — M2 IA Thies</p>
-          </div>
-        </aside>
+        <Sidebar
+          darkMode={darkMode}
+          uiLang={uiLang}
+          setShowMap={setShowMap}
+          sendMessage={sendMessage}
+          messages={messages}
+          services={SERVICES}
+        />
 
         {/* Zone chat principale */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Sous-header chat */}
-          <div className="px-4 py-2 bg-white border-b border-gray-200 shadow-sm flex items-center gap-3">
-            <div className="text-xs font-bold text-gray-700">
-              {uiLang === "wo" ? "Ndimbalkat administratif" : "Assistant administratif"}
+          <div className={`px-4 py-2.5 ${darkMode ? "bg-[#1e1e36] border-b border-white/10" : "bg-white/90 backdrop-blur-sm border-b border-gray-200"} shadow-sm flex items-center gap-3`}>
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1F5C99] to-[#0f3d6e] flex items-center justify-center">
+                <span className="text-[9px] font-black text-white">SB</span>
+              </div>
+              <div>
+                <p className="text-xs font-bold text-gray-700">
+                  {uiLang === "wo" ? "Ndimbalkat administratif" : "Assistant administratif"}
+                </p>
+                <div className="text-[10px] text-green-600 flex items-center gap-1.5">
+                  <span className="relative flex w-2 h-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full w-2 h-2 bg-green-500" />
+                  </span>
+                  {t.online}
+                  {nlpMode && (
+                    <span className="ml-1 px-2 py-0.5 text-[9px] font-mono rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      {nlpMode === "mbert+mistral" ? "mBERT+Mistral" : nlpMode === "mistral" ? "Mistral" : nlpMode === "mbert" ? "mBERT" : nlpMode}
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
-            <div className="text-[11px] text-green-600 flex items-center gap-1">
-              <span className="relative flex w-2 h-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                <span className="relative inline-flex rounded-full w-2 h-2 bg-green-500" />
-              </span>
-              {t.online}
-            </div>
-            <div className="ml-auto flex gap-1">
-              {(["fr", "wo"] as const).map(l => (
+            <div className="ml-auto flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-1 mr-2">
+                <a href="/status" className="text-[10px] text-gray-400 hover:text-[#1F5C99] transition flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-400" /> Status
+                </a>
+                <span className="text-gray-200">|</span>
+                <a href="/api-docs" className="text-[10px] text-gray-400 hover:text-[#1F5C99] transition">API</a>
+              </div>
+              <div className="flex gap-1">
+                {(["fr", "wo"] as const).map(l => (
+                  <button
+                    key={l}
+                    onClick={() => setSelectedLang(l === "fr" ? "francais" : "wolof")}
+                    className={`px-3 py-1 text-[11px] rounded-full border transition font-semibold ${
+                      (uiLang === l) ? "bg-[#1F5C99] border-[#1F5C99] text-white shadow-sm" : "border-gray-300 text-gray-500 hover:border-[#1F5C99]"
+                    }`}
+                  >
+                    {l.toUpperCase()}
+                  </button>
+                ))}
                 <button
-                  key={l}
-                  onClick={() => setSelectedLang(l === "fr" ? "francais" : "wolof")}
-                  className={`px-3 py-1 text-[11px] rounded-full border transition ${
-                    (uiLang === l) ? "bg-[#1F5C99] border-[#1F5C99] text-white" : "border-gray-300 text-gray-500 hover:border-[#1F5C99]"
+                  onClick={() => setSelectedLang("auto")}
+                  className={`px-3 py-1 text-[11px] rounded-full border transition font-semibold ${
+                    selectedLang === "auto" ? "bg-[#1F5C99] border-[#1F5C99] text-white shadow-sm" : "border-gray-300 text-gray-500 hover:border-[#1F5C99]"
                   }`}
                 >
-                  {l.toUpperCase()}
+                  AUTO
                 </button>
-              ))}
-              <button
-                onClick={() => setSelectedLang("auto")}
-                className={`px-3 py-1 text-[11px] rounded-full border transition ${
-                  selectedLang === "auto" ? "bg-[#1F5C99] border-[#1F5C99] text-white" : "border-gray-300 text-gray-500 hover:border-[#1F5C99]"
-                }`}
-              >
-                AUTO
-              </button>
+              </div>
             </div>
           </div>
 
           {/* Messages area */}
-          <div role="log" aria-live="polite" aria-label="Messages du chat" className={`flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-4 ${darkMode ? "bg-gradient-to-b from-[#1a1a2e] to-[#16213e]" : "bg-gradient-to-b from-slate-50 to-blue-50/30"}`}>
-            {/* Welcome si pas de messages */}
+          <div role="log" aria-live="polite" aria-label="Messages du chat" className={`flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-4 ${darkMode ? "bg-gradient-to-b from-[#1a1a2e] via-[#16213e] to-[#1a1a2e]" : "bg-gradient-to-b from-slate-50 via-blue-50/20 to-slate-50"}`}>
+            {/* Welcome Hero Screen */}
             {showServices && messages.length === 0 && (
-              <div className="flex gap-3 max-w-2xl">
-                {/* Avatar bot */}
-                <div className="shrink-0 w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1F5C99] to-[#0f3d6e] flex items-center justify-center text-[10px] font-black text-white shadow-lg ring-2 ring-white mt-1">SB</div>
-                {/* Bulle de bienvenue */}
-                <div className="bg-white border border-blue-100 rounded-2xl rounded-tl-sm px-5 py-4 shadow-lg flex-1">
-                  {/* Header */}
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center text-lg">🤖</div>
-                    <div>
-                      <p className="font-bold text-gray-900 text-sm">{t.welcome}</p>
-                      <p className="text-[11px] text-gray-400">{t.subtitle}</p>
-                    </div>
-                  </div>
-                  {/* Services — boutons cliquables colorés */}
-                  <div className="grid grid-cols-2 gap-2 mb-3">
-                    {[
-                      {
-                        icon: "📄", label: uiLang === "wo" ? "Bind" : "S'inscrire",
-                        desc: uiLang === "wo" ? "État civil, DGID..." : "État civil, DGID...",
-                        message: uiLang === "wo" ? "Dama begg bind" : "Je veux m'inscrire",
-                        bg: "bg-blue-600", hover: "hover:bg-blue-700",
-                      },
-                      {
-                        icon: "📋", label: uiLang === "wo" ? "Laaj kart" : "Document",
-                        desc: uiLang === "wo" ? "Acte naissance..." : "Acte naissance...",
-                        message: uiLang === "wo" ? "Dama begg sama kart becceg" : "Je veux mon acte de naissance",
-                        bg: "bg-green-600", hover: "hover:bg-green-700",
-                      },
-                      {
-                        icon: "🏛️", label: uiLang === "wo" ? "DGID/Wàll" : "Impôts/DGID",
-                        desc: uiLang === "wo" ? "TVA, patente..." : "TVA, patente...",
-                        message: uiLang === "wo" ? "Lan laa man a def ci DGID?" : "Afficher les options de la DGID",
-                        bg: "bg-amber-600", hover: "hover:bg-amber-700",
-                      },
-                      {
-                        icon: "❤️", label: uiLang === "wo" ? "CNSS/CMU" : "CNSS/Santé",
-                        desc: uiLang === "wo" ? "Allocations..." : "Allocations...",
-                        message: uiLang === "wo" ? "Dama begg bind ci CNSS" : "Je veux m'inscrire à la CNSS",
-                        bg: "bg-red-500", hover: "hover:bg-red-600",
-                      },
-                      {
-                        icon: "🎓", label: uiLang === "wo" ? "Bourse" : "Bourse études",
-                        desc: uiLang === "wo" ? "Université..." : "Université...",
-                        message: uiLang === "wo" ? "Dama begg bourse njang" : "Je veux demander une bourse d'études",
-                        bg: "bg-emerald-600", hover: "hover:bg-emerald-700",
-                      },
-                      {
-                        icon: "🔍", label: uiLang === "wo" ? "Seetal" : "Consulter",
-                        desc: uiLang === "wo" ? "NINEA, CNSS..." : "NINEA, CNSS...",
-                        message: uiLang === "wo" ? "Dama begg seetal sama informations" : "Je veux consulter mon dossier",
-                        bg: "bg-purple-600", hover: "hover:bg-purple-700",
-                      },
-                    ].map((item, i) => (
-                      <button
-                        key={i}
-                        onClick={() => sendMessage(item.message)}
-                        className={`flex items-center gap-2 px-3 py-3 rounded-xl text-white text-left transition-all duration-150 shadow-sm hover:shadow-md hover:-translate-y-0.5 ${item.bg} ${item.hover}`}
-                      >
-                        <span className="text-xl shrink-0">{item.icon}</span>
-                        <div className="min-w-0">
-                          <p className="text-[11px] font-bold leading-tight">{item.label}</p>
-                          <p className="text-[9px] text-white/70 leading-tight truncate">{item.desc}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-[11px] text-gray-400 italic mb-3">{t.hint}</p>
-                  {/* Badges MCP */}
-                  <div className="pt-3 border-t border-gray-100">
-                    <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-1.5">Serveurs MCP connectés</p>
-                    <div className="flex flex-wrap gap-1">
-                      {[
-                        { name: "etat-civil", color: "bg-blue-50 text-blue-700 border-blue-200" },
-                        { name: "dgid", color: "bg-amber-50 text-amber-700 border-amber-200" },
-                        { name: "wolof-nlp", color: "bg-purple-50 text-purple-700 border-purple-200" },
-                        { name: "formulaires", color: "bg-orange-50 text-orange-700 border-orange-200" },
-                      ].map((s, i) => (
-                        <span key={i} className={`${s.color} font-mono text-[10px] px-2.5 py-1 rounded-full border flex items-center gap-1`}>
-                          <span className="w-1.5 h-1.5 rounded-full bg-current opacity-60 inline-block" />
-                          {s.name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <WelcomeHero uiLang={uiLang} t={t} sendMessage={sendMessage} />
             )}
 
             {/* Messages */}
@@ -2238,6 +2097,9 @@ export default function Home() {
                   tools_used={msg.tools_used}
                   timestamp={msg.timestamp}
                   darkMode={darkMode}
+                  confiance={msg.confiance}
+                  mode={msg.mode}
+                  domaine={msg.domaine}
                 />
                 {/* Boutons TTS + traduction sous chaque message assistant */}
                 {msg.role === "assistant" && msg.content.length > 5 && (
@@ -2271,58 +2133,64 @@ export default function Home() {
           </div>
 
           {/* Input area */}
-          <div className={`relative px-4 py-3 ${darkMode ? "bg-[#1e1e36] border-t border-white/10" : "bg-white border-t border-gray-100"} shadow-lg flex gap-2 items-center`}>
+          <div className={`relative px-4 py-3 ${darkMode ? "bg-[#1e1e36]/95 backdrop-blur-xl border-t border-white/10" : "bg-white/95 backdrop-blur-xl border-t border-gray-100"} shadow-[0_-4px_20px_rgba(0,0,0,0.05)] flex gap-2 items-center`}>
             <VoiceInput
               onTranscript={(text) => { setInput(text); setTimeout(() => sendMessage(text), 100); }}
               langue={currentLangue}
               disabled={isLoading}
             />
-            <input
-              id="chat-input"
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); sendMessage(); } }}
-              placeholder={t.placeholder}
-              aria-label="Tapez votre message"
-              maxLength={2000}
-              className={`flex-1 px-4 py-2.5 text-sm placeholder:text-gray-400 rounded-2xl outline-none transition-all duration-200 ${darkMode ? "text-gray-100 border border-white/15 bg-white/5 focus:border-blue-400 focus:bg-white/10 focus:ring-2 focus:ring-blue-400/20" : "text-gray-900 border border-gray-200 bg-gray-50 focus:border-[#1F5C99] focus:bg-white focus:ring-2 focus:ring-[#1F5C99]/10"}`}
-              disabled={isLoading}
-            />
+            <div className="relative flex-1">
+              <input
+                id="chat-input"
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); sendMessage(); } }}
+                placeholder={t.placeholder}
+                aria-label="Tapez votre message"
+                maxLength={2000}
+                className={`w-full px-4 py-3 text-sm placeholder:text-gray-400 rounded-2xl outline-none transition-all duration-200 ${darkMode ? "text-gray-100 border border-white/15 bg-white/5 focus:border-blue-400 focus:bg-white/10 focus:ring-2 focus:ring-blue-400/20" : "text-gray-900 border border-gray-200 bg-gray-50/80 focus:border-[#1F5C99] focus:bg-white focus:ring-2 focus:ring-[#1F5C99]/15 focus:shadow-lg"}`}
+                disabled={isLoading}
+              />
+              {input.length > 0 && (
+                <span className={`absolute top-1 right-3 text-[9px] ${input.length > 1800 ? "text-red-500 font-semibold" : input.length > 1000 ? "text-amber-500" : "text-gray-300"}`}>
+                  {input.length}/2000
+                </span>
+              )}
+            </div>
             <button
               onClick={() => sendMessage()}
               disabled={!input.trim() || isLoading}
               aria-label="Envoyer le message"
-              className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1F5C99] to-[#0f3d6e] text-white flex items-center justify-center hover:from-[#174a7a] hover:to-[#0d3460] disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shrink-0 shadow-lg active:scale-90"
+              className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#1F5C99] to-[#0f3d6e] text-white flex items-center justify-center hover:from-[#174a7a] hover:to-[#0d3460] disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shrink-0 shadow-lg hover:shadow-xl active:scale-90"
             >
               <Send className="w-4 h-4" />
             </button>
-            {input.length > 0 && (
-              <span className={`absolute -top-5 right-16 text-[10px] ${input.length > 1800 ? "text-red-500 font-semibold" : input.length > 1000 ? "text-amber-500" : "text-gray-400"}`}>
-                {input.length}/2000
-              </span>
-            )}
           </div>
 
           {/* Stats bar */}
-          <div className={`px-4 py-1.5 ${darkMode ? "bg-[#1e1e36] border-t border-white/10" : "bg-white border-t border-gray-100"} flex gap-4 items-center`}>
-            <span className="text-[10px] text-gray-400">
-              💬 <strong className="text-gray-600">{messages.length}</strong> messages
-            </span>
-            <span className="text-[10px] text-gray-400">
-              ⚡ <strong className="text-gray-600">{messages.filter(m => m.tools_used && m.tools_used.length > 0).length}</strong> MCP
-            </span>
-            <span className="text-[10px] text-gray-400">
-              📋 <strong className="text-gray-600">{messages.filter(m => m.component === "submission_result").length}</strong> {uiLang === "wo" ? "demandes" : "demandes"}
-            </span>
-            <span className="text-[10px] text-gray-400">
-              {currentLangue === "wolof" ? "🗣️ Wolof" : "🇫🇷 Français"}
-            </span>
-            {/* Bouton satisfaction — apparaît après 3 messages */}
+          <div className={`px-4 py-1.5 ${darkMode ? "bg-[#1a1a2e] border-t border-white/5" : "bg-gradient-to-r from-slate-50 to-blue-50/50 border-t border-gray-100"} flex gap-4 items-center`}>
+            <div className="flex gap-3 items-center">
+              <span className="text-[10px] text-gray-400 flex items-center gap-1">
+                <span className="w-4 h-4 rounded-md bg-blue-50 flex items-center justify-center text-[8px]">💬</span>
+                <strong className="text-gray-600">{messages.length}</strong> messages
+              </span>
+              <span className="text-[10px] text-gray-400 flex items-center gap-1">
+                <span className="w-4 h-4 rounded-md bg-amber-50 flex items-center justify-center text-[8px]">⚡</span>
+                <strong className="text-gray-600">{messages.filter(m => m.tools_used && m.tools_used.length > 0).length}</strong> MCP
+              </span>
+              <span className="text-[10px] text-gray-400 flex items-center gap-1">
+                <span className="w-4 h-4 rounded-md bg-green-50 flex items-center justify-center text-[8px]">📋</span>
+                <strong className="text-gray-600">{messages.filter(m => m.component === "submission_result").length}</strong> {uiLang === "wo" ? "demandes" : "demandes"}
+              </span>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${currentLangue === "wolof" ? "bg-green-50 text-green-700 border border-green-200" : "bg-blue-50 text-blue-700 border border-blue-200"}`}>
+                {currentLangue === "wolof" ? "🗣️ Wolof" : "🇫🇷 FR"}
+              </span>
+            </div>
             {messages.length >= 3 && !showSatisfaction && (
               <button
                 onClick={() => setShowSatisfaction(true)}
-                className="ml-auto text-[10px] bg-blue-50 text-[#1F5C99] border border-blue-200 px-2.5 py-1 rounded-full hover:bg-blue-100 transition font-medium flex items-center gap-1"
+                className="ml-auto text-[10px] bg-gradient-to-r from-amber-50 to-orange-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full hover:shadow-md transition-all duration-200 font-semibold flex items-center gap-1"
               >
                 ⭐ {uiLang === "wo" ? "Juge SunuBot" : "Évaluer"}
               </button>

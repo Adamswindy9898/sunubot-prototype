@@ -1,7 +1,20 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { BarChart3, Globe, MessageSquare, FileText, Users, Server, ArrowLeft, TrendingUp, Shield } from "lucide-react";
+import Link from "next/link";
+import { BarChart3, Globe, MessageSquare, FileText, Users, Server, ArrowLeft, TrendingUp, Shield, Activity, Cpu, Clock, Database } from "lucide-react";
+
+interface NLPMetrics {
+  requests_total: number;
+  errors: number;
+  uptime_seconds: number;
+  latency_avg_ms: number;
+  latency_p95_ms: number;
+  by_langue: Record<string, number>;
+  by_intent: Record<string, number>;
+  cache_size: number;
+  cache_max: number;
+}
 
 interface PublicStats {
   totalDemandes: number;
@@ -15,6 +28,7 @@ interface PublicStats {
 
 export default function StatsPage() {
   const [stats, setStats] = useState<PublicStats | null>(null);
+  const [nlpMetrics, setNlpMetrics] = useState<NLPMetrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAuthed, setIsAuthed] = useState(false);
   const [adminPass, setAdminPass] = useState("");
@@ -22,10 +36,14 @@ export default function StatsPage() {
 
   useEffect(() => {
     if (!isAuthed) return;
-    fetch("/api/stats")
-      .then((r) => r.json())
-      .then((d) => { setStats(d); setLoading(false); })
-      .catch(() => setLoading(false));
+    Promise.all([
+      fetch("/api/stats").then(r => r.json()),
+      fetch("/api/nlp-metrics").then(r => r.ok ? r.json() : null).catch(() => null),
+    ]).then(([statsData, metricsData]) => {
+      setStats(statsData);
+      if (metricsData && !metricsData.error) setNlpMetrics(metricsData);
+      setLoading(false);
+    }).catch(() => setLoading(false));
   }, [isAuthed]);
 
   if (!isAuthed) {
@@ -100,9 +118,9 @@ export default function StatsPage() {
       {/* Header */}
       <header className="bg-gradient-to-r from-[#1F5C99] to-[#0f3d6e] text-white px-6 py-5">
         <div className="max-w-5xl mx-auto flex items-center gap-4">
-          <a href="/" className="p-2 hover:bg-white/10 rounded-lg transition">
+          <Link href="/" className="p-2 hover:bg-white/10 rounded-lg transition">
             <ArrowLeft className="w-5 h-5" />
-          </a>
+          </Link>
           <div className="flex-1">
             <h1 className="text-xl font-bold flex items-center gap-2">
               <BarChart3 className="w-6 h-6" /> Statistiques SunuBot
@@ -242,6 +260,69 @@ export default function StatsPage() {
                 );
               })}
             </div>
+          </div>
+        )}
+
+        {/* Performance NLP */}
+        {nlpMetrics && (
+          <div className="bg-white rounded-2xl border border-gray-200 p-6">
+            <h2 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <Activity className="w-4 h-4 text-[#1F5C99]" /> Performance du pipeline NLP
+            </h2>
+
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
+              {[
+                { label: "Requetes NLP", value: nlpMetrics.requests_total, icon: Cpu, color: "text-blue-600", bg: "bg-blue-50" },
+                { label: "Latence moy.", value: `${nlpMetrics.latency_avg_ms}ms`, icon: Clock, color: "text-green-600", bg: "bg-green-50" },
+                { label: "Latence P95", value: `${nlpMetrics.latency_p95_ms}ms`, icon: TrendingUp, color: "text-amber-600", bg: "bg-amber-50" },
+                { label: "Cache", value: `${nlpMetrics.cache_size}/${nlpMetrics.cache_max}`, icon: Database, color: "text-purple-600", bg: "bg-purple-50" },
+                { label: "Erreurs", value: nlpMetrics.errors, icon: Activity, color: "text-red-600", bg: "bg-red-50" },
+              ].map((m, i) => (
+                <div key={i} className="bg-gradient-to-br from-slate-50 to-blue-50 border border-blue-100 rounded-xl p-4 text-center">
+                  <m.icon className={`w-5 h-5 mx-auto mb-1.5 ${m.color}`} />
+                  <p className="text-xl font-black text-gray-800">{m.value}</p>
+                  <p className="text-[10px] text-gray-500 uppercase tracking-wider">{m.label}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* NLP langues vs DB langues comparison */}
+            {Object.keys(nlpMetrics.by_langue).length > 0 && (
+              <div className="mb-4">
+                <h3 className="text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                  Distribution langues (pipeline NLP)
+                </h3>
+                <div className="flex gap-3">
+                  {Object.entries(nlpMetrics.by_langue).sort((a, b) => b[1] - a[1]).map(([lang, count]) => {
+                    const total = Object.values(nlpMetrics.by_langue).reduce((a, b) => a + b, 0);
+                    const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                    return (
+                      <div key={lang} className="flex-1 bg-gray-50 rounded-xl p-3 text-center border border-gray-100">
+                        <p className="text-lg font-black text-gray-800">{pct}%</p>
+                        <p className="text-[10px] text-gray-500 capitalize">{lang}</p>
+                        <p className="text-[9px] text-gray-400">{count} req.</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* NLP intents */}
+            {Object.keys(nlpMetrics.by_intent).length > 0 && (
+              <div>
+                <h3 className="text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">
+                  Intentions detectees (pipeline NLP)
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(nlpMetrics.by_intent).sort((a, b) => b[1] - a[1]).map(([intent, count]) => (
+                    <span key={intent} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      {INTENT_LABELS[intent] || intent.replace(/_/g, " ")} <strong>{count}</strong>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

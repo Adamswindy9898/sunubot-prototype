@@ -10,9 +10,12 @@ interface ChatMessageProps {
   tools_used?: string[];
   timestamp: Date;
   darkMode?: boolean;
+  confiance?: number;
+  mode?: string;
+  domaine?: string;
 }
 
-export default function ChatMessage({ role, content, langue, tools_used, timestamp, darkMode }: ChatMessageProps) {
+export default function ChatMessage({ role, content, langue, tools_used, timestamp, darkMode, confiance, mode, domaine }: ChatMessageProps) {
   const isUser = role === "user";
   const [reaction, setReaction] = useState<"up" | "down" | null>(null);
   const [copied, setCopied] = useState(false);
@@ -62,11 +65,11 @@ export default function ChatMessage({ role, content, langue, tools_used, timesta
     "🇫🇷 Français";
 
   return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"} gap-2.5 animate-in fade-in slide-in-from-bottom-2 duration-300 group`}>
+    <div className={`flex ${isUser ? "justify-end" : "justify-start"} gap-2.5 group`} style={{ animation: "fadeIn 0.4s ease-out" }}>
 
       {!isUser && (
-        <div className="shrink-0 w-9 h-9 rounded-2xl bg-gradient-to-br from-[#1F5C99] to-[#0f3d6e] flex items-center justify-center shadow-lg mt-1 ring-2 ring-white ring-offset-1">
-          <Bot className="w-4.5 h-4.5 text-white" />
+        <div className="shrink-0 w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1F5C99] to-[#0f3d6e] flex items-center justify-center shadow-lg mt-1 ring-2 ring-white/80">
+          <Bot className="w-5 h-5 text-white" />
         </div>
       )}
 
@@ -80,10 +83,10 @@ export default function ChatMessage({ role, content, langue, tools_used, timesta
 
         <div className={`rounded-2xl px-4 py-3 ${
           isUser
-            ? "bg-gradient-to-br from-[#1F5C99] to-[#0f3d6e] text-white rounded-tr-sm shadow-lg"
+            ? "bg-gradient-to-br from-[#1F5C99] via-[#1a54a0] to-[#0f3d6e] text-white rounded-tr-sm shadow-lg"
             : darkMode
               ? "bg-[#252547] border border-white/10 text-gray-200 rounded-tl-sm shadow-md"
-              : "bg-white border border-gray-100 text-gray-800 rounded-tl-sm shadow-md hover:shadow-lg transition-shadow duration-200"
+              : "bg-white border border-gray-100/80 text-gray-800 rounded-tl-sm shadow-md hover:shadow-lg transition-shadow duration-300"
         }`}>
 
           <div className="text-sm leading-relaxed">
@@ -105,11 +108,32 @@ export default function ChatMessage({ role, content, langue, tools_used, timesta
             </div>
           )}
 
-          <div className={`flex items-center gap-1 mt-2 ${isUser ? "text-white/40" : darkMode ? "text-gray-600" : "text-gray-300"}`}>
+          <div className={`flex items-center gap-1.5 mt-2 flex-wrap ${isUser ? "text-white/40" : darkMode ? "text-gray-600" : "text-gray-300"}`}>
             <Clock className="w-2.5 h-2.5" />
             <span className="text-[10px]">
               {timestamp.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
             </span>
+            {!isUser && mode && (
+              <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-mono border ${darkMode ? "bg-emerald-900/30 text-emerald-300 border-emerald-700/30" : "bg-emerald-50 text-emerald-700 border-emerald-200"}`}>
+                {mode === "mbert+mistral" ? "mBERT+Mistral" : mode === "mistral" ? "Mistral" : mode === "mbert" ? "mBERT" : mode === "local_fallback" ? "Local" : mode}
+              </span>
+            )}
+            {!isUser && confiance != null && confiance > 0 && (
+              <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-mono border ${
+                confiance >= 0.8
+                  ? darkMode ? "bg-green-900/30 text-green-300 border-green-700/30" : "bg-green-50 text-green-700 border-green-200"
+                  : confiance >= 0.5
+                    ? darkMode ? "bg-yellow-900/30 text-yellow-300 border-yellow-700/30" : "bg-yellow-50 text-yellow-700 border-yellow-200"
+                    : darkMode ? "bg-red-900/30 text-red-300 border-red-700/30" : "bg-red-50 text-red-700 border-red-200"
+              }`}>
+                {Math.round(confiance * 100)}%
+              </span>
+            )}
+            {!isUser && domaine && domaine !== "general" && (
+              <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-mono border ${darkMode ? "bg-purple-900/30 text-purple-300 border-purple-700/30" : "bg-purple-50 text-purple-700 border-purple-200"}`}>
+                {domaine === "etat_civil" ? "Etat Civil" : domaine === "dgid" ? "DGID" : domaine === "cnss" ? "CNSS" : domaine}
+              </span>
+            )}
           </div>
         </div>
 
@@ -145,8 +169,8 @@ export default function ChatMessage({ role, content, langue, tools_used, timesta
       </div>
 
       {isUser && (
-        <div className="shrink-0 w-9 h-9 rounded-2xl bg-gradient-to-br from-slate-500 to-slate-700 flex items-center justify-center shadow-lg mt-1 ring-2 ring-white ring-offset-1">
-          <User className="w-4 h-4 text-white" />
+        <div className="shrink-0 w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-500 to-slate-700 flex items-center justify-center shadow-lg mt-1 ring-2 ring-white/80">
+          <User className="w-5 h-5 text-white" />
         </div>
       )}
     </div>

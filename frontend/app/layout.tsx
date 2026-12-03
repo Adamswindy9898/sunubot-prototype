@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
@@ -27,12 +27,15 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   manifest: "/manifest.json",
-  themeColor: "#1F5C99",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "SunuBot",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1F5C99",
 };
 
 export default function RootLayout({

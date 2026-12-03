@@ -1,7 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="40" fill="#1F5C99"/>
-  <text x="96" y="78" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="52" fill="white">SB</text>
-  <text x="96" y="130" text-anchor="middle" font-family="Arial,sans-serif" font-weight="600" font-size="18" fill="white" opacity="0.8">SunuBot</text>
-  <circle cx="150" cy="150" r="20" fill="#25D366"/>
-  <text x="150" y="157" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="20" fill="white">AI</text>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a2a4a"/>
+      <stop offset="50%" stop-color="#1F5C99"/>
+      <stop offset="100%" stop-color="#2d7cc9"/>
+    </linearGradient>
+    <linearGradient id="text-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#bfdbfe"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="192" height="192" rx="44" fill="url(#bg)"/>
+  <!-- Subtle pattern -->
+  <rect x="10" y="10" width="172" height="172" rx="36" fill="none" stroke="white" stroke-opacity="0.08" stroke-width="1.5"/>
+  <!-- SB text -->
+  <text x="96" y="90" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="62" fill="url(#text-grad)">SB</text>
+  <!-- Bottom label -->
+  <rect x="34" y="118" width="124" height="28" rx="14" fill="white" fill-opacity="0.12"/>
+  <text x="96" y="137" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="white" letter-spacing="2">SUNUBOT</text>
+  <!-- Green dot -->
+  <circle cx="152" cy="44" r="16" fill="#22c55e"/>
+  <text x="152" y="50" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="13" fill="white">AI</text>
 </svg>

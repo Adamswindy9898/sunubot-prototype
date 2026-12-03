@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ChevronDown, ChevronUp, MessageCircle, Globe, FileText, Shield, MapPin, Phone } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ChevronDown, ChevronUp, MessageCircle, Globe, FileText, Shield, Phone } from "lucide-react";
 
 interface FAQ {
   question: string;
@@ -97,9 +98,9 @@ export default function AidePage() {
       {/* Header */}
       <header className="bg-gradient-to-r from-[#1F5C99] to-[#0f3d6e] text-white px-6 py-5">
         <div className="max-w-3xl mx-auto flex items-center gap-4">
-          <a href="/" className="p-2 hover:bg-white/10 rounded-lg transition">
+          <Link href="/" className="p-2 hover:bg-white/10 rounded-lg transition">
             <ArrowLeft className="w-5 h-5" />
-          </a>
+          </Link>
           <div className="flex-1">
             <h1 className="text-xl font-bold">{isWo ? "Ndimbal" : "Aide & FAQ"}</h1>
             <p className="text-white/70 text-sm mt-0.5">
@@ -128,9 +129,9 @@ export default function AidePage() {
             </p>
           </div>
           <div className="flex gap-2">
-            <a href="/" className="flex items-center gap-1.5 bg-[#1F5C99] text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-[#174a7a] transition">
+            <Link href="/" className="flex items-center gap-1.5 bg-[#1F5C99] text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-[#174a7a] transition">
               <MessageCircle className="w-3.5 h-3.5" /> Chatbot
-            </a>
+            </Link>
             <a href="tel:+221338251234" className="flex items-center gap-1.5 border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-gray-50 transition">
               <Phone className="w-3.5 h-3.5" /> Appeler
             </a>
@@ -157,7 +158,7 @@ export default function AidePage() {
 
         {/* FAQ items */}
         <div className="space-y-3">
-          {filtered.map((faq, i) => {
+          {filtered.map((faq, _i) => {
             const globalIdx = FAQS.indexOf(faq);
             const isOpen = openId === globalIdx;
             return (
