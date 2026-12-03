@@ -112,25 +112,16 @@ export default function WelcomeHero({ uiLang, t, sendMessage }: WelcomeHeroProps
         </div>
       </div>
 
-      {/* Tech Stack Bar */}
-      <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-200/60 p-4 shadow-sm">
-        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          {[
-            { label: "mBERT", desc: "NLP", color: "text-blue-700 bg-blue-50 border-blue-200" },
-            { label: "Mistral", desc: "LLM", color: "text-amber-700 bg-amber-50 border-amber-200" },
-            { label: "MCP", desc: "Protocol", color: "text-purple-700 bg-purple-50 border-purple-200" },
-            { label: "Wolof", desc: "Bilingue", color: "text-green-700 bg-green-50 border-green-200" },
-            { label: "FastAPI", desc: "Backend", color: "text-teal-700 bg-teal-50 border-teal-200" },
-            { label: "Next.js", desc: "Frontend", color: "text-gray-700 bg-gray-50 border-gray-200" },
-          ].map((tech, i) => (
-            <span key={i} className={`${tech.color} text-[10px] font-bold px-3 py-1.5 rounded-full border flex items-center gap-1.5`}>
-              <span className="w-1.5 h-1.5 rounded-full bg-current opacity-50" />
-              {tech.label}
-              <span className="font-normal opacity-60">· {tech.desc}</span>
+      {/* Hint + tech compact */}
+      <div className="flex items-center justify-between bg-white/60 backdrop-blur-sm rounded-2xl border border-gray-200/60 px-4 py-3 shadow-sm">
+        <p className="text-[11px] text-gray-400 italic">{t.hint}</p>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {["mBERT", "Mistral", "MCP", "Wolof"].map((tech) => (
+            <span key={tech} className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-50 border border-blue-100 text-blue-600">
+              {tech}
             </span>
           ))}
         </div>
-        <p className="text-center text-[10px] text-gray-400 mt-2 italic">{t.hint}</p>
       </div>
     </div>
   );

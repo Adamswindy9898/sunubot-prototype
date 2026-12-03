@@ -2081,7 +2081,10 @@ export default function Home() {
           </div>
 
           {/* Messages area */}
-          <div role="log" aria-live="polite" aria-label="Messages du chat" className={`flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-4 ${darkMode ? "bg-gradient-to-b from-[#1a1a2e] via-[#16213e] to-[#1a1a2e]" : "bg-gradient-to-b from-slate-50 via-blue-50/20 to-slate-50"}`}>
+          <div role="log" aria-live="polite" aria-label="Messages du chat"
+            className={`flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-4 ${darkMode ? "bg-gradient-to-b from-[#1a1a2e] via-[#16213e] to-[#1a1a2e]" : "bg-gradient-to-b from-slate-50 via-blue-50/20 to-slate-50"}`}
+            ref={(el) => { if (el && messages.length === 0) el.scrollTop = 0; }}
+          >
             {/* Welcome Hero Screen */}
             {showServices && messages.length === 0 && (
               <WelcomeHero uiLang={uiLang} t={t} sendMessage={sendMessage} />
