@@ -25,6 +25,10 @@ interface DemandeLog {
   service: string;
   statut: "recu" | "en_cours" | "valide" | "rejete" | "disponible";
   utilisateur: string;
+  email: string | null;
+  telephone: string | null;
+  prenom: string;
+  nom: string;
   date: string;
 }
 
@@ -521,18 +525,22 @@ export default function AdminDashboard() {
         headers: { "Content-Type": "application/json", "x-admin-token": adminPass },
         body: JSON.stringify({ demandeId: demande.id, statut: "disponible" }),
       });
-      // 2. Envoyer notification WhatsApp/SMS au citoyen (étape 3 du flux)
+      // 2. Envoyer email + WhatsApp au citoyen avec ses vraies coordonnées (étape 3 du flux)
       await fetch("/api/notifications", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-admin-token": adminPass },
         body: JSON.stringify({
-          destinataire: { nom: demande.utilisateur, email: "", telephone: "" },
+          destinataire: {
+            nom: demande.nom || demande.utilisateur.split(" ").slice(-1)[0] || "",
+            prenom: demande.prenom || demande.utilisateur.split(" ")[0] || "",
+            email: demande.email || "",
+            telephone: demande.telephone || "",
+          },
           type: "document_pret",
           reference: demande.reference,
           service: demande.service,
           statut: "disponible",
           langue: "francais",
-          message: `✅ Votre document est prêt ! Présentez-vous à votre mairie/service avec votre numéro de suivi : ${demande.reference}`,
         }),
       }).catch(() => {});
       // 3. Mettre à jour localement

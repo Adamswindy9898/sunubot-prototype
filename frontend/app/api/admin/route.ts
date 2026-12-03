@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
     const demandes = await prisma.demande.findMany({
       orderBy: { createdAt: "desc" },
       take: 50,
-      include: { compte: { select: { nom: true, prenom: true, email: true } } },
+      include: { compte: { select: { nom: true, prenom: true, email: true, telephone: true } } },
     });
 
     return NextResponse.json({
@@ -79,6 +79,10 @@ export async function GET(req: NextRequest) {
         service: d.service,
         statut: d.statut.toLowerCase(),
         utilisateur: d.compte ? `${d.compte.prenom} ${d.compte.nom}` : "Anonyme",
+        email: d.compte?.email || null,
+        telephone: d.compte?.telephone || null,
+        prenom: d.compte?.prenom || "",
+        nom: d.compte?.nom || "",
         date: d.dateCreation,
       })),
     });
