@@ -705,66 +705,101 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
 
       {/* ── Modale vérification demande ──────────────────────────────── */}
       {selectedDemande && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg">
             {/* Header */}
-            <div className="bg-gradient-to-r from-[#1F5C99] to-[#0f3d6e] px-6 py-4 rounded-t-2xl flex items-center justify-between">
+            <div className="bg-gradient-to-r from-[#0a2a4a] to-[#1F5C99] px-6 py-4 rounded-t-2xl flex items-center justify-between">
               <div>
-                <h3 className="text-white font-bold text-sm">Vérification de la demande</h3>
-                <p className="text-white/70 text-[11px]">Vérifiez avant de valider et envoyer</p>
+                <h3 className="text-white font-black text-sm">Vérification du dossier</h3>
+                <p className="text-white/60 text-[11px]">Vérifiez toutes les informations avant de valider</p>
               </div>
-              <button onClick={() => setSelectedDemande(null)} className="text-white/60 hover:text-white text-xl leading-none">×</button>
+              <button onClick={() => setSelectedDemande(null)} className="text-white/60 hover:text-white text-2xl leading-none w-8 h-8 flex items-center justify-center hover:bg-white/10 rounded-lg transition">×</button>
             </div>
+
             {/* Contenu */}
-            <div className="p-6 space-y-3">
-              {[
-                { label: "Référence", value: selectedDemande.reference },
-                { label: "Type de document", value: selectedDemande.type },
-                { label: "Service", value: selectedDemande.service },
-                { label: "Demandeur", value: selectedDemande.utilisateur },
-                { label: "Date de demande", value: selectedDemande.date },
-                { label: "Statut actuel", value: STATUT_CONFIG[selectedDemande.statut]?.label || selectedDemande.statut },
-              ].map((row, i) => (
-                <div key={i} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
-                  <span className="text-xs text-gray-500 font-medium">{row.label}</span>
-                  <span className="text-xs font-semibold text-gray-800">{row.value}</span>
-                </div>
-              ))}
-              {/* Message notification citoyen */}
-              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 mt-2">
-                <p className="text-[10px] text-emerald-600 font-bold uppercase tracking-wider mb-1.5">
-                  📱 Message envoyé au citoyen (WhatsApp/SMS)
-                </p>
-                <div className="bg-white border border-emerald-100 rounded-lg p-2.5">
-                  <p className="text-[11px] text-gray-700 leading-relaxed">
-                    ✅ <strong>Votre document est prêt !</strong> Présentez-vous à votre mairie/service avec votre numéro de suivi : <span className="font-mono font-bold text-emerald-700">{selectedDemande.reference}</span>
-                  </p>
+            <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+
+              {/* Infos demande */}
+              <div>
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">📋 Demande</p>
+                <div className="bg-gray-50 rounded-xl border border-gray-100 divide-y divide-gray-100">
+                  {[
+                    { label: "Référence",        value: <span className="font-mono font-black text-[#1F5C99]">{selectedDemande.reference}</span> },
+                    { label: "Type de document", value: selectedDemande.type?.replace(/_/g, " ") },
+                    { label: "Service",          value: selectedDemande.service },
+                    { label: "Date de demande",  value: selectedDemande.date ? new Date(selectedDemande.date).toLocaleDateString("fr-FR", { day:"2-digit", month:"long", year:"numeric" }) : "—" },
+                    { label: "Statut actuel",    value: <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUT_CONFIG[selectedDemande.statut]?.color || "bg-gray-100 text-gray-600"}`}>{STATUT_CONFIG[selectedDemande.statut]?.label || selectedDemande.statut}</span> },
+                  ].map((row, i) => (
+                    <div key={i} className="flex items-center justify-between px-4 py-2.5">
+                      <span className="text-xs text-gray-500">{row.label}</span>
+                      <span className="text-xs font-semibold text-gray-800">{row.value}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
+
+              {/* Infos citoyen */}
+              <div>
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">👤 Citoyen</p>
+                <div className="bg-blue-50 rounded-xl border border-blue-100 divide-y divide-blue-100">
+                  {[
+                    { label: "Nom complet",  value: `${selectedDemande.prenom} ${selectedDemande.nom}` || selectedDemande.utilisateur },
+                    { label: "Email",        value: selectedDemande.email || <span className="text-gray-400 italic text-[10px]">Non renseigné</span> },
+                    { label: "Téléphone",    value: selectedDemande.telephone || <span className="text-gray-400 italic text-[10px]">Non renseigné</span> },
+                  ].map((row, i) => (
+                    <div key={i} className="flex items-center justify-between px-4 py-2.5">
+                      <span className="text-xs text-blue-600 font-medium">{row.label}</span>
+                      <span className="text-xs font-semibold text-gray-800">{row.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Notifications qui seront envoyées */}
+              <div>
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">📨 Notifications envoyées automatiquement</p>
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2.5 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                    <span className="text-base shrink-0">📧</span>
+                    <div>
+                      <p className="text-[11px] font-bold text-emerald-700">Email → {selectedDemande.email || "adresse du compte"}</p>
+                      <p className="text-[10px] text-emerald-600 mt-0.5">
+                        &ldquo;Votre document {selectedDemande.reference} est prêt. Présentez-vous au guichet.&rdquo;
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2.5 bg-green-50 border border-green-200 rounded-xl p-3">
+                    <span className="text-base shrink-0">📱</span>
+                    <div>
+                      <p className="text-[11px] font-bold text-green-700">WhatsApp → {selectedDemande.telephone || "téléphone du compte"}</p>
+                      <p className="text-[10px] text-green-600 mt-0.5">
+                        &ldquo;✅ Votre document est prêt ! Numéro : {selectedDemande.reference}&rdquo;
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Avertissement */}
               <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
-                <p className="text-[11px] text-amber-700 font-medium">
-                  ⚠️ Le statut passera à <strong>DISPONIBLE</strong>. Le citoyen devra se présenter physiquement avec son numéro de suivi.
+                <p className="text-[11px] text-amber-700">
+                  ⚠️ Après validation, le statut passe à <strong>DISPONIBLE</strong>. Le citoyen se présente physiquement avec le numéro <strong>{selectedDemande.reference}</strong>.
                 </p>
               </div>
             </div>
+
             {/* Boutons */}
-            <div className="px-6 pb-6 flex gap-3">
-              <button
-                onClick={() => setSelectedDemande(null)}
-                className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition font-medium"
-              >
+            <div className="px-5 pb-5 flex gap-3 border-t border-gray-100 pt-4">
+              <button onClick={() => setSelectedDemande(null)}
+                className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50 transition font-medium">
                 Annuler
               </button>
               <button
-                onClick={() => {
-                  handleValiderEtEnvoyer(selectedDemande);
-                  setSelectedDemande(null);
-                }}
+                onClick={() => { handleValiderEtEnvoyer(selectedDemande); setSelectedDemande(null); }}
                 disabled={validating === selectedDemande.id}
-                className="flex-1 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-md"
-              >
+                className="flex-1 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-black transition flex items-center justify-center gap-2 shadow-md disabled:opacity-50">
                 <CheckCircle className="w-4 h-4" />
-                Valider &amp; Envoyer email
+                Valider &amp; Envoyer
               </button>
             </div>
           </div>
