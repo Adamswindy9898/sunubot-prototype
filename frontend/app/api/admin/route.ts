@@ -84,6 +84,7 @@ export async function GET(req: NextRequest) {
         prenom: d.compte?.prenom || "",
         nom: d.compte?.nom || "",
         date: d.dateCreation,
+        donnees: d.details ? (() => { try { return JSON.parse(d.details); } catch { return {}; } })() : {},
       })),
     });
   }

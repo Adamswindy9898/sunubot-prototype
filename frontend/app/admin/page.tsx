@@ -30,6 +30,7 @@ interface DemandeLog {
   prenom: string;
   nom: string;
   date: string;
+  donnees?: Record<string, string>;
 }
 
 interface UserInfo {
@@ -754,6 +755,39 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
                   ))}
                 </div>
               </div>
+
+              {/* Données du formulaire saisi */}
+              {selectedDemande.donnees && Object.keys(selectedDemande.donnees).length > 0 && (
+                <div>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">📝 Informations saisies par le citoyen</p>
+                  <div className="bg-purple-50 rounded-xl border border-purple-100 divide-y divide-purple-100">
+                    {Object.entries(selectedDemande.donnees)
+                      .filter(([, v]) => v && String(v).trim() !== "")
+                      .map(([key, val], i) => {
+                        const LABELS: Record<string, string> = {
+                          nom: "Nom", prenom: "Prénom", date_naissance: "Date de naissance",
+                          lieu_naissance: "Lieu de naissance", nom_pere: "Nom du père",
+                          nom_mere: "Nom de la mère", telephone: "Téléphone",
+                          email: "Email", adresse: "Adresse", commune: "Commune",
+                          nationalite: "Nationalité", profession: "Profession",
+                          type_document: "Type document", ninea: "NINEA",
+                          montant_ca: "Chiffre d'affaires", periode: "Période",
+                          nom_entreprise: "Nom entreprise", cni: "Numéro CNI",
+                          date_mariage: "Date mariage", lieu_mariage: "Lieu mariage",
+                          conjoint: "Conjoint(e)",
+                        };
+                        return (
+                          <div key={i} className="flex items-start justify-between px-4 py-2.5 gap-3">
+                            <span className="text-xs text-purple-600 font-medium shrink-0">
+                              {LABELS[key] || key.replace(/_/g, " ")}
+                            </span>
+                            <span className="text-xs font-semibold text-gray-800 text-right">{String(val)}</span>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
 
               {/* Notifications qui seront envoyées */}
               <div>
