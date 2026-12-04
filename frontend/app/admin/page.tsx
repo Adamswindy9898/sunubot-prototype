@@ -762,7 +762,7 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">📝 Informations saisies par le citoyen</p>
                   <div className="bg-purple-50 rounded-xl border border-purple-100 divide-y divide-purple-100">
                     {Object.entries(selectedDemande.donnees)
-                      .filter(([, v]) => v && String(v).trim() !== "")
+                      .filter(([key, v]) => v && String(v).trim() !== "" && !key.endsWith("_data"))
                       .map(([key, val], i) => {
                         const LABELS: Record<string, string> = {
                           nom: "Nom", prenom: "Prénom", date_naissance: "Date de naissance",
@@ -771,17 +771,29 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
                           email: "Email", adresse: "Adresse", commune: "Commune",
                           nationalite: "Nationalité", profession: "Profession",
                           type_document: "Type document", ninea: "NINEA",
-                          montant_ca: "Chiffre d'affaires", periode: "Période",
+                          montant_ca: "Chiffre d'affaires (FCFA)", periode: "Période",
                           nom_entreprise: "Nom entreprise", cni: "Numéro CNI",
                           date_mariage: "Date mariage", lieu_mariage: "Lieu mariage",
-                          conjoint: "Conjoint(e)",
+                          conjoint: "Conjoint(e)", cni_path: "CNI uploadée",
+                          cni_data: "", piece_identite: "Pièce d'identité",
                         };
+                        const isFile = val.match(/\.(pdf|jpg|jpeg|png|gif|webp)$/i);
+                        const dataUrl = selectedDemande.donnees?.[`${key}_data`];
                         return (
                           <div key={i} className="flex items-start justify-between px-4 py-2.5 gap-3">
                             <span className="text-xs text-purple-600 font-medium shrink-0">
                               {LABELS[key] || key.replace(/_/g, " ")}
                             </span>
-                            <span className="text-xs font-semibold text-gray-800 text-right">{String(val)}</span>
+                            {isFile && dataUrl ? (
+                              <button
+                                onClick={() => window.open(dataUrl, "_blank")}
+                                className="text-xs font-semibold text-[#1F5C99] hover:underline flex items-center gap-1 text-right"
+                              >
+                                <Eye className="w-3 h-3" /> {String(val)}
+                              </button>
+                            ) : (
+                              <span className="text-xs font-semibold text-gray-800 text-right">{String(val)}</span>
+                            )}
                           </div>
                         );
                       })}

@@ -54,17 +54,30 @@ export default function ChatForm({
     return initial;
   });
   const [uploadedFiles, setUploadedFiles] = useState<Record<string, string>>({});
+  const [fileDataUrls, setFileDataUrls] = useState<Record<string, string>>({});
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault();
-    onSubmit({ ...formData, ...uploadedFiles });
+    // On envoie le nom du fichier + le dataURL base64 pour stockage
+    const filesData: Record<string, string> = {};
+    Object.entries(uploadedFiles).forEach(([key, name]) => {
+      filesData[key] = name;
+      if (fileDataUrls[key]) filesData[`${key}_data`] = fileDataUrls[key];
+    });
+    onSubmit({ ...formData, ...filesData });
   };
 
   const handleFileChange = (fieldId: string, file: File | null) => {
-    if (file) {
-      setUploadedFiles((prev) => ({ ...prev, [fieldId]: file.name }));
-    }
+    if (!file) return;
+    setUploadedFiles((prev) => ({ ...prev, [fieldId]: file.name }));
+    // Convertir en base64 pour stockage et affichage admin
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target?.result as string;
+      setFileDataUrls((prev) => ({ ...prev, [fieldId]: dataUrl }));
+    };
+    reader.readAsDataURL(file);
   };
 
   const isWolof = langue === "wolof";
