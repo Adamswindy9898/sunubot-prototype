@@ -389,20 +389,6 @@ export default function Home() {
   };
 
   const handleServiceInscription = async (service: string, data: Record<string, string>) => {
-    // Vérifier si l'utilisateur est connecté avant de soumettre
-    if (!compte) {
-      const isWolof = currentLangue === "wolof";
-      addAssistantMessage(
-        isWolof
-          ? "⚠️ **War nga connecter sa bopp gannaaw bu ngay man a bind !**\n\nNgir yonnee sa demande bi, war nga am compte.\n\n1. Teral ci **Connexion** ci kaw bi\n2. Bind walla connecter\n3. Gannaaw remplir formulaire bi kenn yeg\n\n_Sa informations yi dinañu leen sauvegarder ci sa espace._"
-          : "⚠️ **Vous devez vous connecter pour soumettre une demande !**\n\nPour enregistrer votre inscription, vous devez avoir un compte.\n\n1. Cliquez sur **Connexion** en haut\n2. Inscrivez-vous ou connectez-vous\n3. Puis remplissez à nouveau le formulaire\n\n_Vos demandes seront sauvegardées dans votre espace personnel._",
-        { tools_used: ["verifier_authentification"] }
-      );
-      setShowAuthModal(true);
-      setIsLoading(false);
-      return;
-    }
-
     setIsLoading(true);
     try {
       const res = await fetch("/api/services", {
@@ -596,18 +582,6 @@ export default function Home() {
   };
 
   const handleInscription = async (data: Record<string, string>) => {
-    if (!compte) {
-      const isWolof = currentLangue === "wolof";
-      addAssistantMessage(
-        isWolof
-          ? "⚠️ **War nga connecter sa bopp gannaaw bu ngay man a bind !**\n\nTeral ci **Connexion** ci kaw bi, bind walla connecter, gannaaw remplir formulaire bi."
-          : "⚠️ **Vous devez vous connecter pour vous inscrire !**\n\nCliquez sur **Connexion** en haut, créez un compte ou connectez-vous, puis soumettez le formulaire.",
-        { tools_used: ["verifier_authentification"] }
-      );
-      setShowAuthModal(true);
-      return;
-    }
-
     setIsLoading(true);
     try {
       const res = await fetch("/api/inscription", {
@@ -756,19 +730,6 @@ export default function Home() {
   };
 
   const handleFormSubmit = async (data: Record<string, string>) => {
-    // Vérification auth pour toute soumission
-    if (!compte) {
-      const isWolof = currentLangue === "wolof";
-      addAssistantMessage(
-        isWolof
-          ? "⚠️ **War nga connecter sa bopp gannaaw bu ngay yonnee formulaire bi !**\n\nTeral ci **Connexion** ci kaw bi, bind walla connecter."
-          : "⚠️ **Vous devez vous connecter pour soumettre ce formulaire !**\n\nCliquez sur **Connexion** en haut, inscrivez-vous ou connectez-vous, puis resoumettez.",
-        { tools_used: ["verifier_authentification"] }
-      );
-      setShowAuthModal(true);
-      return;
-    }
-
     // Si le formulaire contient nom_pere → afficher carte de vérification avant soumission
     if (data.nom_pere) {
       const isWolof = currentLangue === "wolof";
@@ -877,18 +838,6 @@ export default function Home() {
   };
 
   const handleConfirmDemande = async (citoyen: Record<string, unknown>) => {
-    if (!compte) {
-      const isWolof = currentLangue === "wolof";
-      addAssistantMessage(
-        isWolof
-          ? "⚠️ **War nga connecter sa bopp ngir laaj document bi !**\n\nTeral ci **Connexion** ci kaw bi."
-          : "⚠️ **Vous devez vous connecter pour soumettre cette demande !**\n\nCliquez sur **Connexion** en haut à droite.",
-        { tools_used: ["verifier_authentification"] }
-      );
-      setShowAuthModal(true);
-      return;
-    }
-
     // Récupérer le dernier message avec carte de vérification
     const lastMsg = [...messages].reverse().find(m => m.component === "citizen_info" && m.componentData?.showConfirm);
 
@@ -927,14 +876,15 @@ export default function Home() {
         const isWolof = currentLangue === "wolof";
         const reference = result.demande.numero_suivi;
 
-        // Sauvegarder dans le compte du client
         const typeLabel = typeLabels[typeDocument] || "Demande de document";
-        await ajouterDemande({
-          type: typeLabel,
-          service: "ETAT_CIVIL",
-          reference,
-          details: { nom: String(citoyen.nom || ""), prenom: String(citoyen.prenom || "") },
-        });
+        if (compte) {
+          await ajouterDemande({
+            type: typeLabel,
+            service: "ETAT_CIVIL",
+            reference,
+            details: { nom: String(citoyen.nom || ""), prenom: String(citoyen.prenom || "") },
+          });
+        }
 
         // Message 1 : succès + récépissé téléchargeable
         addAssistantMessage(
