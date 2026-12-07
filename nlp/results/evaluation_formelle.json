@@ -1,11 +1,11 @@
 {
-  "date": "2026-11-22 18:12",
+  "date": "2026-11-24 16:06",
   "jeu_de_test": 50,
   "langue_accuracy": 1.0,
   "tfidf_accuracy": 0.68,
   "mbert_accuracy": 0.58,
   "mbert_corr_accuracy": 0.74,
-  "latence_moyenne_ms": 50.7,
+  "latence_moyenne_ms": 55.8,
   "par_intention": {
     "salutation": {
       "tfidf": 0.5,

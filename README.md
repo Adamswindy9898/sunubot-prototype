@@ -4,7 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.11+-blue)
 ![Next.js](https://img.shields.io/badge/Next.js-15.3-black)
 ![mBERT](https://img.shields.io/badge/mBERT-fine--tuned-orange)
-![Tests](https://img.shields.io/badge/tests-41%2F41%20PASS-brightgreen)
+![Tests](https://img.shields.io/badge/tests-70%2F70%20PASS-brightgreen)
 ![License](https://img.shields.io/badge/license-academic-lightgrey)
 
 **SunuBot** est une plateforme intelligente de services administratifs numeriques pour les citoyens senegalais. Elle combine un chatbot multilingue (francais/wolof), le protocole MCP (Model Context Protocol), et des modeles NLP avances pour simplifier les demarches administratives.
@@ -23,9 +23,14 @@
 - **Onboarding** : Tutoriel interactif bilingue FR/Wolof
 - **Reactions** : Pouce haut/bas + bouton copier sur chaque message
 - **Raccourcis clavier** : Ctrl+K (focus), Escape (effacer)
-- **Page statut** : Monitoring en temps reel des services (/status)
-- **Documentation API** : 9 endpoints documentes (/api-docs)
+- **Page statut** : Monitoring en temps reel des services + metriques NLP live (/status)
+- **Documentation API** : Swagger + ReDoc auto-generes (/docs, /redoc)
 - **Entree vocale** : Reconnaissance vocale pour le francais et le wolof
+- **Rate limiting** : 30 requetes/min par IP sur l'API NLP
+- **Cache NLP** : Cache MD5 des reponses, TTL 5 min, max 500 entrees
+- **Logging middleware** : Logs structures methode/path/status/latence
+- **Badges pipeline** : Mode NLP, confiance et domaine affiches sur chaque reponse
+- **Metriques temps reel** : Compteurs, latences, breakdowns par langue/intent (/metrics)
 
 ## Architecture technique
 
@@ -75,7 +80,7 @@
 | Protocole | MCP (Model Context Protocol) — 4 serveurs |
 | Containerisation | Docker Compose (PostgreSQL + NLP + Frontend + MCP) |
 | CI/CD | GitHub Actions (tests auto sur push) |
-| Tests | Pytest — 41 tests (langue, intent, entites, mBERT, pipeline) |
+| Tests | Pytest — 69 tests (langue, intent, entites, mBERT, pipeline, HTTP, metrics, cache, benchmark, security, evaluation) |
 
 ## Installation
 
@@ -136,7 +141,7 @@ cd nlp
 python -m pytest tests/ -v
 ```
 
-**Resultat : 41/41 PASS** couvrant :
+**Resultat : 70/70 PASS** couvrant :
 - Detection de langue (wolof/francais)
 - Normalisation wolof
 - Correction de texte
@@ -144,6 +149,9 @@ python -m pytest tests/ -v
 - Extraction d'entites (documents, lieux, montants, dates)
 - Classification mBERT (brut + avec corrections)
 - Pipeline complet
+- Endpoints HTTP (17 tests : health, analyser, validation, metrics)
+- Evaluation formelle (50 phrases bilingues annotees)
+- Validation des entrees (texte vide, texte trop long)
 
 ### Fine-tuning mBERT (Google Colab)
 

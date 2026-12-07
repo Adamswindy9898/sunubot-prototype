@@ -112,9 +112,9 @@ class TestAnalyser:
         assert action["serveur"] is not None
         assert isinstance(action["tools"], list)
 
-    def test_analyse_texte_vide(self):
+    def test_analyse_texte_vide_rejete(self):
         r = client.post("/analyser", json={"texte": ""})
-        assert r.status_code == 200
+        assert r.status_code == 422
 
     def test_analyse_texte_long(self):
         r = client.post("/analyser", json={"texte": "Je veux " * 100 + "un acte de naissance"})
@@ -129,3 +129,105 @@ class TestValidation:
     def test_wrong_method(self):
         r = client.get("/analyser")
         assert r.status_code == 405
+
+    def test_texte_trop_long(self):
+        r = client.post("/analyser", json={"texte": "a" * 5001})
+        assert r.status_code == 422
+
+
+class TestMetrics:
+    def test_metrics_endpoint(self):
+        r = client.get("/metrics")
+        assert r.status_code == 200
+        data = r.json()
+        assert "requests_total" in data
+        assert "uptime_seconds" in data
+        assert "latency_avg_ms" in data
+        assert "by_endpoint" in data
+        assert "by_langue" in data
+        assert "by_intent" in data
+
+    def test_metrics_cache_info(self):
+        r = client.get("/metrics")
+        data = r.json()
+        assert "cache_size" in data
+        assert "cache_max" in data
+        assert data["cache_max"] == 500
+
+
+class TestVersion:
+    def test_version_endpoint(self):
+        r = client.get("/version")
+        assert r.status_code == 200
+        data = r.json()
+        assert data["api_version"] == "2.0.0"
+        assert data["project"] == "SunuBot NLP"
+        assert "python" in data
+        assert "models" in data
+        assert "security" in data
+
+    def test_version_models_info(self):
+        r = client.get("/version")
+        data = r.json()
+        assert data["models"]["tfidf"]["loaded"] is True
+        assert isinstance(data["models"]["mistral"]["available"], bool)
+
+
+class TestRapport:
+    def test_rapport_complet(self):
+        r = client.get("/rapport")
+        assert r.status_code == 200
+        data = r.json()
+        assert data["titre"] == "Rapport Systeme NLP — SunuBot"
+        assert "systeme" in data
+        assert "modeles" in data
+        assert "corpus" in data
+        assert "securite" in data
+        assert "metriques" in data
+        assert "evaluation_rapide" in data
+        assert "tests" in data
+        assert data["corpus"]["intentions"] == 8
+        assert data["corpus"]["domaines"] == 4
+
+
+class TestSecurityHeaders:
+    def test_security_headers_present(self):
+        r = client.get("/health")
+        assert r.headers.get("X-Content-Type-Options") == "nosniff"
+        assert r.headers.get("X-Frame-Options") == "DENY"
+        assert r.headers.get("X-XSS-Protection") == "1; mode=block"
+
+    def test_xss_sanitization(self):
+        r = client.post("/detecter-langue", json={"texte": "<script>alert('xss')</script>"})
+        assert r.status_code == 200
+        data = r.json()
+        assert "<script>" not in data.get("texte", "")
+
+
+class TestBenchmark:
+    def test_benchmark_endpoint(self):
+        r = client.post("/benchmark", json={"texte": "Je veux mon acte de naissance"})
+        assert r.status_code == 200
+        data = r.json()
+        assert "timings_ms" in data
+        assert "total_ms" in data
+        assert "resultats" in data
+        assert "modeles_actifs" in data
+        assert data["timings_ms"]["correction"] >= 0
+        assert data["timings_ms"]["detection_langue"] >= 0
+        assert data["resultats"]["langue"] in ("francais", "wolof", "mixte")
+
+    def test_benchmark_wolof(self):
+        r = client.post("/benchmark", json={"texte": "Dama bëgg sama kàrt bëccëg"})
+        assert r.status_code == 200
+        assert r.json()["resultats"]["langue"] == "wolof"
+
+
+class TestCache:
+    def test_cache_hit(self):
+        payload = {"texte": "Je veux mon acte de naissance"}
+        r1 = client.post("/analyser", json=payload)
+        r2 = client.post("/analyser", json=payload)
+        assert r1.status_code == 200
+        assert r2.status_code == 200
+        assert r1.json()["analyse"]["intention"] == r2.json()["analyse"]["intention"]
