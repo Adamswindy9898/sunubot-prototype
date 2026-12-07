@@ -1,11 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Send, Globe, FileText, Building2, Heart, GraduationCap, HelpCircle, LogIn, Shield, Moon, Sun } from "lucide-react";
+import { Send, Globe, FileText, Building2, Heart, GraduationCap, HelpCircle, Shield, Moon, Sun } from "lucide-react";
 import ChatMessage from "@/components/ChatMessage";
 import ChatForm, { CitizenInfo, SubmissionResult, QuickSearch, DocumentGuideInfo, SuiviDemande } from "@/components/ChatForm";
-import AuthModal, { Dashboard, type ComptePublic } from "@/components/AuthModal";
-import { useAuth } from "@/lib/auth-context";
 import VoiceInput, { TTSButton, TranslationHint } from "@/components/VoiceInput";
 import GeoMap from "@/components/GeoMap";
 import SatisfactionForm from "@/components/SatisfactionForm";
@@ -304,10 +302,6 @@ export default function Home() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages.length]);
 
-  // Auth
-  const { compte, login, logout, ajouterDemande } = useAuth();
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const [showDashboard, setShowDashboard] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [showSatisfaction, setShowSatisfaction] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
@@ -329,30 +323,6 @@ export default function Home() {
   useEffect(() => {
     localStorage.setItem("sunubot-dark", String(darkMode));
   }, [darkMode]);
-
-  const handleAuthSuccess = (c: ComptePublic, token: string) => {
-    login(c, token);
-    setShowAuthModal(false);
-
-    // Message de bienvenue avec confirmation notifications
-    const isWolof = currentLangue === "wolof";
-    const msg: Message = {
-      id: Date.now().toString() + "auth",
-      role: "assistant",
-      content: isWolof
-        ? `🎉 **Dalal jaamm, ${c.prenom} !**\n\nSa compte bind na ci jamm.\n\n📧 Email de bienvenue yonnee na ci **${c.email}**\n📱 WhatsApp notification yonnee na ci **${c.telephone}**\n\nLeegi man nga def sa demandes yi. Wax ma lan moo la bëgg!`
-        : `🎉 **Bienvenue, ${c.prenom} !**\n\nVotre compte a été créé avec succès.\n\n📧 Un email de bienvenue a été envoyé à **${c.email}**\n📱 Une notification WhatsApp a été envoyée au **${c.telephone}**\n\nVous pouvez maintenant faire vos demandes administratives. Que souhaitez-vous ?`,
-      timestamp: new Date(),
-      langue: currentLangue,
-      tools_used: ["creer_compte", "envoyer_email", "envoyer_whatsapp"],
-    };
-    setMessages((prev) => [...prev, msg]);
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    setShowDashboard(false);
-  };
 
   useEffect(() => {
     if (messages.length > 0) {
@@ -408,15 +378,6 @@ export default function Home() {
           const montant = data.montant_ca ? `${Math.round(parseInt(data.montant_ca) * 0.18).toLocaleString()} FCFA` : "Calculé";
           const modePaiement = data.activite || "Orange Money";
 
-          if (compte) {
-            await ajouterDemande({
-              type: `Déclaration ${data.type_declaration}`,
-              service: "DGID",
-              reference: d.ninea || d[Object.keys(d).find(k => k.includes("ninea")) || ""] || txnId,
-              details: { periode: data.periode || "", montant, transaction: txnId },
-            });
-          }
-
           addAssistantMessage(
             isWolof
               ? `✅ **Sa déclaration bind na ci jamm !**\n\n📋 Type : ${data.type_declaration}\n📅 Periode : ${data.periode || "—"}\n💰 Montant TVA : **${montant}**\n\n---\n\n💳 **Paiement simulé**\nMode : ${modePaiement}\nTransaction : **${txnId}**\nStatut : ✅ Payé (simulation)\n\n📧 Récépissé yonnee na ci email.\n📱 Confirmation WhatsApp yonnee na.\n\n_Seetal sa espace personnel ngir topp._`
@@ -451,20 +412,6 @@ export default function Home() {
         };
         const lbl = labels[service];
         const numero = d[lbl.numField];
-
-        // Sauvegarder dans le compte citoyen si connecté
-        if (compte) {
-          const serviceLabels: Record<string, string> = {
-            dgid: "Immatriculation NINEA", cnss: "Inscription CNSS",
-            bourse: "Demande de bourse", cmu: "Inscription CMU",
-          };
-          await ajouterDemande({
-            type: serviceLabels[service] || service,
-            service: service.toUpperCase(),
-            reference: numero,
-            details: { nom: d.nom, prenom: d.prenom },
-          });
-        }
 
         const serviceTypeLabels: Record<string, string> = {
           dgid: "Immatriculation NINEA", cnss: "Inscription CNSS",
@@ -877,14 +824,6 @@ export default function Home() {
         const reference = result.demande.numero_suivi;
 
         const typeLabel = typeLabels[typeDocument] || "Demande de document";
-        if (compte) {
-          await ajouterDemande({
-            type: typeLabel,
-            service: "ETAT_CIVIL",
-            reference,
-            details: { nom: String(citoyen.nom || ""), prenom: String(citoyen.prenom || "") },
-          });
-        }
 
         // Message 1 : succès + récépissé téléchargeable
         addAssistantMessage(
@@ -1940,49 +1879,8 @@ export default function Home() {
             <Globe className="w-3.5 h-3.5" />
             {selectedLang === "auto" ? "Auto" : selectedLang === "wolof" ? "WO" : "FR"}
           </button>
-          {/* Auth */}
-          {compte ? (
-            <button
-              onClick={() => setShowDashboard(true)}
-              className="relative flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-lg text-[11px] transition-all duration-200 border border-white/10"
-              title="Mon espace"
-            >
-              {compte.demandes.some((d) => d.statut === "disponible") && (
-                <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-[#1F5C99] animate-pulse" />
-              )}
-              <div className="w-5 h-5 rounded-full bg-white/30 flex items-center justify-center text-[9px] font-bold">
-                {compte.prenom[0]}
-              </div>
-              <span className="hidden sm:inline max-w-[70px] truncate font-medium">{compte.prenom}</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => setShowAuthModal(true)}
-              className="flex items-center gap-1.5 bg-white text-[#1F5C99] hover:bg-blue-50 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all duration-200 shadow-sm"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              {uiLang === "wo" ? "Dugg" : "Connexion"}
-            </button>
-          )}
         </div>
       </header>
-
-      {/* Modals Auth */}
-      {showAuthModal && (
-        <AuthModal
-          onClose={() => setShowAuthModal(false)}
-          onSuccess={handleAuthSuccess}
-          langue={currentLangue}
-        />
-      )}
-      {showDashboard && compte && (
-        <Dashboard
-          compte={compte}
-          onClose={() => setShowDashboard(false)}
-          onLogout={handleLogout}
-          langue={currentLangue}
-        />
-      )}
 
       {/* Modal Carte */}
       {showMap && (
