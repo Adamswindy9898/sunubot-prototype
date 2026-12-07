@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Home, MessageCircle, FileText, User, Bell,
   ChevronRight, ArrowLeft, Send, Search,
@@ -112,92 +112,117 @@ function AccueilScreen({ onNavigate }: { onNavigate: (s: Screen) => void }) {
   );
 }
 
-// ── Ecran Chat ────────────────────────────────────────────────────
+// ── Ecran Chat (connecté à l'API réelle) ─────────────────────────
 function ChatScreen({ onNavigate }: { onNavigate: (s: Screen) => void }) {
+  const [langue, setLangue] = useState<"auto" | "wolof">("auto");
   const [messages, setMessages] = useState<Message[]>([
     {
-      id: "1", from: "bot",
-      text: "Bonjour ! Je suis SunuBot 🇸🇳\n\nQue puis-je faire pour vous ?",
-      time: now(),
+      id: "1", from: "bot", time: now(),
+      text: "Bonjour ! Je suis SunuBot 🇸🇳\n\nComment puis-je vous aider aujourd'hui ?",
       buttons: [
-        { label: "📄 S'inscrire", action: "inscrire" },
-        { label: "📋 Demander un document", action: "document" },
-        { label: "🏛️ Impôts/DGID", action: "dgid" },
-        { label: "🔍 Suivre ma demande", action: "suivi" },
+        { label: "📄 S'inscrire", action: "Je veux m'inscrire" },
+        { label: "📋 Acte de naissance", action: "Je veux mon acte de naissance" },
+        { label: "🏛️ Impôts/DGID", action: "Afficher les options de la DGID" },
+        { label: "🔍 Suivi demande", action: "Suivre ma demande" },
       ],
     },
   ]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [detectedLang, setDetectedLang] = useState<string | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
 
-  const RESPONSES: Record<string, string> = {
-    inscrire: "Pour vous inscrire à l'état civil, rendez-vous dans l'onglet **Services** et choisissez **État Civil**.",
-    document: "Quel document souhaitez-vous ?\n\n1. Acte de naissance\n2. Acte de mariage\n3. Acte de décès\n4. Certificat de nationalité",
-    dgid: "**DGID — Impôts et Domaines**\n\nJe peux vous aider avec :\n• Obtenir votre NINEA\n• Déclaration TVA\n• Localiser votre centre fiscal",
-    suivi: "Entrez votre numéro de demande (ex: DEM-2024-001) pour suivre votre dossier.",
-  };
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
-  const sendMessage = (text?: string, action?: string) => {
-    const msg = text || input.trim();
-    if (!msg) return;
+  const sendMessage = async (text?: string) => {
+    const msg = (text || input).trim();
+    if (!msg || isTyping) return;
     setInput("");
 
     const userMsg: Message = { id: Date.now().toString(), from: "user", text: msg, time: now() };
     setMessages(prev => [...prev, userMsg]);
-
     setIsTyping(true);
-    setTimeout(() => {
-      setIsTyping(false);
-      const responseText = action
-        ? RESPONSES[action] || "Je vous aide avec ça !"
-        : msg.toLowerCase().includes("bonjour") ? "Bonjour ! Comment puis-je vous aider ?"
-        : "Je vous comprends. Utilisez les services de l'onglet **Services** pour effectuer vos démarches.";
 
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: msg, langue: langue }),
+      });
+      const data = await res.json();
+      setDetectedLang(data.langue || null);
       const botMsg: Message = {
         id: Date.now().toString() + "b",
         from: "bot",
-        text: responseText,
+        text: data.response || "Je n'ai pas pu traiter votre demande.",
         time: now(),
       };
       setMessages(prev => [...prev, botMsg]);
-    }, 1000);
+    } catch {
+      setMessages(prev => [...prev, {
+        id: Date.now().toString() + "e", from: "bot",
+        text: "Désolé, le serveur est momentanément indisponible. Réessayez.",
+        time: now(),
+      }]);
+    }
+    setIsTyping(false);
   };
 
+  const SUGGESTIONS = langue === "wolof"
+    ? ["Dama begg sama kart becceg", "Naka laa bind ci CNSS ?", "Dama begg bind"]
+    : ["Je veux mon acte de naissance", "Comment obtenir un NINEA ?", "Je veux m'inscrire à la CNSS"];
+
   return (
-    <div className="flex flex-col h-full bg-gray-50">
-      {/* Header */}
-      <div className="bg-[#1F5C99] px-4 pt-10 pb-4 flex items-center gap-3">
-        <button onClick={() => onNavigate("accueil")} className="text-white/70">
+    <div className="flex flex-col h-full" style={{ background: "#e5ddd5" }}>
+      {/* Header WhatsApp-style */}
+      <div className="bg-[#075e54] px-4 pt-10 pb-3 flex items-center gap-3">
+        <button onClick={() => onNavigate("accueil")} className="text-white/80">
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-white text-sm">SB</div>
-        <div>
-          <p className="text-white font-bold text-sm">SunuBot</p>
-          <p className="text-green-300 text-[10px]">● En ligne</p>
+        <div className="w-9 h-9 rounded-full bg-[#25d366] flex items-center justify-center font-black text-white text-sm">SB</div>
+        <div className="flex-1">
+          <p className="text-white font-bold text-sm">SunuBot 🇸🇳</p>
+          <p className="text-green-300 text-[10px]">● En ligne · mBERT + Mistral</p>
         </div>
+        {/* Toggle langue */}
+        <button onClick={() => setLangue(l => l === "auto" ? "wolof" : "auto")}
+          className="text-[10px] bg-white/20 hover:bg-white/30 text-white font-bold px-2.5 py-1 rounded-full transition">
+          {langue === "wolof" ? "🇸🇳 WO" : "🇫🇷 FR"}
+        </button>
       </div>
 
+      {/* Badge langue détectée */}
+      {detectedLang && (
+        <div className="bg-[#075e54]/10 text-center py-1">
+          <span className="text-[10px] text-gray-600">
+            {detectedLang === "wolof" ? "🇸🇳 Wolof détecté" : "🇫🇷 Français détecté"}
+          </span>
+        </div>
+      )}
+
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
+      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2">
         {messages.map(msg => (
           <div key={msg.id} className={`flex ${msg.from === "user" ? "justify-end" : "justify-start"}`}>
-            <div className="flex flex-col gap-1 max-w-[80%]">
-              <div className={`rounded-2xl px-3 py-2 text-sm ${
+            <div className="flex flex-col gap-1.5 max-w-[82%]">
+              <div className={`rounded-2xl px-3.5 py-2.5 shadow-sm ${
                 msg.from === "user"
-                  ? "bg-[#1F5C99] text-white rounded-tr-sm"
-                  : "bg-white text-gray-800 rounded-tl-sm shadow-sm"
+                  ? "bg-[#dcf8c6] text-gray-800 rounded-tr-sm"
+                  : "bg-white text-gray-800 rounded-tl-sm"
               }`}>
                 {msg.text.split("\n").map((l, i) => (
-                  <p key={i} className={l === "" ? "h-2" : "mb-0.5 leading-snug text-[12px]"}
+                  <p key={i} className={l === "" ? "h-2" : "mb-0.5 leading-snug text-[12.5px]"}
                     dangerouslySetInnerHTML={{ __html: l.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
                 ))}
-                <p className={`text-[9px] mt-1 ${msg.from === "user" ? "text-white/50 text-right" : "text-gray-300"}`}>{msg.time}</p>
+                <p className={`text-[9px] mt-1 text-right ${msg.from === "user" ? "text-gray-500" : "text-gray-400"}`}>
+                  {msg.time} {msg.from === "user" ? "✓✓" : ""}
+                </p>
               </div>
               {msg.buttons && (
                 <div className="grid grid-cols-2 gap-1">
                   {msg.buttons.map((b, i) => (
-                    <button key={i} onClick={() => sendMessage(b.label, b.action)}
-                      className="bg-white border border-[#1F5C99]/30 text-[#1F5C99] text-[10px] font-semibold py-2 px-2 rounded-xl hover:bg-blue-50 transition text-left">
+                    <button key={i} onClick={() => sendMessage(b.action)}
+                      className="bg-white text-[#075e54] text-[10px] font-bold py-2 px-2 rounded-xl shadow-sm hover:bg-green-50 transition text-left border border-green-100">
                       {b.label}
                     </button>
                   ))}
@@ -208,24 +233,37 @@ function ChatScreen({ onNavigate }: { onNavigate: (s: Screen) => void }) {
         ))}
         {isTyping && (
           <div className="flex justify-start">
-            <div className="bg-white rounded-2xl px-4 py-3 shadow-sm flex gap-1">
-              {[0,1,2].map(i => <div key={i} className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: `${i*0.2}s` }} />)}
+            <div className="bg-white rounded-2xl px-4 py-3 shadow-sm flex gap-1 items-center">
+              {[0,1,2].map(i => <div key={i} className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: `${i*0.15}s` }} />)}
             </div>
           </div>
         )}
+        <div ref={endRef} />
+      </div>
+
+      {/* Suggestions rapides */}
+      <div className="px-3 pb-1 flex gap-1.5 overflow-x-auto">
+        {SUGGESTIONS.map((s, i) => (
+          <button key={i} onClick={() => sendMessage(s)}
+            className="shrink-0 bg-white text-[#075e54] text-[10px] font-semibold px-3 py-1.5 rounded-full shadow-sm border border-green-100 hover:bg-green-50 transition">
+            {s}
+          </button>
+        ))}
       </div>
 
       {/* Input */}
-      <div className="bg-white px-3 py-2 flex items-center gap-2 border-t border-gray-100">
-        <input
-          type="text" value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => { if (e.key === "Enter") sendMessage(); }}
-          placeholder="Écrivez votre message..."
-          className="flex-1 bg-gray-100 rounded-full px-4 py-2 text-sm text-gray-900 outline-none"
-        />
-        <button onClick={() => sendMessage()}
-          className="w-9 h-9 rounded-full bg-[#1F5C99] flex items-center justify-center">
+      <div className="bg-[#f0f0f0] px-3 py-2 flex items-center gap-2">
+        <div className="flex-1 bg-white rounded-full px-4 py-2 flex items-center shadow-sm">
+          <input
+            type="text" value={input}
+            onChange={e => setInput(e.target.value)}
+            onKeyDown={e => { if (e.key === "Enter") sendMessage(); }}
+            placeholder={langue === "wolof" ? "Bind fii..." : "Écrivez votre message..."}
+            className="flex-1 text-sm text-gray-900 outline-none bg-transparent"
+          />
+        </div>
+        <button onClick={() => sendMessage()} disabled={!input.trim() || isTyping}
+          className="w-10 h-10 rounded-full bg-[#075e54] flex items-center justify-center disabled:opacity-40 transition">
           <Send className="w-4 h-4 text-white" />
         </button>
       </div>
