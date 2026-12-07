@@ -788,6 +788,67 @@ def suggest_mcp_action(intention: str, domaine: str, entities: Dict) -> Dict:
     })
 
 
+# === Transcription vocale Wolof — derguene/whisper-large-v3-wo ===
+
+from fastapi import UploadFile, File
+import httpx
+
+@app.post("/transcribe")
+async def transcribe_audio(file: UploadFile = File(...)):
+    """
+    Transcription vocale en Wolof via derguene/whisper-large-v3-wo (Hugging Face).
+    Accepte un fichier audio (webm, wav, mp3).
+    """
+    audio_bytes = await file.read()
+    if len(audio_bytes) < 100:
+        raise HTTPException(status_code=400, detail="Fichier audio trop court ou vide.")
+
+    HF_TOKEN = os.getenv("HF_TOKEN", "")
+    model_id = "derguene/whisper-large-v3-wo"
+    headers = {"Content-Type": "audio/webm"}
+    if HF_TOKEN:
+        headers["Authorization"] = f"Bearer {HF_TOKEN}"
+
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.post(
+                f"https://api-inference.huggingface.co/models/{model_id}",
+                headers=headers,
+                content=audio_bytes,
+            )
+            if response.status_code == 200:
+                result = response.json()
+                text = result.get("text", "").strip()
+                return {
+                    "success": True,
+                    "text": text,
+                    "model": model_id,
+                    "langue": "wolof",
+                    "source": "derguene/whisper-large-v3-wo"
+                }
+            elif response.status_code == 503:
+                # Modèle en cours de chargement sur HF
+                return {
+                    "success": False,
+                    "error": "Le modèle Whisper Wolof est en cours de chargement (20-30s). Réessayez.",
+                    "loading": True,
+                    "model": model_id
+                }
+            else:
+                return {
+                    "success": False,
+                    "error": f"Erreur HF API: {response.status_code}",
+                    "model": model_id
+                }
+    except Exception as e:
+        logging.error(f"[Whisper Wolof] Erreur: {e}")
+        return {
+            "success": False,
+            "error": "Service de transcription temporairement indisponible.",
+            "model": model_id
+        }
+
+
 # === Lancement ===
 if __name__ == "__main__":
     import uvicorn

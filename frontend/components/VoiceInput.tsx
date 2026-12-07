@@ -39,36 +39,92 @@ interface VoiceInputProps {
 
 export default function VoiceInput({ onTranscript, langue, disabled }: VoiceInputProps) {
   const [isListening, setIsListening] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [interim, setInterim] = useState("");
-  const [supported] = useState(() => {
-    if (typeof window !== "undefined") {
-      return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-    }
-    return true;
-  });
+  const [_whisperStatus, setWhisperStatus] = useState<"idle" | "recording" | "processing" | "error">("idle");
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
 
   const stopListening = useCallback(() => {
     recognitionRef.current?.stop();
     recognitionRef.current = null;
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    }
     setIsListening(false);
     setInterim("");
   }, []);
 
-  const startListening = useCallback(() => {
+  // ── Mode Wolof : MediaRecorder → Whisper Wolof (derguene/whisper-large-v3-wo)
+  const startWhisperWolof = useCallback(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
+      chunksRef.current = [];
+      setIsListening(true);
+      setWhisperStatus("recording");
+
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
+
+      recorder.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        setIsListening(false);
+        setWhisperStatus("processing");
+        setIsProcessing(true);
+
+        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        const form = new FormData();
+        form.append("file", blob, "audio.webm");
+
+        try {
+          const res = await fetch("/api/transcribe", { method: "POST", body: form });
+          const data = await res.json();
+          if (data.success && data.text) {
+            onTranscript(data.text);
+            setWhisperStatus("idle");
+          } else if (data.loading) {
+            setWhisperStatus("error");
+            setInterim("Modèle en chargement, réessayez dans 30s...");
+            setTimeout(() => setInterim(""), 4000);
+          } else {
+            setWhisperStatus("error");
+            setInterim("Transcription indisponible.");
+            setTimeout(() => setInterim(""), 3000);
+          }
+        } catch {
+          setWhisperStatus("error");
+        }
+        setIsProcessing(false);
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+
+      // Arrêt automatique après 8 secondes
+      setTimeout(() => {
+        if (recorder.state === "recording") recorder.stop();
+      }, 8000);
+    } catch {
+      setWhisperStatus("error");
+      setInterim("Microphone inaccessible.");
+      setTimeout(() => setInterim(""), 3000);
+    }
+  }, [onTranscript]);
+
+  // ── Mode Français : Web Speech API
+  const startSpeechAPI = useCallback(() => {
     if (typeof window === "undefined") return;
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) return;
 
     const recognition = new SpeechRec();
-    // Wolof non supporté nativement → on utilise fr-FR (meilleure reconnaissance pour les mots mélangés)
-    recognition.lang = langue === "wolof" ? "fr-FR" : "fr-FR";
+    recognition.lang = "fr-FR";
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
 
     recognition.onstart = () => setIsListening(true);
-
     recognition.onresult = (e: SpeechRecognitionEvent) => {
       let interimText = "";
       let finalText = "";
@@ -78,43 +134,46 @@ export default function VoiceInput({ onTranscript, langue, disabled }: VoiceInpu
         else interimText += t;
       }
       setInterim(interimText);
-      if (finalText) {
-        onTranscript(finalText.trim());
-        stopListening();
-      }
+      if (finalText) { onTranscript(finalText.trim()); stopListening(); }
     };
-
     recognition.onerror = () => stopListening();
     recognition.onend = () => { setIsListening(false); setInterim(""); };
 
     recognitionRef.current = recognition;
     recognition.start();
-  }, [langue, onTranscript, stopListening]);
+  }, [onTranscript, stopListening]);
 
   const toggle = () => {
-    if (isListening) stopListening();
-    else startListening();
+    if (isListening || isProcessing) { stopListening(); return; }
+    if (langue === "wolof") startWhisperWolof();
+    else startSpeechAPI();
   };
 
-  if (!supported) return null;
+  const isWolof = langue === "wolof";
+  const isActive = isListening || isProcessing;
 
   return (
-    <div className="relative flex items-center">
+    <div className="relative flex items-center gap-1">
       <button
         type="button"
         onClick={toggle}
         disabled={disabled}
-        title={isListening ? "Arrêter l'écoute" : (langue === "wolof" ? "Wax ci mikro bi" : "Parler au micro")}
+        title={isWolof ? "Wax ci Wolof — Whisper AI" : "Parler en Français"}
         className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-all ${
-          isListening
-            ? "bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-200"
-            : "bg-gray-100 hover:bg-gray-200 text-gray-500"
+          isActive
+            ? isProcessing
+              ? "bg-amber-500 text-white shadow-lg shadow-amber-200"
+              : "bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-200"
+            : isWolof
+              ? "bg-green-100 hover:bg-green-200 text-green-700"
+              : "bg-gray-100 hover:bg-gray-200 text-gray-500"
         } disabled:opacity-40`}
       >
-        {isListening ? (
+        {isProcessing ? (
+          <Loader2 className="w-4 h-4 animate-spin" />
+        ) : isListening ? (
           <>
             <MicOff className="w-4 h-4" />
-            {/* Animation pulse */}
             <span className="absolute inset-0 rounded-full bg-red-400 animate-ping opacity-30" />
           </>
         ) : (
@@ -122,9 +181,22 @@ export default function VoiceInput({ onTranscript, langue, disabled }: VoiceInpu
         )}
       </button>
 
-      {/* Texte intermédiaire (transcription en cours) */}
+      {/* Badge Whisper Wolof */}
+      {isWolof && !isActive && (
+        <span className="text-[8px] text-green-600 font-bold bg-green-50 border border-green-200 px-1.5 py-0.5 rounded-full">
+          Whisper WO
+        </span>
+      )}
+      {isWolof && isListening && (
+        <span className="text-[8px] text-red-600 font-bold animate-pulse">Écoute... (8s)</span>
+      )}
+      {isProcessing && (
+        <span className="text-[8px] text-amber-600 font-bold animate-pulse">Transcription...</span>
+      )}
+
+      {/* Message intermédiaire */}
       {interim && (
-        <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-black/80 text-white text-xs px-3 py-1.5 rounded-lg whitespace-nowrap max-w-[200px] truncate">
+        <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-black/80 text-white text-xs px-3 py-1.5 rounded-lg whitespace-nowrap max-w-[220px] text-center">
           {interim}
         </div>
       )}
