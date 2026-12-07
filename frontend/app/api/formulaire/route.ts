@@ -38,6 +38,20 @@ export async function POST(req: NextRequest) {
 
     const demande = await soumettreDemande(citoyen, type_document || "acte_naissance", { ...donnees, telephone: donnees?.telephone || "" });
 
+    // Envoyer confirmation même sans compte — utilise email/tel du formulaire
+    const emailContact = donnees?.email || "";
+    const telContact   = donnees?.telephone || "";
+    if (emailContact || telContact) {
+      const { notifier } = await import("@/lib/notifications");
+      notifier({
+        destinataire: { nom: citoyen.nom, prenom: citoyen.prenom, email: emailContact, telephone: telContact },
+        type: "confirmation_demande",
+        reference: demande.numero_suivi,
+        service: type_document || "acte_naissance",
+        langue: donnees?.langue || "francais",
+      }).catch(() => {});
+    }
+
     return NextResponse.json({
       success: true,
       demande: {
@@ -47,6 +61,8 @@ export async function POST(req: NextRequest) {
         date_prevue: demande.date_prevue,
         lieu_retrait: demande.lieu_retrait,
         delai: "1 jour ouvrable",
+        email_contact: emailContact,
+        tel_contact: telContact,
       },
     });
   }

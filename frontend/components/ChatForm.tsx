@@ -401,6 +401,15 @@ export function SubmissionResult({ numero_suivi, delai, lieu_retrait, langue, pd
   const isWolof = langue === "wolof";
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const suivisUrl = `${window.location.origin}/suivi?ref=${numero_suivi}`;
+    import("qrcode").then((QRCode) => {
+      QRCode.toDataURL(suivisUrl, { width: 120, margin: 1, color: { dark: "#1F5C99", light: "#ffffff" } })
+        .then(setQrDataUrl).catch(() => {});
+    });
+  }, [numero_suivi]);
 
   const handleDownloadPDF = async () => {
     setIsDownloading(true);
@@ -492,15 +501,32 @@ export function SubmissionResult({ numero_suivi, delai, lieu_retrait, langue, pd
       </div>
 
       <div className="p-5 space-y-4">
-        {/* Numéro de suivi — grande carte */}
-        <div className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 rounded-2xl p-4 text-center">
-          <p className="text-[10px] text-green-600 uppercase tracking-widest font-bold mb-1">
-            {isWolof ? "🔑 Numéro de suivi" : "🔑 Votre numéro de suivi"}
-          </p>
-          <p className="text-2xl font-black text-green-700 font-mono tracking-wider">{numero_suivi}</p>
-          <p className="text-[10px] text-green-500 mt-1">
-            {isWolof ? "Baal ci — dina ko soxor ci ëtaap 3 ak 4" : "Conservez-le — requis aux étapes 3 et 4"}
-          </p>
+        {/* Numéro de suivi + QR Code */}
+        <div className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 rounded-2xl p-4">
+          <div className="flex items-center gap-4">
+            {/* QR Code */}
+            {qrDataUrl ? (
+              <div className="shrink-0 bg-white rounded-xl p-2 border border-green-200 shadow-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={qrDataUrl} alt="QR Code suivi" width={80} height={80} />
+              </div>
+            ) : (
+              <div className="shrink-0 w-[88px] h-[88px] bg-green-100 rounded-xl animate-pulse" />
+            )}
+            {/* Numéro */}
+            <div className="flex-1 text-center">
+              <p className="text-[10px] text-green-600 uppercase tracking-widest font-bold mb-1">
+                {isWolof ? "🔑 Numéro de suivi" : "🔑 Votre numéro de suivi"}
+              </p>
+              <p className="text-2xl font-black text-green-700 font-mono tracking-wider">{numero_suivi}</p>
+              <p className="text-[9px] text-green-500 mt-1">
+                {isWolof ? "Scan QR bi walla bind numéro bi" : "Scannez le QR ou notez le numéro"}
+              </p>
+              <p className="text-[9px] text-green-400 mt-0.5 italic">
+                {isWolof ? "Jël ko ci guichet bi" : "À présenter au guichet"}
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* 4 étapes du flux */}
