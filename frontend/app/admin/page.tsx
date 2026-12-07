@@ -395,6 +395,7 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState<{
     totalDemandes: number; totalComptes: number; totalCitoyens: number;
     totalConversations: number; totalServiceRecords: number;
+    demandesEnRetard: number; delaiMoyen: number | null;
     demandesParStatut: { statut: string; count: number }[];
     demandesParService: { service: string; count: number }[];
     convosParLangue?: { langue: string; count: number }[];
@@ -503,9 +504,9 @@ export default function AdminDashboard() {
     { label: "Demandes totales",  value: stats?.totalDemandes || 0,         icon: FileText,      color: "text-blue-600",   bg: "bg-blue-50",   trend: `${stats?.totalServiceRecords || 0} inscriptions services` },
     { label: "En cours",          value: enCours,                            icon: Clock,         color: "text-yellow-600", bg: "bg-yellow-50", trend: "En attente de traitement" },
     { label: "Validées",          value: valides,                            icon: CheckCircle,   color: "text-green-600",  bg: "bg-green-50",  trend: stats?.totalDemandes ? `Taux ${Math.round((valides / stats.totalDemandes) * 100)}%` : "" },
-    { label: "Utilisateurs",      value: stats?.totalComptes || 0,           icon: Users,         color: "text-purple-600", bg: "bg-purple-50", trend: `${stats?.totalCitoyens || 0} citoyens enregistrés` },
-    { label: "Conversations NLP", value: stats?.totalConversations || 0,     icon: MessageSquare, color: "text-indigo-600", bg: "bg-indigo-50", trend: "Interactions chatbot" },
-    { label: "Serveurs MCP",      value: `${MCP_SERVERS.filter((m) => m.status === "online").length}/${MCP_SERVERS.length}`, icon: Server, color: "text-emerald-600", bg: "bg-emerald-50", trend: MCP_SERVERS.some((m) => m.status !== "online") ? "1 dégradé" : "Tous OK" },
+    { label: "En retard (>5j)",   value: stats?.demandesEnRetard ?? 0,       icon: AlertTriangle, color: (stats?.demandesEnRetard ?? 0) > 0 ? "text-red-600" : "text-green-600", bg: (stats?.demandesEnRetard ?? 0) > 0 ? "bg-red-50" : "bg-green-50", trend: (stats?.demandesEnRetard ?? 0) > 0 ? "Nécessitent une action" : "Aucun retard" },
+    { label: "Délai moyen",       value: stats?.delaiMoyen != null ? `${stats.delaiMoyen}j` : "—", icon: TrendingUp, color: "text-indigo-600", bg: "bg-indigo-50", trend: "Temps moyen de traitement" },
+    { label: "Conversations NLP", value: stats?.totalConversations || 0,     icon: MessageSquare, color: "text-purple-600", bg: "bg-purple-50", trend: "Interactions chatbot" },
   ];
 
   const handleStatutChange = async (id: string, statut: DemandeLog["statut"]) => {
@@ -880,7 +881,68 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
         {/* ── Vue d'ensemble ─────────────────────────────────────────── */}
         {activeTab === "overview" && (
           <div className="space-y-6">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+
+            {/* Alertes — demandes en retard */}
+            {(stats?.demandesEnRetard ?? 0) > 0 && (
+              <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-4">
+                <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5 text-red-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-black text-red-800">
+                    {stats!.demandesEnRetard} demande{stats!.demandesEnRetard > 1 ? "s" : ""} en retard (&gt; 5 jours sans traitement)
+                  </p>
+                  <p className="text-xs text-red-600 mt-0.5">
+                    Ces dossiers nécessitent une action immédiate — allez dans l&apos;onglet <strong>Demandes</strong> pour les traiter.
+                  </p>
+                </div>
+                <button onClick={() => setActiveTab("demandes")}
+                  className="shrink-0 bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-red-700 transition">
+                  Voir les retards
+                </button>
+              </div>
+            )}
+            {(stats?.demandesEnRetard === 0) && stats !== null && (
+              <div className="bg-green-50 border border-green-200 rounded-xl p-3 flex items-center gap-3">
+                <CheckCircle className="w-4 h-4 text-green-600 shrink-0" />
+                <p className="text-xs text-green-700 font-semibold">Aucune demande en retard — tous les dossiers sont traités dans les délais ✓</p>
+              </div>
+            )}
+
+            {/* Répartition des statuts */}
+            {stats?.demandesParStatut && stats.demandesParStatut.length > 0 && (
+              <div className="bg-white rounded-xl border border-gray-200 p-5">
+                <h3 className="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#1F5C99]" /> Répartition des statuts
+                </h3>
+                <div className="flex gap-3 flex-wrap">
+                  {stats.demandesParStatut.map((s) => {
+                    const cfg: Record<string, { label: string; color: string; bar: string }> = {
+                      SOUMISE:    { label: "Soumises",   color: "text-blue-700 bg-blue-50 border-blue-200",   bar: "bg-blue-400" },
+                      EN_COURS:   { label: "En cours",   color: "text-yellow-700 bg-yellow-50 border-yellow-200", bar: "bg-yellow-400" },
+                      VALIDE:     { label: "Validées",   color: "text-green-700 bg-green-50 border-green-200",  bar: "bg-green-500" },
+                      DISPONIBLE: { label: "Disponibles",color: "text-emerald-700 bg-emerald-50 border-emerald-200", bar: "bg-emerald-500" },
+                      RETIREE:    { label: "Retirées",   color: "text-gray-700 bg-gray-50 border-gray-200",   bar: "bg-gray-400" },
+                      REJETE:     { label: "Rejetées",   color: "text-red-700 bg-red-50 border-red-200",      bar: "bg-red-400" },
+                    };
+                    const c = cfg[s.statut] || { label: s.statut, color: "text-gray-600 bg-gray-50 border-gray-200", bar: "bg-gray-300" };
+                    const total = stats.totalDemandes || 1;
+                    return (
+                      <div key={s.statut} className={`flex-1 min-w-[120px] border rounded-xl p-3 ${c.color}`}>
+                        <p className="text-xs font-semibold opacity-70">{c.label}</p>
+                        <p className="text-2xl font-black mt-1">{s.count}</p>
+                        <div className="mt-2 h-1.5 bg-black/10 rounded-full overflow-hidden">
+                          <div className={`h-full ${c.bar} rounded-full`} style={{ width: `${(s.count / total) * 100}%` }} />
+                        </div>
+                        <p className="text-[10px] mt-1 opacity-60">{Math.round((s.count / total) * 100)}%</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
               {statCards.map((s, i) => (
                 <div key={i} className="bg-white rounded-2xl border border-gray-200/80 p-4 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 group">
                   <div className={`w-9 h-9 ${s.bg} rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>

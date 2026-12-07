@@ -27,6 +27,28 @@ export async function GET(req: NextRequest) {
 
     const serviceRecordCount = await prisma.serviceRecord.count();
 
+    // Demandes en retard (> 5 jours, non résolues)
+    const cinqJoursAvant = new Date();
+    cinqJoursAvant.setDate(cinqJoursAvant.getDate() - 5);
+    const demandesEnRetard = await prisma.demande.count({
+      where: {
+        statut: { in: ["SOUMISE", "EN_COURS"] },
+        createdAt: { lt: cinqJoursAvant },
+      },
+    });
+
+    // Délai moyen de traitement (en jours) pour les demandes résolues
+    const demandesResolues = await prisma.demande.findMany({
+      where: { statut: { in: ["VALIDE", "DISPONIBLE", "RETIREE"] } },
+      select: { createdAt: true, updatedAt: true },
+      take: 100,
+    });
+    const delaiMoyen = demandesResolues.length > 0
+      ? Math.round(demandesResolues.reduce((sum, d) => {
+          return sum + (d.updatedAt.getTime() - d.createdAt.getTime()) / (1000 * 60 * 60 * 24);
+        }, 0) / demandesResolues.length * 10) / 10
+      : null;
+
     const [convosParLangue, convosParIntent] = await Promise.all([
       prisma.conversationLog.groupBy({ by: ["langue"], _count: { id: true } }),
       prisma.conversationLog.groupBy({ by: ["intent"], _count: { id: true }, orderBy: { _count: { id: "desc" } }, take: 8 }),
@@ -56,6 +78,8 @@ export async function GET(req: NextRequest) {
       totalCitoyens,
       totalConversations,
       totalServiceRecords: serviceRecordCount,
+      demandesEnRetard,
+      delaiMoyen,
       demandesParStatut: demandesParStatut.map((g) => ({ statut: g.statut, count: g._count })),
       demandesParService: demandesParService.map((g) => ({ service: g.service, count: g._count })),
       convosParLangue: convosParLangue.map((g) => ({ langue: g.langue, count: g._count.id })),
