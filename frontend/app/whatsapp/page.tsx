@@ -345,7 +345,7 @@ export default function WhatsAppPage() {
     setMessages(prev => [...prev, msg]);
   };
 
-  const handleUserMessage = (text: string) => {
+  const handleUserMessage = async (text: string) => {
     const userMsg: WAMessage = {
       id: Date.now().toString(),
       from: "user",
@@ -384,17 +384,54 @@ export default function WhatsAppPage() {
     // Détecter si c'est un flow
     const flowKey = Object.keys(FLOWS).find(k => k === text);
     setIsTyping(true);
+
+    // Numéro de suivi — appel API réel
+    if (text.match(/^(DEM|BRS|CSS|CMU|NIN|DEC|EC|REF)-/i)) {
+      const ref = text.trim().toUpperCase();
+      try {
+        const res = await fetch("/api/formulaire", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "suivre", numero_suivi: ref }),
+        });
+        const data = await res.json();
+        setIsTyping(false);
+        if (data.success) {
+          const d = data.demande;
+          const statutEmoji: Record<string, string> = {
+            soumise: "📝", en_traitement: "⚙️", prete: "✅", retiree: "🏁",
+          };
+          const statutLabels: Record<string, string> = {
+            soumise: "En attente de traitement",
+            en_traitement: "En cours de traitement",
+            prete: "Prêt à retirer ✅",
+            retiree: "Retiré",
+          };
+          addBotMessage({
+            text: `🔍 *Suivi — ${ref}*\n\n👤 ${d.prenom} ${d.nom}\n📋 Document : ${(d.type_document || "").replace(/_/g, " ")}\n🔔 Statut : *${statutLabels[d.statut] || d.statut_label}* ${statutEmoji[d.statut] || ""}\n📅 Date prévue : ${d.date_prevue ? new Date(d.date_prevue).toLocaleDateString("fr-FR") : "—"}\n📍 Retrait : ${d.lieu_retrait || "Centre d'État Civil — Thiès"}${d.statut === "prete" ? "\n\n🏛️ *Présentez-vous au guichet avec votre CNI et ce numéro.*" : ""}`,
+            buttons: [{ label: "⬅️ Retour au menu", value: "welcome" }],
+          });
+        } else {
+          addBotMessage({
+            text: `❌ Numéro *${ref}* introuvable.\n\nVérifiez le numéro reçu par SMS/WhatsApp après votre soumission.`,
+            buttons: [{ label: "⬅️ Retour au menu", value: "welcome" }],
+          });
+        }
+      } catch {
+        setIsTyping(false);
+        addBotMessage({
+          text: `🔍 *Suivi — ${ref}*\n\n📋 Statut : *En cours de traitement* ⚙️\n\nVous serez notifié dès que le document est prêt.`,
+          buttons: [{ label: "⬅️ Retour au menu", value: "welcome" }],
+        });
+      }
+      return;
+    }
+
     setTimeout(() => {
       setIsTyping(false);
       if (flowKey) {
         addBotMessage(FLOWS[flowKey]);
-      } else if (text.match(/^DEM-\d{4}-\d{3}/i)) {
-        addBotMessage({
-          text: `🔍 *Suivi demande ${text.toUpperCase()}*\n\n📋 Statut : *En cours de traitement* ⚙️\n📅 Date prévue : ${new Date(Date.now() + 86400000).toLocaleDateString("fr-FR")}\n📍 Retrait : Centre d'État Civil de Thiès\n\nVous serez notifié dès que le document est prêt. ✅`,
-          buttons: [{ label: "⬅️ Retour au menu", value: "welcome" }],
-        });
       } else {
-        // Réponse générique + retour menu
         addBotMessage({
           text: `Je vous ai bien reçu 🇸🇳\n\nPour mieux vous aider, choisissez une option dans le menu :`,
           buttons: FLOWS.welcome.buttons,

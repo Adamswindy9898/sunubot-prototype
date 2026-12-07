@@ -417,6 +417,22 @@ export default function Home() {
           dgid: "Immatriculation NINEA", cnss: "Inscription CNSS",
           bourse: "Demande de bourse d'études", cmu: "Inscription CMU",
         };
+
+        // Notification automatique WhatsApp/SMS
+        if (data.telephone) {
+          fetch("/api/notifications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              destinataire: { nom: d.nom, prenom: d.prenom, telephone: data.telephone },
+              type: "confirmation_demande",
+              reference: numero,
+              service: serviceTypeLabels[service] || service,
+              langue: currentLangue,
+            }),
+          }).catch(() => {});
+        }
+
         // Message 1 : succès + récépissé
         addAssistantMessage(
           isWolof
@@ -824,6 +840,26 @@ export default function Home() {
         const reference = result.demande.numero_suivi;
 
         const typeLabel = typeLabels[typeDocument] || "Demande de document";
+
+        // Notification automatique WhatsApp/SMS si téléphone fourni
+        const telephone = formData?.telephone || String(citoyen.telephone || "");
+        if (telephone) {
+          fetch("/api/notifications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              destinataire: {
+                nom: String(citoyen.nom || formData?.nom || ""),
+                prenom: String(citoyen.prenom || formData?.prenom || ""),
+                telephone,
+              },
+              type: "confirmation_demande",
+              reference,
+              service: typeLabel,
+              langue: currentLangue,
+            }),
+          }).catch(() => {});
+        }
 
         // Message 1 : succès + récépissé téléchargeable
         addAssistantMessage(
