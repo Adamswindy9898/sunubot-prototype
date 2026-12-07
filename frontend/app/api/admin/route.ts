@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const section = req.nextUrl.searchParams.get("section") || "stats";
 
   if (section === "stats") {
-    const [totalDemandes, totalComptes, totalCitoyens, totalConversations, demandesParStatut, demandesParService] = await Promise.all([
+    const [totalDemandesCompte, totalComptes, totalCitoyens, totalConversations, demandesParStatut, demandesParService] = await Promise.all([
       prisma.demande.count(),
       prisma.compte.count(),
       prisma.citoyen.count(),
@@ -25,17 +25,21 @@ export async function GET(req: NextRequest) {
       prisma.demande.groupBy({ by: ["service"], _count: true }),
     ]);
 
-    const serviceRecordCount = await prisma.serviceRecord.count();
+    const serviceRecordCount = await prisma.serviceRecord.count({ where: { type: "etat_civil" } });
+    const totalDemandes = totalDemandesCompte + serviceRecordCount;
 
     // Demandes en retard (> 5 jours, non résolues)
     const cinqJoursAvant = new Date();
     cinqJoursAvant.setDate(cinqJoursAvant.getDate() - 5);
-    const demandesEnRetard = await prisma.demande.count({
-      where: {
-        statut: { in: ["SOUMISE", "EN_COURS"] },
-        createdAt: { lt: cinqJoursAvant },
-      },
-    });
+    const [retardDemandes, retardSR] = await Promise.all([
+      prisma.demande.count({
+        where: { statut: { in: ["SOUMISE", "EN_COURS"] }, createdAt: { lt: cinqJoursAvant } },
+      }),
+      prisma.serviceRecord.count({
+        where: { type: "etat_civil", statut: { in: ["soumise", "actif", "en_traitement"] }, createdAt: { lt: cinqJoursAvant } },
+      }),
+    ]);
+    const demandesEnRetard = retardDemandes + retardSR;
 
     // Délai moyen de traitement (en jours) pour les demandes résolues
     const demandesResolues = await prisma.demande.findMany({
@@ -89,28 +93,65 @@ export async function GET(req: NextRequest) {
   }
 
   if (section === "demandes") {
-    const demandes = await prisma.demande.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 50,
-      include: { compte: { select: { nom: true, prenom: true, email: true, telephone: true } } },
+    const [demandes, serviceRecords] = await Promise.all([
+      prisma.demande.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        include: { compte: { select: { nom: true, prenom: true, email: true, telephone: true } } },
+      }),
+      prisma.serviceRecord.findMany({
+        where: { type: "etat_civil" },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+      }),
+    ]);
+
+    const statutMap: Record<string, string> = {
+      soumise: "recu", actif: "recu", en_traitement: "en_cours",
+      prete: "disponible", retiree: "valide",
+    };
+
+    const demandesItems = demandes.map((d) => ({
+      id: d.id,
+      reference: d.reference,
+      type: d.type,
+      service: d.service,
+      statut: d.statut.toLowerCase(),
+      utilisateur: d.compte ? `${d.compte.prenom} ${d.compte.nom}` : "Anonyme",
+      email: d.compte?.email || null,
+      telephone: d.compte?.telephone || null,
+      prenom: d.compte?.prenom || "",
+      nom: d.compte?.nom || "",
+      date: d.dateCreation,
+      donnees: d.details ? (() => { try { return JSON.parse(d.details); } catch { return {}; } })() : {},
+    }));
+
+    const srItems = serviceRecords.map((sr) => {
+      let data: Record<string, string> = {};
+      let donnees: Record<string, string> = {};
+      try { data = JSON.parse(sr.data); } catch { /* skip */ }
+      try { donnees = JSON.parse(data.donnees || "{}"); } catch { /* skip */ }
+      return {
+        id: `sr:${sr.id}`,
+        reference: sr.reference,
+        type: data.type_document?.replace(/_/g, " ") || "acte_naissance",
+        service: "ETAT_CIVIL",
+        statut: statutMap[sr.statut?.toLowerCase()] || "recu",
+        utilisateur: `${sr.prenom} ${sr.nom}`,
+        email: null,
+        telephone: sr.telephone || null,
+        prenom: sr.prenom,
+        nom: sr.nom,
+        date: sr.createdAt.toISOString().split("T")[0],
+        donnees: { ...donnees, lieu_retrait: data.lieu_retrait || "", date_prevue: data.date_prevue || "" },
+      };
     });
 
-    return NextResponse.json({
-      demandes: demandes.map((d) => ({
-        id: d.id,
-        reference: d.reference,
-        type: d.type,
-        service: d.service,
-        statut: d.statut.toLowerCase(),
-        utilisateur: d.compte ? `${d.compte.prenom} ${d.compte.nom}` : "Anonyme",
-        email: d.compte?.email || null,
-        telephone: d.compte?.telephone || null,
-        prenom: d.compte?.prenom || "",
-        nom: d.compte?.nom || "",
-        date: d.dateCreation,
-        donnees: d.details ? (() => { try { return JSON.parse(d.details); } catch { return {}; } })() : {},
-      })),
-    });
+    const all = [...demandesItems, ...srItems]
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 50);
+
+    return NextResponse.json({ demandes: all });
   }
 
   if (section === "users") {
@@ -180,6 +221,31 @@ export async function PATCH(req: NextRequest) {
 
   if (!demandeId || !statut) {
     return NextResponse.json({ error: "demandeId et statut requis" }, { status: 400 });
+  }
+
+  // Distinguer ServiceRecord (id préfixé "sr:") vs Demande classique
+  if (demandeId.startsWith("sr:")) {
+    const srId = demandeId.slice(3);
+    const srStatutMap: Record<string, string> = {
+      recu: "soumise", en_cours: "en_traitement",
+      disponible: "prete", valide: "retiree", rejete: "retiree",
+    };
+    const sr = await prisma.serviceRecord.update({
+      where: { id: srId },
+      data: { statut: srStatutMap[statut] || statut },
+    });
+    // Notifier par WhatsApp/SMS si téléphone disponible
+    if (sr.telephone) {
+      const { envoyerWhatsApp } = await import("@/lib/notifications");
+      envoyerWhatsApp({
+        destinataire: { nom: sr.nom, prenom: sr.prenom, telephone: sr.telephone },
+        type: statut === "disponible" ? "document_pret" : "statut_update",
+        reference: sr.reference,
+        service: "ETAT_CIVIL",
+        statut,
+      }).catch(() => {});
+    }
+    return NextResponse.json({ success: true });
   }
 
   const demande = await prisma.demande.update({
