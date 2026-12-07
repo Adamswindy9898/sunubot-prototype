@@ -188,7 +188,7 @@ export async function soumettreDemande(
       reference,
       nom: citoyen.nom,
       prenom: citoyen.prenom,
-      telephone: undefined,
+      telephone: donnees.telephone || null,
       data: JSON.stringify({
         citoyen_id: citoyen.id,
         type_document,

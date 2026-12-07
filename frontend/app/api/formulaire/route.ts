@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { rechercherCitoyen, soumettreDemande, rechercherDemande } from "@/lib/data-citoyens";
+import { rechercherCitoyen, soumettreDemande, rechercherDemande, type Citoyen } from "@/lib/data-citoyens";
 import { logAccess } from "@/lib/access-log";
 
 export async function POST(req: NextRequest) {
@@ -13,16 +13,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Nom et prenom requis" }, { status: 400 });
     }
 
+    // 1. Chercher une correspondance exacte (nom ET prénom)
     const resultats = await rechercherCitoyen(`${prenom} ${nom}`);
-    if (resultats.length === 0) {
-      return NextResponse.json(
-        { error: "Citoyen non trouve dans les registres" },
-        { status: 404 }
-      );
-    }
+    const nomNorm = nom.trim().toUpperCase();
+    const prenomNorm = prenom.trim().toLowerCase();
+    const exact = resultats.find(
+      (c) => c.nom.toUpperCase() === nomNorm && c.prenom.toLowerCase() === prenomNorm
+    );
 
-    const citoyen = resultats[0];
-    const demande = await soumettreDemande(citoyen, type_document || "acte_naissance", donnees || {});
+    // 2. Si pas de correspondance exacte → créer un citoyen temporaire avec les données soumises
+    const citoyen: Citoyen = exact ?? {
+      id: `tmp-${Date.now()}`,
+      numero_acte: "",
+      nom: nomNorm,
+      prenom: prenom.trim(),
+      date_naissance: donnees?.date_naissance || "",
+      lieu_naissance: donnees?.lieu_naissance || "",
+      nom_pere: donnees?.nom_pere || "",
+      nom_mere: donnees?.nom_mere || "",
+      commune: donnees?.lieu_naissance || "",
+      centre_etat_civil: `Centre d'État Civil de ${donnees?.lieu_naissance || "votre commune"}`,
+      date_declaration: new Date().toISOString().split("T")[0],
+    };
+
+    const demande = await soumettreDemande(citoyen, type_document || "acte_naissance", { ...donnees, telephone: donnees?.telephone || "" });
 
     return NextResponse.json({
       success: true,
