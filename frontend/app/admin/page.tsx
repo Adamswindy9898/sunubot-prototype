@@ -1484,6 +1484,44 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
               </div>
             </div>
 
+            {/* Intégration Whisper Wolof — Derguène Mbaye */}
+            <div className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 rounded-xl p-5">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-green-600 rounded-2xl flex items-center justify-center text-white text-xl shrink-0 shadow-lg">
+                  🎙️
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h3 className="text-sm font-black text-green-800">Reconnaissance vocale Wolof</h3>
+                    <span className="text-[9px] bg-green-600 text-white px-2 py-0.5 rounded-full font-bold">NOUVEAU</span>
+                  </div>
+                  <p className="text-xs text-green-700 mb-3">
+                    Intégration du modèle <strong>derguene/whisper-large-v3-wo</strong> de Derguène Mbaye
+                    pour la transcription automatique de la parole Wolof.
+                  </p>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[
+                      { label: "Modèle", value: "whisper-large-v3-wo", icon: "🤖" },
+                      { label: "Architecture", value: "Whisper Large v3", icon: "🧠" },
+                      { label: "Paramètres", value: "2B", icon: "⚡" },
+                    ].map((item, i) => (
+                      <div key={i} className="bg-white/70 rounded-xl p-3 border border-green-100">
+                        <span className="text-base block mb-0.5">{item.icon}</span>
+                        <p className="text-[9px] text-green-600 uppercase tracking-wider font-bold">{item.label}</p>
+                        <p className="text-xs font-black text-gray-800">{item.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <span className="text-[10px] text-green-600">Source :</span>
+                    <span className="text-[10px] font-mono text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
+                      huggingface.co/derguene/whisper-large-v3-wo
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Suite de tests automatiques */}
             <NLPBatchTester />
 
