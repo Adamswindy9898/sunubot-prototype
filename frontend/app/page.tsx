@@ -878,7 +878,7 @@ export default function Home() {
                 service: "ETAT_CIVIL",
                 nom: String(citoyen.nom || ""),
                 prenom: String(citoyen.prenom || ""),
-                telephone: compte?.telephone,
+                telephone: formData?.telephone || String(citoyen.telephone || ""),
                 details: { lieu_naissance: String(citoyen.lieu_naissance || ""), date_naissance: String(citoyen.date_naissance || "") },
               },
             },
