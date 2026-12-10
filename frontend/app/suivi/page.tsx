@@ -94,7 +94,10 @@ export default function SuiviPage() {
   }, []);
 
   const rechercher = async (num?: string) => {
-    const ref = (num || numero).trim().toUpperCase();
+    const raw = (num || numero).trim();
+    // Si c'est un numéro de téléphone → chercher par tel
+    const isTel = /^(\+221|221)?[0-9]{9,}$/.test(raw.replace(/\s/g, ""));
+    const ref = isTel ? raw.replace(/\s/g, "") : raw.toUpperCase();
     if (!ref) return;
     setLoading(true);
     setError("");
@@ -166,7 +169,7 @@ export default function SuiviPage() {
               value={numero}
               onChange={(e) => setNumero(e.target.value.toUpperCase())}
               onKeyDown={(e) => { if (e.key === "Enter") rechercher(); }}
-              placeholder={isWo ? "Ex: DEM-2024-001" : "Ex: DEM-2024-001"}
+              placeholder={isWo ? "DEM-2024-001 walla 77 XXX XX XX" : "DEM-2024-001 ou votre téléphone"}
               className="flex-1 px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/40 focus:outline-none focus:border-white/50 focus:bg-white/15 transition font-mono text-sm"
             />
             <button onClick={() => rechercher()} disabled={loading || !numero.trim()}

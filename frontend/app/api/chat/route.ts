@@ -9,60 +9,98 @@ import { createTrace, addToSession } from "@/lib/mcp-tracer";
 const RESPONSES_PAR_INTENTION: Record<string, Record<string, { fr: string; wo: string }>> = {
   demande_document: {
     etat_civil: {
-      fr: "📋 **Demande d'acte d'état civil**\n\nVoici les informations :\n\n**Pièces requises :**\n1. Pièce d'identité (CNI ou passeport)\n2. Ancien acte (si disponible)\n3. Timbre fiscal de 200 FCFA\n\n**Coût :** 200 FCFA\n**Délai :** 3 à 5 jours ouvrables\n**Lieu :** Centre d'état civil de votre commune\n\n---\n\nVoulez-vous que je vous aide à remplir le formulaire ?",
-      wo: "📋 **Laaj kàrt ci état civil**\n\n**Papye yi nga war a indil :**\n1. Kàrt boppam (CNI walla passeport)\n2. Kàrt bu yàgg (su am)\n3. Timbre fiscal 200 FCFA\n\n**Ñaata :** 200 FCFA\n**Ñaata bés :** 3 ba 5 bés\n**Fu la dem :** Centre d'état civil ci sa gox\n\n---\n\nBëgg nga ma ndimbal la remplir formulaire bi?",
+      fr: "📋 **Acte de naissance**\n\n✅ **200 FCFA** · **3-5 jours** · Mairie de votre commune\n\nÀ apporter : CNI + ancien acte (si disponible)\n\n💡 Pas dans votre ville d'origine ? Je peux vous aider à faire la demande à distance.\n\nJe vous aide à remplir le formulaire ?",
+      wo: "📋 **Kàrt bëccëg**\n\n✅ **200 FCFA** · **3-5 bés** · Mairie ci sa gox\n\nIndil : CNI + kàrt bu yàgg (su am)\n\n💡 Dëkk bu yàq nga ? Man naa la ndimbal yonnee distance.\n\nBëgg nga remplir formulaire bi ?",
     },
     dgid: {
-      fr: "🏢 **Demande de document fiscal**\n\nPour obtenir votre attestation fiscale ou NINEA :\n\n**Pièces requises :**\n1. CNI du gérant\n2. Registre de commerce (RCCM)\n3. Statuts de la société\n4. Plan de localisation\n\n**Coût :** Gratuit (NINEA) / 1000 FCFA (attestation)\n**Délai :** 5 à 10 jours ouvrables\n**Lieu :** Centre fiscal de votre région\n\nVoulez-vous remplir le formulaire d'immatriculation ?",
-      wo: "🏢 **Laaj papye ci wàll**\n\nNgir am sa attestation fiscale walla NINEA :\n\n**Papye yi :** CNI, registre de commerce, statuts\n**Ñaata :** Amul fey (NINEA) / 1000 FCFA (attestation)\n**Ñaata bés :** 5 ba 10 bés\n\nBëgg nga ma ndimbal la remplir formulaire bi?",
+      fr: "🏛️ **NINEA / Document fiscal**\n\n✅ **Gratuit** · **1-3 jours** · Centre Fiscal Thiès\n\nÀ apporter : CNI + plan de localisation (+ RCCM si entreprise)\n\nJe vous aide à remplir le formulaire ?",
+      wo: "🏛️ **NINEA / Papye fiscal**\n\n✅ **Dara** · **1-3 bés** · Centre Fiscal Thiès\n\nIndil : CNI + plan localisation (+ RCCM su am entreprise)\n\nBëgg nga remplir formulaire bi ?",
     },
     cnss: {
-      fr: "🏥 **Demande de document CNSS**\n\nPour obtenir votre attestation ou carte CNSS :\n\n**Pièces requises :**\n1. CNI\n2. Bulletins de salaire (3 derniers mois)\n3. Contrat de travail\n\n**Lieu :** Agence CNSS la plus proche\n\nSouhaitez-vous localiser l'agence la plus proche ?",
-      wo: "🏥 **Laaj papye ci CNSS**\n\nNgir am sa kàrt CNSS :\n\n**Papye yi :** CNI, bulletins de salaire, contrat\n**Fu la dem :** Agence CNSS bi gën a jege\n\nBëgg nga xam fan la agence bi nekk?",
+      fr: "❤️ **CNSS**\n\n✅ **Gratuit** · **15 jours** · Agence CNSS Thiès (Rond-point Colobane)\n\nÀ apporter : CNI + contrat de travail + bulletins de salaire\n\nJe vous aide à vous inscrire ?",
+      wo: "❤️ **CNSS**\n\n✅ **Dara** · **15 bés** · Agence CNSS Thiès\n\nIndil : CNI + contrat + bulletins salaire\n\nBëgg nga bind leegi ?",
     },
   },
   question_procedure: {
     etat_civil: {
-      fr: "📝 **Procédure état civil**\n\n**Étapes :**\n1. Se rendre au centre d'état civil de votre commune\n2. Remplir le formulaire de demande\n3. Joindre les pièces justificatives\n4. Payer le timbre fiscal (200 FCFA)\n5. Retirer le document dans le délai indiqué\n\n**Horaires :** Lundi-Vendredi, 8h-16h\n\nQuelle démarche précise souhaitez-vous effectuer ?",
-      wo: "📝 **Naka ngay def**\n\n**Étapes yi :**\n1. Dem ci centre d'état civil bi\n2. Remplir formulaire bi\n3. Indil papye yi\n4. Fey timbre fiscal (200 FCFA)\n5. Jël kàrt bi ci bés bu ñu la wax\n\n**Waxtu :** Altine-Àjjuma, 8h-16h\n\nLan la bëgg a def?",
+      fr: "📋 **Obtenir un acte d'état civil**\n\n1️⃣ Remplissez le formulaire (ici ou à la mairie)\n2️⃣ Apportez votre CNI + 200 FCFA\n3️⃣ Revenez dans 3-5 jours\n\nVous n'êtes pas dans votre ville natale ? Dites-le moi, j'ai une solution.",
+      wo: "📋 **Jënd kàrt d'état civil**\n\n1️⃣ Remplir formulaire bi (fii walla ci mairie bi)\n2️⃣ Indil CNI + 200 FCFA\n3️⃣ Dellu ci 3-5 bés\n\nDëkk bu yàq nga ? Wax ma, am na jëf.",
     },
     dgid: {
-      fr: "💰 **Procédure fiscale (DGID)**\n\n**Modes de paiement :**\n- 🏦 Virement bancaire\n- 📱 Mobile Money (Orange Money, Wave)\n- 💵 Espèces au guichet\n- 🌐 En ligne : etax.dgid.sn\n\n**Échéances principales :**\n- TVA : le 20 du mois suivant\n- IS : 30 avril\n- Patente : 31 janvier\n\nVoulez-vous :\n1. Vérifier votre situation fiscale ?\n2. Connaître votre centre fiscal ?\n3. Calculer vos pénalités de retard ?",
-      wo: "💰 **Naka ngay fey wàll (DGID)**\n\n**Naka nga man a fey :**\n- 🏦 Virement bancaire\n- 📱 Orange Money / Wave\n- 💵 Xaalis ci guichet bi\n- 🌐 Internet : etax.dgid.sn\n\n**Dates limites :**\n- TVA : 20 weer wu toftal\n- IS : 30 avril\n- Patente : 31 janvier\n\nLan moo la bëgg?\n1. Gis ndax yaa ngi ci jamm?\n2. Xam fan la centre fiscal bi nekk?\n3. Calculer pénalités yi?",
+      fr: "🏛️ **Payer ses impôts (DGID)**\n\n📱 **Le plus simple :** Orange Money / Wave → code *144#\n🌐 **En ligne :** etax.dgid.sn\n🏦 **Au guichet :** Centre Fiscal Thiès, Carrefour Dial Diop\n\n📅 Dates limites : TVA le 20, IS le 30 avril, Patente le 31 jan\n\nVoulez-vous localiser votre centre fiscal ?",
+      wo: "🏛️ **Fey wàll (DGID)**\n\n📱 **Bu gën a yombal :** Orange Money / Wave → code *144#\n🌐 **Internet :** etax.dgid.sn\n🏦 **Ci guichet :** Centre Fiscal Thiès\n\n📅 Dates : TVA 20 weer, IS 30 avril, Patente 31 jan\n\nBëgg nga xam fan la centre fiscal bi nekk ?",
     },
     cnss: {
-      fr: "🏥 **Procédure CNSS**\n\n**Pour s'inscrire :**\n1. Remplir le formulaire d'immatriculation\n2. Fournir : CNI, contrat de travail, bulletins de paie\n3. L'employeur déclare le salarié\n4. Réception du numéro CNSS sous 15 jours\n\n**Cotisations :** 5.6% salarié + 18.5% employeur\n\nQuel type de prestation vous intéresse ?",
-      wo: "🏥 **Naka ngay def ci CNSS**\n\n**Ngir bind :**\n1. Remplir formulaire bi\n2. Indil : CNI, contrat, bulletins de paie\n3. Sa boroom liggéey bi dina la bind\n4. Jël numéro CNSS ci 15 bés\n\nLan la bëgg xam?",
+      fr: "❤️ **S'inscrire à la CNSS**\n\n1️⃣ Remplissez le formulaire (5 minutes)\n2️⃣ Apportez : CNI + contrat de travail\n3️⃣ Votre numéro CNSS arrive sous 15 jours\n\nC'est votre employeur ou vous-même qui vous inscrivez ?",
+      wo: "❤️ **Bind ci CNSS**\n\n1️⃣ Remplir formulaire bi (5 minit)\n2️⃣ Indil : CNI + contrat\n3️⃣ Numéro CNSS bi ëmb ci 15 bés\n\nSa boroom liggéey moo lay bind walla yow ?",
     },
   },
   question_lieu: {
     etat_civil: {
-      fr: "📍 **Centres d'état civil**\n\nLes centres d'état civil sont situés dans :\n- Chaque mairie d'arrondissement\n- Les sous-préfectures (zones rurales)\n\n**Principaux centres à Dakar :**\n- Mairie de Dakar Plateau\n- Mairie de Parcelles Assainies\n- Mairie de Guédiawaye\n\n**Horaires :** Lundi-Vendredi, 8h-16h\n\nVoulez-vous l'adresse d'un centre précis ?",
-      wo: "📍 **Fan lañu nekk (état civil)**\n\nCentres d'état civil yi nekk na ci :\n- Meeri bi ci sa quartier\n- Sous-préfecture (ci dëkk bi)\n\n**Ci Ndakaaru :**\n- Meeri Dakar Plateau\n- Meeri Parcelles Assainies\n- Meeri Guédiawaye\n\n**Waxtu :** Altine-Àjjuma, 8h-16h",
+      fr: "📍 **État civil** → Mairie de votre commune\n\n🕐 Lundi-Vendredi, 8h-16h\n\n📌 **Thiès :** Mairie Thiès, Avenue Lamine Guèye\n📌 **Dakar :** Mairie de votre arrondissement\n\nVous cherchez une autre ville ?",
+      wo: "📍 **État civil** → Meeri ci sa gox\n\n🕐 Altine-Àjjuma, 8h-16h\n\n📌 **Thiès :** Mairie Thiès, Avenue Lamine Guèye\n\nFan nga nekk ?",
     },
     dgid: {
-      fr: "📍 **Centres fiscaux (DGID)**\n\nLes centres des services fiscaux :\n- **Dakar :** Centre fiscal de Dakar, Plateau\n- **Thiès :** Centre fiscal régional de Thiès\n- **Saint-Louis :** Centre fiscal de Saint-Louis\n\n**Horaires :** Lundi-Vendredi, 8h-17h\n**Portail en ligne :** etax.dgid.sn\n\nDe quelle ville êtes-vous ?",
-      wo: "📍 **Fan la biro wàll bi nekk (DGID)**\n\n- **Ndakaaru :** Centre fiscal ci Plateau\n- **Cees :** Centre fiscal ci Thiès\n- **Ndar :** Centre fiscal ci Saint-Louis\n\n**Waxtu :** Altine-Àjjuma, 8h-17h\n\nFan nga nekk?",
+      fr: "📍 **DGID** → Centre fiscal de votre région\n\n📌 **Thiès :** Carrefour Dial Diop\n📌 **Dakar :** Plateau, Avenue Peytavin\n🌐 En ligne : etax.dgid.sn\n\nVous êtes dans quelle ville ?",
+      wo: "📍 **DGID** → Centre fiscal ci sa dëkk\n\n📌 **Thiès :** Carrefour Dial Diop\n🌐 Internet : etax.dgid.sn\n\nFan nga nekk ?",
     },
     cnss: {
-      fr: "📍 **Agences CNSS**\n\n- **Dakar :** Siège CNSS, Immeuble Seydi Djamil\n- **Thiès :** Agence régionale\n- **Kaolack :** Agence régionale\n- **Saint-Louis :** Point de service\n\n**Horaires :** Lundi-Vendredi, 8h-16h\n**Tél :** 33 889 82 00",
-      wo: "📍 **Fan la CNSS nekk**\n\n- **Ndakaaru :** Siège CNSS\n- **Cees :** Agence ci Thiès\n- **Kawlack :** Agence ci Kaolack\n\n**Waxtu :** Altine-Àjjuma, 8h-16h",
+      fr: "📍 **CNSS** → Agence de votre région\n\n📌 **Thiès :** Rond-point Colobane\n📌 **Dakar :** Immeuble Seydi Djamil\n📞 33 889 82 00\n🕐 Lundi-Vendredi, 8h-16h",
+      wo: "📍 **CNSS** → Agence ci sa dëkk\n\n📌 **Thiès :** Rond-point Colobane\n📞 33 889 82 00\n🕐 Altine-Àjjuma, 8h-16h",
     },
   },
   question_cout: {
     etat_civil: {
-      fr: "💵 **Coûts état civil**\n\n| Document | Coût |\n|----------|------|\n| Acte de naissance | 200 FCFA |\n| Copie certifiée | 500 FCFA |\n| Acte de mariage | 2 000 FCFA |\n| Acte de décès | 200 FCFA |\n| Certificat de nationalité | 2 000 FCFA |\n\n*Timbre fiscal inclus*\n\nQuel document souhaitez-vous ?",
-      wo: "💵 **Ñaata lay jar (état civil)**\n\n- Kàrt bëccëg : 200 FCFA\n- Copie certifiée : 500 FCFA\n- Kàrt takk : 2 000 FCFA\n- Kàrt dee : 200 FCFA\n\nLan la bëgg?",
+      fr: "💵 **Tarifs état civil**\n\n- Acte de naissance : **200 FCFA**\n- Acte de mariage : **2 000 FCFA**\n- Acte de décès : **200 FCFA**\n- Certificat de nationalité : **2 000 FCFA**\n\nLequel vous intéresse ?",
+      wo: "💵 **Ñaata lay jar**\n\n- Kàrt bëccëg : **200 FCFA**\n- Kàrt takk : **2 000 FCFA**\n- Kàrt dee : **200 FCFA**\n\nLan la bëgg ?",
     },
     dgid: {
-      fr: "💵 **Coûts fiscaux**\n\n| Démarche | Coût |\n|----------|------|\n| NINEA | Gratuit |\n| Attestation de régularité | 1 000 FCFA |\n| Quitus fiscal | 2 000 FCFA |\n| Patente | Variable selon CA |\n\nVoulez-vous un détail sur un coût précis ?",
-      wo: "💵 **Ñaata lay jar (wàll)**\n\n- NINEA : Dara (gratuit)\n- Attestation : 1 000 FCFA\n- Quitus fiscal : 2 000 FCFA\n\nLan moo la bëgg xam?",
+      fr: "💵 **Tarifs DGID**\n\n- NINEA : **Gratuit**\n- Attestation fiscale : **1 000 FCFA**\n- Quitus fiscal : **2 000 FCFA**\n- Passeport (timbre) : **25 000 FCFA**\n\nVoulez-vous des détails sur une démarche ?",
+      wo: "💵 **Ñaata lay jar (DGID)**\n\n- NINEA : **Dara**\n- Attestation : **1 000 FCFA**\n- Quitus fiscal : **2 000 FCFA**\n- Passeport (timbre) : **25 000 FCFA**\n\nLan moo la bëgg ?",
     },
   },
   salutation: {
     general: {
-      fr: "Bonjour ! 👋 Je suis **SunuBot**, votre assistant administratif.\n\nJe peux vous accompagner pour :\n- 📋 **État civil** : actes de naissance, mariage, décès\n- 💰 **Fiscalité (DGID)** : impôts, NINEA, déclarations\n- 🏥 **CNSS** : allocations, retraite\n- 📝 **Formulaires** : remplir et soumettre vos demandes\n\nVous pouvez aussi me parler en **wolof** ! (Man naa dégg wolof)",
-      wo: "Jàmm rekk! 👋 Maa ngi **SunuBot**, sa ndimbalkat ci yoon wi.\n\nMan naa la ndimbal ci :\n- 📋 État civil (kàrt bëccëg, takk, dee)\n- 💰 Wàll (impôts, NINEA)\n- 🏥 CNSS (allocations, retraite)\n- 📝 Formulaires\n\nWax ma lan moo la bëgg!",
+      fr: "Bonjour ! 👋 Je suis **SunuBot**, votre assistant administratif.\n\nJe parle **Français et Wolof**. Je peux vous aider pour :\n📋 État Civil · 🏛️ DGID/NINEA · ❤️ CNSS · 🏥 CMU · 🎓 Bourse\n\nQue voulez-vous faire ?",
+      wo: "Jàmm ! 👋 Maa ngi **SunuBot**, sa ndimbalkat ci yoon wi.\n\nDegg naa **Wolof ak Français**. Man naa la ndimbal ci :\n📋 État Civil · 🏛️ DGID · ❤️ CNSS · 🏥 CMU · 🎓 Bourse\n\nLan la bëgg ?",
+    },
+  },
+  question_delai: {
+    etat_civil: {
+      fr: "⏱️ **Délais état civil**\n\n| Document | Délai |\n|----------|-------|\n| Acte de naissance | 3-5 jours ouvrables |\n| Acte de mariage | 5-7 jours ouvrables |\n| Acte de décès | 2-3 jours ouvrables |\n| Certificat de nationalité | 7-10 jours ouvrables |\n| Certificat de résidence | 2-3 jours ouvrables |\n\n📍 **À Thiès :** Mairie de Thiès, Avenue Lamine Guèye\n🕐 **Horaires :** Lundi-Vendredi 8h-16h (fermé jours fériés)\n\n💡 Avec SunuBot, soumettez en ligne et venez uniquement retirer !",
+      wo: "⏱️ **Ñaata bés (état civil)**\n\n- Kàrt bëccëg : 3-5 bés\n- Kàrt takk : 5-7 bés\n- Kàrt dee : 2-3 bés\n- Certificat nationalité : 7-10 bés\n- Certificat résidence : 2-3 bés\n\n📍 **Ci Thiès :** Mairie Thiès, Avenue Lamine Guèye\n🕐 **Waxtu :** Altine-Àjjuma 8h-16h\n\n💡 Ak SunuBot, yonnee ci internet te dem rekk ngir jël !",
+    },
+    dgid: {
+      fr: "⏱️ **Délais fiscaux (DGID)**\n\n| Démarche | Délai |\n|----------|-------|\n| NINEA | 1-3 jours ouvrables |\n| Attestation de régularité | 5-10 jours ouvrables |\n| Quitus fiscal | 3-5 jours ouvrables |\n| Inscription patente | 5-7 jours ouvrables |\n\n📍 **À Thiès :** Centre Fiscal Thiès, Carrefour Dial Diop\n🌐 **En ligne :** etax.dgid.sn · sentax.dgid.sn",
+      wo: "⏱️ **Ñaata bés (DGID)**\n\n- NINEA : 1-3 bés\n- Attestation régularité : 5-10 bés\n- Quitus fiscal : 3-5 bés\n- Patente : 5-7 bés\n\n📍 **Ci Thiès :** Centre Fiscal Thiès, Carrefour Dial Diop\n🌐 **Internet :** etax.dgid.sn",
+    },
+    cnss: {
+      fr: "⏱️ **Délais CNSS**\n\n| Démarche | Délai |\n|----------|-------|\n| Inscription salarié | 15 jours ouvrables |\n| Attestation cotisation | 5-7 jours |\n| Carnet de retraite | 30 jours |\n| Allocations familiales | 20-30 jours |\n\n📍 **Agence CNSS Thiès :** Rond-point Colobane\n📞 **Tél :** 33 889 82 00",
+      wo: "⏱️ **Ñaata bés (CNSS)**\n\n- Bind liggéeykaat : 15 bés\n- Attestation cotisation : 5-7 bés\n- Carnet retraite : 30 bés\n- Allocations familiales : 20-30 bés\n\n📍 **Agence CNSS Thiès :** Rond-point Colobane\n📞 **Tél :** 33 889 82 00",
+    },
+  },
+  renouvellement_cni: {
+    general: {
+      fr: "🪪 **Renouvellement CNI / Passeport**\n\n**Pour la CNI (Carte Nationale d'Identité) :**\n1. Se présenter à la Brigade de Gendarmerie ou Commissariat\n2. Pièces : ancienne CNI + acte de naissance + 2 photos\n3. Coût : Gratuit (1ère délivrance) · 2 000 FCFA (renouvellement)\n4. Délai : 15-30 jours\n\n**Pour le Passeport :**\n1. Direction de la Police Nationale (DPN) ou Commissariat\n2. Pièces : CNI valide + acte de naissance + 2 photos + timbre fiscal\n3. Coût : **25 000 FCFA** (timbre fiscal — ordinaire) · 50 000 FCFA (urgent)\n4. Délai : 15 jours (ordinaire) · 72h (urgent)\n\n📍 **À Thiès :** Commissariat Central, Avenue Lamine Guèye\n\n---\n⚠️ **Vous êtes loin de votre commune d'origine ?** Répondez 'état civil distance' pour savoir comment faire depuis une autre ville.",
+      wo: "🪪 **Renouveler CNI / Passeport**\n\n**Ngir CNI :**\n1. Dem ci Gendarmerie walla Commissariat\n2. Papye : CNI bu yàgg + kàrt bëccëg + 2 fotos\n3. Ñaata : Dara (njëkk) · 2 000 FCFA (renouveler)\n4. Ñaata bés : 15-30 bés\n\n**Ngir Passeport :**\n1. Direction Police Nationale walla Commissariat\n2. Papye : CNI + kàrt bëccëg + 2 fotos + timbre fiscal\n3. Ñaata : **25 000 FCFA** (timbre fiscal — ordinaire) · 50 000 FCFA (jaafal)\n4. Ñaata bés : 15 bés (ordinaire) · 72h (jaafal)\n\n📍 **Ci Thiès :** Commissariat Central, Avenue Lamine Guèye\n\n---\n⚠️ **Dëkk boo nekk bu gëna jege sa gox ?** Tontu 'état civil jege' ngir xam naka la def.",
+    },
+  },
+  etat_civil_distance: {
+    general: {
+      fr: "📍 **Demande d'état civil depuis une autre région**\n\nSituation fréquente au Sénégal : vous êtes à Dakar mais votre acte de naissance est à Ziguinchor, Thiès, Kaolack...\n\n**Solutions disponibles :**\n\n**Option 1 — Procuration (recommandé)**\nEnvoyez une **procuration signée** à un proche dans votre commune d'origine. Cette personne peut récupérer l'acte à votre place.\n\n**Option 2 — Demande postale**\nEnvoyez une lettre à la mairie de votre commune avec :\n- Photocopie CNI\n- Fiche familiale ou livret de famille\n- Enveloppe affranchie pour le retour\n\n**Option 3 — Demande en ligne (SunuBot)**\nSoumettez votre demande ici. Le dossier sera envoyé à la mairie compétente. Vous serez notifié par email/WhatsApp quand l'acte est prêt, et vous pouvez le récupérer lors de votre prochain passage.\n\n**Option 4 — Tribunal régional**\nEn cas d'urgence (visa, passeport), le tribunal de votre ville peut parfois établir un **jugement supplétif** en attendant.\n\n💡 Avec SunuBot, vous pouvez initier la démarche depuis n'importe quelle ville du Sénégal !",
+      wo: "📍 **Laaj kàrt ci dëkk bu yàq**\n\nNdax nekk na ci Dakar waaye sa kàrt bëccëg bi nekk na ci Ziguinchor, Thiès, Kawlak...?\n\n**Jëfandikoo yi am :**\n\n**Option 1 — Procuration (bu gën a baax)**\nYonnee **procuration bi** ci sa mbokk ci sa gox. Mën na ko jël ngir yaw.\n\n**Option 2 — Dem ci poste**\nYonnee wakhtaan ci mairie ci sa gox ak :\n- Fotokopie CNI\n- Fiche familiale walla livret famille\n- Enveloppe bu timbre am\n\n**Option 3 — Demande internet (SunuBot)**\nYonnee sa demande fii. Dossier bi dinaa ko yonnee ci mairie bi. Dinaa la yëgle ci email/WhatsApp bu kàrt bi jëkkël na.\n\n**Option 4 — Tribunal régional**\nSu dafa urgence (visa, passeport), tribunal bi ci sa dëkk mën na def **jugement supplétif**.\n\n💡 Ak SunuBot, man nga tambali sa demande ci dëkk bu nekk ci Sénégal !",
+    },
+  },
+  demande_cmu: {
+    general: {
+      fr: "🏥 **Couverture Maladie Universelle (CMU)**\n\nLa CMU vous donne accès aux soins de santé à prix réduit.\n\n**Pour s'inscrire :**\n1. Remplir le formulaire d'adhésion\n2. Pièces : CNI + acte de naissance\n3. Photo d'identité\n4. Cotisation annuelle : 7 000 FCFA/personne\n\n**Avantages :**\n- 80% des frais médicaux pris en charge\n- Accès hôpitaux publics et postes de santé\n- Médicaments à prix réduit\n\n**Lieu à Thiès :** Inspection Régionale CMU, Thiès\n\nVoulez-vous vous inscrire maintenant ?",
+      wo: "🏥 **CMU (Couverture Maladie Universelle)**\n\nCMU mooy jaay nguur bu la yëgël ci tëb ak jom bu kanam ci défaar\n\n**Ngir bind :**\n1. Remplir formulaire bi\n2. Papye : CNI + kàrt bëccëg\n3. Foto\n4. Cotisation : 7 000 FCFA/nit\n\n**Avantages yi :**\n- 80% dépenses santé yi yëgël na\n- Hôpitaux ak postes santé yi\n- Médicaments ci njëg bu kanam\n\nBëgg nga bind leegi?",
+    },
+  },
+  demande_bourse: {
+    general: {
+      fr: "🎓 **Bourse d'études nationale**\n\nLa bourse universitaire est accordée aux étudiants méritants.\n\n**Conditions :**\n- Être inscrit dans un établissement public reconnu\n- Nationalité sénégalaise\n- Ressources familiales insuffisantes\n\n**Dossier à fournir :**\n1. Acte de naissance\n2. Attestation d'inscription\n3. Relevé de notes (dernière année)\n4. CNI des parents\n5. Fiche familiale de salaire\n\n**Montant :** 50 000 à 70 000 FCFA/mois selon le niveau\n**Dépôt :** CROUS Dakar ou représentation régionale\n\nVoulez-vous remplir le formulaire ?",
+      wo: "🎓 **Bourse njang**\n\nBourse universitaire bi dox na ci jangalekat yi bu baax.\n\n**Sutur yi :**\n- Bind ci école publique bi ñu xeewul\n- Dinganke Sénégalais\n- Sa mbokk yëgël dul xam\n\n**Papye yi :**\n1. Kàrt bëccëg\n2. Attestation inscription\n3. Relevé de notes\n4. CNI baay ak yaay\n5. Fiche familiale salaire\n\n**Ñaata :** 50 000 ba 70 000 FCFA/weer\n\nBëgg nga remplir formulaire bi?",
     },
   },
   question_statut: {
@@ -73,8 +111,8 @@ const RESPONSES_PAR_INTENTION: Record<string, Record<string, { fr: string; wo: s
   },
   suivi_demande: {
     general: {
-      fr: "🔍 **Suivi de demande**\n\nPour suivre votre demande, j'ai besoin de votre **numéro de suivi** (ex: DEM-001) ou de votre **nom complet**.\n\nQuel est votre numéro de suivi ?",
-      wo: "🔍 **Topp sa demande**\n\nNgir xam fan sa demande nekk, wax ma sa **numéro de suivi** (ex: DEM-001) walla sa **tur bu mat**.\n\nLan mooy sa numéro?",
+      fr: "🔍 **Suivi de votre demande**\n\nDeux façons de suivre votre dossier :\n\n**Option 1 — En ligne (recommandé) :**\nRendez-vous sur **/suivi** et entrez votre numéro (ex: DEM-2024-001)\nVous verrez l'état en temps réel ✅\n\n**Option 2 — Ici dans le chat :**\nDonnez-moi votre **numéro de suivi** (DEM-XXXX)\nou votre **nom complet** et je cherche pour vous.\n\nQuel est votre numéro de suivi ?",
+      wo: "🔍 **Topp sa demande**\n\nJëf yu 2 ngir topp sa dossier :\n\n**Option 1 — Internet (bu gën a baax) :**\nDem ci **/suivi** te bind sa numéro (ex: DEM-2024-001)\nDinaa gis sa statut ci kanam ✅\n\n**Option 2 — Fii ci chat bi :**\nWax ma sa **numéro suivi** (DEM-XXXX)\nwalla sa **tur bu mat** te dinaa sarafal.\n\nLan mooy sa numéro suivi ?",
     },
   },
   demande_inscription: {
@@ -94,11 +132,11 @@ function getResponse(intention: string, domaine: string, langue: string): string
     }
   }
 
-  // Fallback
+  // Fallback enrichi
   if (langue === "wolof") {
-    return "Dégg naa sa laaj. Man naa la ndimbal ci :\n- 📋 État civil\n- 💰 Wàll (DGID)\n- 🏥 CNSS\n- 📝 Formulaires\n\nWax ma lu gën a leer lan la bëgg.";
+    return "Dégg naa sa laaj, waaye bëgg naa gën xam lan la bëgg.\n\nMan naa la ndimbal ci :\n📋 **État civil** — kàrt bëccëg, takk, dee\n🏛️ **DGID** — NINEA, wàll, impôts\n❤️ **CNSS** — bind, allocations, retraite\n🏥 **CMU** — couverture maladie\n🎓 **Bourse** — ndimbal jangalekat\n🪪 **CNI/Passeport** — renouveler\n🔍 **Suivi** — topp sa demande\n\n💡 Jëfandikal boutons yi ci biir wala bind lan la bëgg ci Wolof walla Français.";
   }
-  return "Je comprends votre demande. Je peux vous aider avec :\n- 📋 État civil (naissance, mariage, décès)\n- 💰 Impôts / DGID\n- 🏥 CNSS (allocations, retraite)\n- 📝 Formulaires\n\nPouvez-vous préciser votre besoin ?";
+  return "Je comprends votre message. Pour mieux vous aider, précisez votre besoin parmi :\n\n📋 **État civil** — actes de naissance, mariage, décès\n🏛️ **DGID** — NINEA, impôts, fiscalité\n❤️ **CNSS** — inscription, allocations, retraite\n🏥 **CMU** — couverture maladie universelle\n🎓 **Bourse d'études** — aide aux étudiants\n🪪 **CNI / Passeport** — renouvellement\n🔍 **Suivi demande** — où en est mon dossier ?\n\n💡 Vous pouvez aussi me parler en **Wolof** ou utiliser les boutons de la page d'accueil.";
 }
 
 export async function POST(req: NextRequest) {

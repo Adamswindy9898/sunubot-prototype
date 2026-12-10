@@ -386,7 +386,7 @@ interface SubmissionResultProps {
   delai: string;
   lieu_retrait: string;
   langue?: string;
-  // Données optionnelles pour générer le PDF récépissé
+  telephone?: string;
   pdfData?: {
     type: string;
     service: string;
@@ -397,7 +397,7 @@ interface SubmissionResultProps {
   };
 }
 
-export function SubmissionResult({ numero_suivi, delai, lieu_retrait, langue, pdfData }: SubmissionResultProps) {
+export function SubmissionResult({ numero_suivi, delai, lieu_retrait, langue, telephone, pdfData }: SubmissionResultProps) {
   const isWolof = langue === "wolof";
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
@@ -462,8 +462,12 @@ export function SubmissionResult({ numero_suivi, delai, lieu_retrait, langue, pd
       icon: "📱",
       labelFr: "Notification WhatsApp/SMS",
       labelWo: "SMS/WhatsApp dinaa yëgle la",
-      descFr: `Vous recevrez un message : "Votre document est prêt. Présentez-vous avec ${numero_suivi}"`,
-      descWo: `Dinaa la yonnee walaatu : "Sa document jëkkël na. Kaay ak ${numero_suivi}"`,
+      descFr: telephone
+        ? `SMS/WhatsApp → 📱 ${telephone} : "Votre document est prêt. Présentez-vous avec ${numero_suivi}"`
+        : `Vous recevrez un message : "Votre document est prêt. Présentez-vous avec ${numero_suivi}"`,
+      descWo: telephone
+        ? `SMS/WhatsApp → 📱 ${telephone} : "Sa document jëkkël na. Kaay ak ${numero_suivi}"`
+        : `Dinaa la yonnee walaatu : "Sa document jëkkël na. Kaay ak ${numero_suivi}"`,
       color: "border-green-100 bg-green-50/50",
       numColor: "bg-emerald-500 text-white",
     },

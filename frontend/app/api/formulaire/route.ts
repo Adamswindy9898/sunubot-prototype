@@ -74,7 +74,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Numero de suivi requis" }, { status: 400 });
     }
 
-    const demande = await rechercherDemande(numero_suivi);
+    // Recherche par numéro DEM-XXXX ou par téléphone
+    const isTel = /^(\+221|221)?[0-9]{9,}$/.test(numero_suivi.replace(/\s/g, ""));
+    let demande = await rechercherDemande(numero_suivi);
+
+    // Si pas trouvé par référence et ressemble à un tel → chercher dans les données
+    if (!demande && isTel) {
+      const prisma = (await import("@/lib/prisma")).default;
+      const cleanTel = numero_suivi.replace(/\s/g, "").replace(/^221/, "");
+      const records = await prisma.serviceRecord.findMany({
+        where: { data: { contains: cleanTel } },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+      });
+      if (records.length > 0) demande = await rechercherDemande(records[0].reference);
+    }
+
     if (!demande) {
       return NextResponse.json({ error: "Demande non trouvee" }, { status: 404 });
     }

@@ -31,52 +31,73 @@ function CountUp({ target, duration = 1200 }: { target: number; duration?: numbe
   return <>{count}</>;
 }
 
+interface LiveStats {
+  totalDemandes: number;
+  totalConversations: number;
+  totalComptes: number;
+}
+
 export default function WelcomeHero({ uiLang, t, sendMessage }: WelcomeHeroProps) {
   const [visible, setVisible] = useState(false);
+  const [liveStats, setLiveStats] = useState<LiveStats | null>(null);
+
   useEffect(() => { const t = setTimeout(() => setVisible(true), 100); return () => clearTimeout(t); }, []);
 
+  useEffect(() => {
+    fetch("/api/stats")
+      .then(r => r.json())
+      .then(d => setLiveStats({ totalDemandes: d.totalDemandes || 0, totalConversations: d.totalConversations || 0, totalComptes: d.totalComptes || 0 }))
+      .catch(() => {});
+  }, []);
+
   const STATS = [
-    { value: 4,    suffix: "",    label: uiLang === "wo" ? "Serveurs MCP" : "Serveurs MCP", icon: "🔗" },
-    { value: 2,    suffix: "",    label: uiLang === "wo" ? "Langues" : "Langues",           icon: "🌍" },
-    { value: 8,    suffix: "+",   label: uiLang === "wo" ? "Services" : "Services",         icon: "⚡" },
-    { value: 24,   suffix: "/7",  label: uiLang === "wo" ? "Disponible" : "Disponible",    icon: "🕐" },
+    { value: liveStats?.totalDemandes ?? 0, suffix: liveStats && liveStats.totalDemandes === 0 ? "" : "+", label: uiLang === "wo" ? "Demandes" : "Demandes", icon: "📋" },
+    { value: liveStats?.totalConversations ?? 0, suffix: liveStats && liveStats.totalConversations === 0 ? "" : "+", label: uiLang === "wo" ? "Conversations" : "Conversations", icon: "💬" },
+    { value: 4, suffix: "", label: uiLang === "wo" ? "Serveurs MCP" : "Serveurs MCP", icon: "🔗" },
+    { value: 2, suffix: "", label: uiLang === "wo" ? "Langues" : "Langues", icon: "🌍" },
   ];
 
   const SERVICES = [
     {
-      icon: "📄", label: uiLang === "wo" ? "Bind" : "S'inscrire",
-      desc: uiLang === "wo" ? "État civil, DGID, CNSS" : "État civil, DGID, CNSS",
-      message: uiLang === "wo" ? "Dama begg bind" : "Je veux m'inscrire",
-      gradient: "from-blue-500 to-blue-700", badge: null,
-    },
-    {
-      icon: "📋", label: uiLang === "wo" ? "Laaj kart" : "Acte de naissance",
-      desc: uiLang === "wo" ? "Acte naissance, mariage..." : "Acte naissance, mariage...",
+      icon: "📄", label: uiLang === "wo" ? "Bind état civil" : "État Civil",
+      desc: uiLang === "wo" ? "Kàrt bëccëg, takk, dee" : "Acte naissance, mariage",
+      info: uiLang === "wo" ? "200 FCFA · 3-5 bés" : "200 FCFA · 3-5 jours",
       message: uiLang === "wo" ? "Dama begg sama kart becceg" : "Je veux mon acte de naissance",
-      gradient: "from-emerald-500 to-emerald-700", badge: uiLang === "wo" ? "Jëkkël" : "Populaire",
+      gradient: "from-blue-500 to-blue-700", badge: uiLang === "wo" ? "Jëkkël" : "Populaire",
     },
     {
-      icon: "🏛️", label: uiLang === "wo" ? "DGID / Wàll" : "Impôts / DGID",
-      desc: uiLang === "wo" ? "TVA, patente, NINEA" : "TVA, patente, NINEA",
-      message: uiLang === "wo" ? "Lan laa man a def ci DGID?" : "Afficher les options de la DGID",
+      icon: "🏛️", label: uiLang === "wo" ? "DGID / NINEA" : "DGID / NINEA",
+      desc: uiLang === "wo" ? "Bind entreprise, wàll" : "Immatriculation, impôts",
+      info: uiLang === "wo" ? "Dara · 1-3 bés" : "Gratuit · 1-3 jours",
+      message: uiLang === "wo" ? "Dama begg NINEA ngir sama entreprise" : "Je veux obtenir un NINEA",
       gradient: "from-amber-500 to-orange-600", badge: null,
     },
     {
-      icon: "❤️", label: uiLang === "wo" ? "CNSS / CMU" : "CNSS / Santé",
-      desc: uiLang === "wo" ? "Allocations, retraite" : "Allocations, retraite",
+      icon: "❤️", label: uiLang === "wo" ? "CNSS" : "CNSS",
+      desc: uiLang === "wo" ? "Bind, allocations, retraite" : "Inscription, allocations, retraite",
+      info: uiLang === "wo" ? "Dara · 15 bés" : "Gratuit · 15 jours",
       message: uiLang === "wo" ? "Dama begg bind ci CNSS" : "Je veux m'inscrire à la CNSS",
       gradient: "from-rose-500 to-red-600", badge: null,
     },
     {
-      icon: "🎓", label: uiLang === "wo" ? "Bourse njang" : "Bourse d'études",
-      desc: uiLang === "wo" ? "Université, formation" : "Université, formation",
-      message: uiLang === "wo" ? "Dama bëgg bourse njang" : "Je veux demander une bourse d'études",
-      gradient: "from-violet-500 to-purple-700", badge: uiLang === "wo" ? "Yëngël" : "Nouveau",
+      icon: "🏥", label: uiLang === "wo" ? "CMU" : "CMU / Santé",
+      desc: uiLang === "wo" ? "Couverture maladie yi" : "Couverture maladie universelle",
+      info: uiLang === "wo" ? "7 000 FCFA/an · 80% yëgël" : "7 000 FCFA/an · 80% pris en charge",
+      message: uiLang === "wo" ? "Dama begg bind ci CMU" : "Je veux m'inscrire à la CMU",
+      gradient: "from-green-500 to-emerald-600", badge: uiLang === "wo" ? "Yëngël" : "Nouveau",
     },
     {
-      icon: "🔍", label: uiLang === "wo" ? "Topp dossier" : "Consulter dossier",
-      desc: uiLang === "wo" ? "NINEA, CNSS, suivi" : "NINEA, CNSS, suivi",
-      message: uiLang === "wo" ? "Dama begg seetal sama informations" : "Je veux consulter mon dossier",
+      icon: "🎓", label: uiLang === "wo" ? "Bourse njang" : "Bourse d'études",
+      desc: uiLang === "wo" ? "Université, formation" : "Étudiants université",
+      info: uiLang === "wo" ? "50-70k FCFA/weer" : "50-70k FCFA/mois",
+      message: uiLang === "wo" ? "Dama bëgg bourse njang" : "Je veux demander une bourse d'études",
+      gradient: "from-violet-500 to-purple-700", badge: null,
+    },
+    {
+      icon: "🔍", label: uiLang === "wo" ? "Topp dossier" : "Suivi dossier",
+      desc: uiLang === "wo" ? "Fan la sa demande nekk ?" : "Où en est ma demande ?",
+      info: uiLang === "wo" ? "Temps réel · QR code" : "Temps réel · QR code",
+      message: uiLang === "wo" ? "Dama begg topp sama demande" : "Je veux suivre mon dossier",
       gradient: "from-cyan-500 to-teal-600", badge: null,
     },
   ];
@@ -158,6 +179,7 @@ export default function WelcomeHero({ uiLang, t, sendMessage }: WelcomeHeroProps
                 <span className="text-xl block mb-1.5 group-hover:scale-110 transition-transform duration-200">{item.icon}</span>
                 <p className="text-xs font-bold leading-tight">{item.label}</p>
                 <p className="text-[9px] text-white/60 mt-0.5 leading-tight">{item.desc}</p>
+                <p className="text-[8px] text-white/40 mt-1 font-mono bg-black/15 px-1.5 py-0.5 rounded-full inline-block">{item.info}</p>
               </div>
               {/* Arrow on hover */}
               <span className="absolute bottom-2.5 right-3 text-white/0 group-hover:text-white/60 transition-all duration-200 text-xs">→</span>

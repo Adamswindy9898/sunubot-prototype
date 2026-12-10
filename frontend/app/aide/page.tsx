@@ -76,6 +76,62 @@ const FAQS: FAQ[] = [
     answer: "SunuBot utilise :\n• mBERT (bert-base-multilingual-cased) pour la classification des intentions\n• Mistral LLM pour la generation de reponses\n• MCP (Model Context Protocol) pour acceder aux services\n• Next.js + FastAPI + PostgreSQL pour l'infrastructure",
     answer_wo: "SunuBot jefandikoo :\n• mBERT ngir classification intentions yi\n• Mistral LLM ngir generer reponses yi\n• MCP ngir acceder services yi\n• Next.js + FastAPI + PostgreSQL ngir infrastructure bi",
   },
+  {
+    category: "services",
+    question: "Comment obtenir un acte de naissance ?",
+    question_wo: "Naka laa jënd sama kart becceg ?",
+    answer: "1. Tapez 'Je veux mon acte de naissance' dans le chat\n2. Remplissez le formulaire (nom, prenom, date et lieu de naissance, noms des parents)\n3. Uploadez votre CNI ou passeport\n4. Recevez votre numero de suivi (DEM-XXXX)\n5. Presentez-vous a la mairie avec ce numero dans 3-5 jours ouvres\nCout : 200 FCFA (timbre fiscal)",
+    answer_wo: "1. Bind 'Dama begg sama kart becceg' ci chat bi\n2. Remplir formulaire bi (tur, prenom, date ak fu juddu, tur yay ak baay)\n3. Upload sa CNI walla passeport\n4. Jënd sa numero suivi (DEM-XXXX)\n5. Kaay ci mairie ak numero bi ci 3-5 bees\nNaata : 200 FCFA (timbre fiscal)",
+  },
+  {
+    category: "services",
+    question: "Comment obtenir un NINEA pour mon entreprise ?",
+    question_wo: "Naka laa jënd NINEA ngir sama entreprise ?",
+    answer: "Le NINEA (Numero d'Identification National des Entreprises et Associations) est obligatoire pour toute activite commerciale au Senegal.\n1. Tapez 'Je veux un NINEA' dans le chat\n2. Fournissez vos informations (nom du gerant, activite, adresse)\n3. Uploadez votre CNI et eventuellement le registre de commerce\n4. Delai : 1-3 jours ouvres\nService : entierement gratuit",
+    answer_wo: "NINEA mooy numero obligatoire ngir bëgg am entreprise ci Senegal.\n1. Bind 'Dama begg NINEA' ci chat bi\n2. Fournir informations yi (tur gérant, activité, adresse)\n3. Upload sa CNI ak registre de commerce\n4. Delai : 1-3 bees\nFalit : amul jënd",
+  },
+  {
+    category: "services",
+    question: "Comment s'inscrire à la CNSS ?",
+    question_wo: "Naka laa bind ci CNSS ?",
+    answer: "La CNSS (Caisse Nationale de Securite Sociale) couvre les travailleurs du secteur formel et informel.\n1. Tapez 'Je veux m'inscrire a la CNSS' dans le chat\n2. Remplissez vos informations personnelles et professionnelles\n3. L'inscription est validee sous 15 jours\nAvantages : allocations familiales, pension de retraite, accident du travail",
+    answer_wo: "CNSS mooy caisse bu aar liggéekat yi ci Senegal.\n1. Bind 'Dama begg bind ci CNSS' ci chat bi\n2. Remplir sa informations personnelles ak professionnelles\n3. Inscription bi validé ci 15 bees\nAvantages : allocations familiales, retraite, accident du travail",
+  },
+  {
+    category: "services",
+    question: "Puis-je soumettre une demande sans créer un compte ?",
+    question_wo: "Man naa yonnee demande bu conta amul ?",
+    answer: "Oui ! Depuis la derniere mise a jour de SunuBot, vous pouvez soumettre une demande sans compte. Remplissez simplement votre email et numero de telephone dans le formulaire pour recevoir votre numero de suivi et les notifications.",
+    answer_wo: "Waaw ! Depis mise a jour bi mujj, man nga yonnee demande bu compte amul. Remplir sa email ak telephone ci formulaire bi ngir jënd sa numero suivi ak notifications yi.",
+  },
+  {
+    category: "services",
+    question: "Comment fonctionne le QR code sur le récépissé ?",
+    question_wo: "Naka la QR code bi fonctionne ci recepisse bi ?",
+    answer: "Apres avoir soumis votre demande, un QR code est genere sur votre recepisse. Ce QR code encode l'URL de suivi de votre demande. Le guichetier peut le scanner pour verifier votre dossier immediatement, sans risque d'erreur de saisie du numero.",
+    answer_wo: "Bi nga yonnee sa demande, QR code bi genere ci sa recepisse. QR code bi encode URL suivi bi. Guichetier bi mën a scan ko ngir xool sa dossier, amul risque erreur.",
+  },
+  {
+    category: "compte",
+    question: "Comment récupérer mon numéro de suivi perdu ?",
+    question_wo: "Naka laa jënd sama numero suivi bi mu weesu ?",
+    answer: "Si vous avez perdu votre numero de suivi :\n1. Connectez-vous a votre compte SunuBot\n2. Allez dans 'Mon espace' > 'Mes demandes'\n3. Votre numero apparait dans la liste\nOu bien : allez sur /suivi et cherchez par votre nom",
+    answer_wo: "Su sa numero suivi weesu :\n1. Dugg ci sa compte SunuBot\n2. Dem ci 'Sama espace' > 'Sama demandes'\n3. Sa numero ngi fii\nWalla : dem ci /suivi te sarafal sa tur",
+  },
+  {
+    category: "technique",
+    question: "SunuBot comprend-il les fautes d'orthographe ?",
+    question_wo: "SunuBot des na fautes orthographe yi ?",
+    answer: "Oui. Le pipeline NLP de SunuBot inclut un correcteur orthographique automatique. Par exemple, si vous ecrivez 'ackte de naissence' ou 'akte de naisans', SunuBot comprendra qu'il s'agit d'un acte de naissance et repondra correctement.",
+    answer_wo: "Waaw. Pipeline NLP bi am na correcteur orthographique automatique. Par exemple, su bind 'ackte de naissence', SunuBot xam na ne mooy demande kart becceg te repetiku na ci it.",
+  },
+  {
+    category: "technique",
+    question: "Qu'est-ce que le protocole MCP ?",
+    question_wo: "Lan la protocole MCP ?",
+    answer: "MCP (Model Context Protocol) est un protocole standardise qui permet au chatbot d'interagir avec des services externes. Dans SunuBot, 4 serveurs MCP sont connectes :\n• Etat Civil : actes et certificats\n• DGID : impots et NINEA\n• CNSS : protection sociale\n• Formulaires : generation et soumission",
+    answer_wo: "MCP (Model Context Protocol) mooy protocole standardise bu mën chatbot bi jokko ak services externes yi. Ci SunuBot, 4 serveurs MCP ngi connecte :\n• Etat Civil : kart ak certificats\n• DGID : wall ak NINEA\n• CNSS : protection sociale\n• Formulaires : generer ak yonnee",
+  },
 ];
 
 const CATEGORIES = [

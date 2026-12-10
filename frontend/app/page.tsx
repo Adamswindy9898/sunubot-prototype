@@ -269,6 +269,7 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingStep, setLoadingStep] = useState(0);
   const [showServices, setShowServices] = useState(true);
   const [selectedLang, setSelectedLang] = useState<"auto" | "wolof" | "francais">("auto");
   const [currentLangue, setCurrentLangue] = useState<string>("francais");
@@ -975,7 +976,13 @@ export default function Home() {
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsLoading(true);
+    setLoadingStep(0);
     setShowServices(false);
+
+    // Progression des étapes du pipeline NLP
+    setTimeout(() => setLoadingStep(1), 400);
+    setTimeout(() => setLoadingStep(2), 900);
+    setTimeout(() => setLoadingStep(3), 1500);
 
     // Détection des réponses numériques (ex: "1", "option 2", "le 3", "je prends le 4")
     const numMatch = messageText.match(/^(?:option\s*|le\s*|choix\s*|numero\s*)?(\d)$/i) ||
@@ -1251,8 +1258,8 @@ export default function Home() {
         // L'utilisateur a choisi un document → afficher le formulaire
         addAssistantMessage(
           isWolof
-            ? "Waaw! Ngir bind ci systeme bi, remplir formulaire bii ak sa informations yi. Champs yi yep danu obligatoire :"
-            : "Parfait ! Pour enregistrer votre demande, veuillez remplir ce formulaire avec vos informations :",
+            ? "Waaw ! 📱 Jëfandikoo sa **numéro de téléphone** rekk — compte war amul. Remplir formulaire bii :"
+            : "✅ Pas besoin de compte ! Juste votre **numéro de téléphone** pour recevoir votre numéro de suivi par SMS/WhatsApp.",
           {
             langue: isWolof ? "wolof" : "francais",
             tools_used: ["inscrire_citoyen"],
@@ -1264,13 +1271,13 @@ export default function Home() {
               typeDocument: typeDocChoisi,
               guide: GUIDE_ETAT_CIVIL,
               fields: [
-                { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom (sant)", type: "text", required: true, placeholder: "Ex: DIOP" },
-                { id: "prenom", label: "Prenom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
-                { id: "date_naissance", label: "Date de naissance", label_wolof: "Bes bu juddu", type: "date", required: true },
-                { id: "lieu_naissance", label: "Lieu de naissance", label_wolof: "Fu juddu", type: "text", required: true, placeholder: "Ex: Thies, Dakar, Kaolack..." },
-                { id: "nom_pere", label: "Nom complet du pere", label_wolof: "Tur baay bu mat", type: "text", required: true, placeholder: "Ex: DIOP Ibrahima" },
-                { id: "nom_mere", label: "Nom complet de la mere", label_wolof: "Tur yaay bu mat", type: "text", required: true, placeholder: "Ex: FALL Fatou" },
-                { id: "telephone", label: "Telephone", label_wolof: "Numero telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
+                { id: "prenom", label: "Prénom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
+                { id: "date_naissance", label: "Date de naissance", label_wolof: "Bès bu juddu", type: "date", required: true },
+                { id: "lieu_naissance", label: "Lieu de naissance (optionnel)", label_wolof: "Fu juddu (si am)", type: "text", required: false, placeholder: "Ex: Thiès, Dakar..." },
+                { id: "nom_pere", label: "Nom du père (optionnel)", label_wolof: "Tur baay bi (si am)", type: "text", required: false, placeholder: "Ex: DIOP Ibrahima" },
+                { id: "nom_mere", label: "Nom de la mère (optionnel)", label_wolof: "Tur yaay bi (si am)", type: "text", required: false, placeholder: "Ex: FALL Fatou" },
               ],
             },
           }
@@ -1331,14 +1338,10 @@ export default function Home() {
                 ],
               },
               fields: [
-                { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom (sant)", type: "text", required: true, placeholder: "Ex: DIOP" },
-                { id: "prenom", label: "Prenom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
-                { id: "date_naissance", label: "Date de naissance", label_wolof: "Bes bu juddu", type: "date", required: true },
-                { id: "adresse", label: "Adresse actuelle", label_wolof: "Fan ngay dëkk leegi", type: "text", required: true, placeholder: "Ex: Liberté 6, Dakar" },
-                { id: "telephone", label: "Telephone", label_wolof: "Numero telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
-                { id: "ancienne_cni", label: "Ancienne CNI expiree (photo ou PDF)", label_wolof: "Kàrt boppam bu mag bi (upload)", type: "file", required: true, accepte: ".pdf,.jpg,.jpeg,.png" },
-                { id: "photo_identite", label: "Photo d'identite recente (fond blanc)", label_wolof: "Sa wer gu mees bi (photo yakkar)", type: "file", required: true, accepte: ".jpg,.jpeg,.png" },
-                { id: "acte_naissance", label: "Copie acte de naissance (PDF ou image)", label_wolof: "Copie kàrt bëccëg bi", type: "file", required: true, accepte: ".pdf,.jpg,.jpeg,.png" },
+                { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
+                { id: "prenom", label: "Prénom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
+                { id: "telephone", label: "Téléphone (pour notification)", label_wolof: "Telefon (ngir SMS)", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "ancienne_cni", label: "Photo de l'ancienne CNI", label_wolof: "Foto kàrt boppam bu mag", type: "file", required: true, accepte: ".pdf,.jpg,.jpeg,.png" },
               ],
             },
           }
@@ -1353,8 +1356,8 @@ export default function Home() {
         if (isWolof) setCurrentLangue("wolof");
         addAssistantMessage(
           isWolof
-            ? "Waaw! Ngir am sa NINEA (immatriculation entreprise bi), remplir formulaire bii. War nga upload sa CNI ak registre de commerce bi :"
-            : "Pour obtenir votre NINEA (immatriculation de votre entreprise), remplissez ce formulaire. Vous devez uploader votre CNI et votre registre de commerce :",
+            ? "Waaw ! 📱 Sa **numéro de téléphone** rekk — compte war amul. Remplir formulaire bii (4 champs rekk) :"
+            : "✅ Pas besoin de compte ! Juste **4 informations** et votre NINEA arrive en 1-3 jours.",
           {
             langue: isWolof ? "wolof" : "francais",
             tools_used: ["inscrire_contribuable", "generer_ninea"],
@@ -1365,15 +1368,10 @@ export default function Home() {
               formType: "ninea",
               guide: GUIDE_NINEA,
               fields: [
-                { id: "nom", label: "Nom du gerant / responsable", label_wolof: "Tur bu boroom bi", type: "text", required: true, placeholder: "Ex: DIOP" },
-                { id: "prenom", label: "Prenom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
-                { id: "nom_entreprise", label: "Nom de l'entreprise / raison sociale", label_wolof: "Tur entreprise bi", type: "text", required: true, placeholder: "Ex: DIOP Trading SARL" },
-                { id: "type", label: "Forme juridique", label_wolof: "Type entreprise", type: "select", required: true, options: ["Personne physique (entreprise individuelle)", "SARL", "SA", "GIE", "Association"] },
-                { id: "activite", label: "Secteur d'activite", label_wolof: "Domaine liggey", type: "text", required: true, placeholder: "Ex: Commerce general, BTP, Agriculture..." },
-                { id: "adresse", label: "Adresse du siege social", label_wolof: "Adresse entreprise bi", type: "text", required: true, placeholder: "Ex: Marche central, Thies" },
-                { id: "telephone", label: "Telephone", label_wolof: "Telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
-                { id: "cni_gerant", label: "CNI du gerant (scan/photo)", label_wolof: "CNI boroom bi (scan/photo)", type: "file", required: true, accepte: ".pdf,.jpg,.jpeg,.png" },
-                { id: "registre_commerce", label: "Registre de commerce RCCM (si disponible)", label_wolof: "Registre de commerce (su am)", type: "file", required: false, accepte: ".pdf,.jpg,.jpeg,.png" },
+                { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "nom", label: "Nom du gérant", label_wolof: "Tur bu boroom bi", type: "text", required: true, placeholder: "Ex: DIOP Moussa" },
+                { id: "activite", label: "Secteur d'activité", label_wolof: "Domaine liggey", type: "text", required: true, placeholder: "Ex: Commerce, BTP, Agriculture..." },
+                { id: "cni_gerant", label: "Photo de votre CNI", label_wolof: "Foto CNI bi", type: "file", required: true, accepte: ".pdf,.jpg,.jpeg,.png" },
               ],
             },
           }
@@ -1389,8 +1387,8 @@ export default function Home() {
         if (isWolof) setCurrentLangue("wolof");
         addAssistantMessage(
           isWolof
-            ? "Waaw! Ngir bind ci CNSS, remplir formulaire bii :"
-            : "Pour vous inscrire a la CNSS, veuillez remplir ce formulaire :",
+            ? "Waaw ! 📱 Sa **numéro de téléphone** rekk — compte war amul. 3 champs rekk :"
+            : "✅ Sans compte ! Juste votre **téléphone**, votre nom et votre situation. 3 champs.",
           {
             langue: isWolof ? "wolof" : "francais",
             tools_used: ["inscrire_cnss", "generer_numero_cnss"],
@@ -1401,12 +1399,9 @@ export default function Home() {
               formType: "cnss",
               guide: GUIDE_CNSS,
               fields: [
-                { id: "nom", label: "Nom", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
-                { id: "prenom", label: "Prenom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
-                { id: "type", label: "Vous etes", label_wolof: "Yaa ngi", type: "select", required: true, options: ["salarie", "employeur"] },
-                { id: "employeur", label: "Nom de l'employeur (si salarie)", label_wolof: "Tur boroom liggey bi", type: "text", required: false, placeholder: "Ex: Senegal Industries SA" },
-                { id: "secteur", label: "Secteur d'activite", label_wolof: "Secteur liggey", type: "text", required: true, placeholder: "Ex: Industrie, Commerce, BTP..." },
-                { id: "telephone", label: "Telephone", label_wolof: "Telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "nom", label: "Nom complet", label_wolof: "Tur bu mat", type: "text", required: true, placeholder: "Ex: DIOP Moussa" },
+                { id: "type", label: "Vous êtes", label_wolof: "Yaa ngi", type: "select", required: true, options: ["Salarié", "Employeur / Chef d'entreprise"] },
               ],
             },
           }
@@ -1421,8 +1416,8 @@ export default function Home() {
         if (isWolof) setCurrentLangue("wolof");
         addAssistantMessage(
           isWolof
-            ? "Waaw! Ngir laaj bourse bi, remplir formulaire bii :"
-            : "Pour demander une bourse d'etudes, veuillez remplir ce formulaire :",
+            ? "Waaw ! 📱 Sa **téléphone** rekk — compte war amul. 3 champs :"
+            : "✅ Sans compte ! Juste **3 informations** pour votre demande de bourse.",
           {
             langue: isWolof ? "wolof" : "francais",
             tools_used: ["demande_bourse", "enregistrer_etudiant"],
@@ -1432,12 +1427,10 @@ export default function Home() {
               titre_wolof: "Formulaire bourse",
               formType: "bourse",
               fields: [
-                { id: "nom", label: "Nom", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
-                { id: "prenom", label: "Prenom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
-                { id: "universite", label: "Universite", label_wolof: "Universite", type: "select", required: true, options: ["UCAD Dakar", "Universite de Thies", "UGB Saint-Louis", "Universite de Ziguinchor", "Universite Amadou Mahtar Mbow"] },
-                { id: "filiere", label: "Filiere", label_wolof: "Filiere", type: "text", required: true, placeholder: "Ex: Informatique, Droit, Medecine..." },
-                { id: "niveau", label: "Niveau", label_wolof: "Niveau", type: "select", required: true, options: ["Licence 1", "Licence 2", "Licence 3", "Master 1", "Master 2", "Doctorat"] },
-                { id: "telephone", label: "Telephone", label_wolof: "Telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "nom", label: "Nom complet", label_wolof: "Tur bu mat", type: "text", required: true, placeholder: "Ex: DIOP Moussa" },
+                { id: "universite", label: "Université", label_wolof: "Université", type: "select", required: true, options: ["UCAD Dakar", "Université de Thiès", "UGB Saint-Louis", "Université de Ziguinchor", "Université Amadou Mahtar Mbow"] },
+                { id: "filiere", label: "Filière", label_wolof: "Filière", type: "text", required: true, placeholder: "Ex: Informatique, Droit..." },
               ],
             },
           }
@@ -1452,8 +1445,8 @@ export default function Home() {
         if (isWolof) setCurrentLangue("wolof");
         addAssistantMessage(
           isWolof
-            ? "Waaw! Ngir bind ci CMU (Couverture Maladie), remplir formulaire bii :"
-            : "Pour vous inscrire a la CMU (Couverture Maladie Universelle), veuillez remplir ce formulaire :",
+            ? "Waaw ! 📱 Sa **téléphone** rekk — compte war amul. 3 champs :"
+            : "✅ Sans compte ! **3 informations** pour accéder à la couverture maladie (7 000 FCFA/an).",
           {
             langue: isWolof ? "wolof" : "francais",
             tools_used: ["inscrire_cmu", "generer_carte_cmu"],
@@ -1463,11 +1456,9 @@ export default function Home() {
               titre_wolof: "Formulaire CMU",
               formType: "cmu",
               fields: [
-                { id: "nom", label: "Nom", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
-                { id: "prenom", label: "Prenom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
-                { id: "type_menage", label: "Type de couverture", label_wolof: "Type couverture", type: "select", required: true, options: ["individuel", "familial"] },
-                { id: "membres_couverts", label: "Nombre de personnes a couvrir", label_wolof: "Ñaata nit", type: "number", required: true, placeholder: "Ex: 5" },
-                { id: "telephone", label: "Telephone", label_wolof: "Telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "nom", label: "Nom complet", label_wolof: "Tur bu mat", type: "text", required: true, placeholder: "Ex: DIOP Moussa" },
+                { id: "type_menage", label: "Type de couverture", label_wolof: "Type couverture", type: "select", required: true, options: ["Individuel (1 personne)", "Familial (toute la famille)"] },
               ],
             },
           }
@@ -1636,12 +1627,10 @@ export default function Home() {
                 ],
               },
               fields: [
-                { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom (sant)", type: "text", required: true, placeholder: "Ex: DIOP" },
+                { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
                 { id: "prenom", label: "Prénom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
-                { id: "date_naissance", label: "Date de naissance", label_wolof: "Bes bu juddu", type: "date", required: true },
-                { id: "lieu_naissance", label: "Lieu de naissance", label_wolof: "Fu juddu", type: "text", required: true, placeholder: "Ex: Thiès, Dakar..." },
-                { id: "telephone", label: "Téléphone", label_wolof: "Numero telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
-                { id: "motif", label: "Motif de la demande", label_wolof: "Liggéey bi", type: "select", required: false, options: ["Usage administratif", "Voyage / Passeport", "Mariage", "Scolarité", "Autre"] },
+                { id: "date_naissance", label: "Date de naissance", label_wolof: "Bès bu juddu", type: "date", required: true },
               ],
             },
           }
@@ -1746,6 +1735,7 @@ export default function Home() {
               delai={msg.componentData.delai as string}
               lieu_retrait={msg.componentData.lieu_retrait as string}
               langue={currentLangue}
+              telephone={msg.componentData.telephone as string | undefined}
               pdfData={msg.componentData.pdfData as {type: string; service: string; nom: string; prenom: string; telephone?: string; details?: Record<string, string>} | undefined}
             />
           </div>
@@ -1857,6 +1847,10 @@ export default function Home() {
             MCP · NLP · mBERT
           </span>
           {/* Navigation desktop */}
+          <a href="/suivi" className="hidden sm:flex items-center gap-1 bg-green-500/20 hover:bg-green-500/30 border border-green-400/30 px-2.5 py-1.5 rounded-lg text-[11px] transition-all duration-200 text-green-300" title="Suivi de demande">
+            <span className="text-sm">🔍</span>
+            <span className="hidden md:inline">Suivi</span>
+          </a>
           <a href="/mobile" className="hidden sm:flex items-center gap-1 bg-white/10 hover:bg-white/20 border border-white/10 px-2.5 py-1.5 rounded-lg text-[11px] transition-all duration-200" title="Mobile">
             <span className="text-sm">📱</span>
             <span className="hidden md:inline">Mobile</span>
@@ -1884,6 +1878,8 @@ export default function Home() {
             {showMobileMenu && (
               <div className="absolute right-0 top-10 bg-white rounded-xl shadow-2xl border border-gray-200 py-2 w-48 z-50">
                 {[
+                  { href: "/landing", icon: "🏠", label: "Présentation" },
+                  { href: "/suivi", icon: "🔍", label: "Suivi demande" },
                   { href: "/mobile", icon: "📱", label: "Version Mobile" },
                   { href: "/whatsapp", icon: "💬", label: "WhatsApp" },
                   { href: "/aide", icon: "❓", label: "Aide & FAQ" },
@@ -2031,14 +2027,30 @@ export default function Home() {
             {isLoading && (
               <div className="flex gap-3">
                 <div className="shrink-0 w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1F5C99] to-[#0f3d6e] flex items-center justify-center text-[10px] font-black text-white shadow-lg ring-2 ring-white mt-1">SB</div>
-                <div className={`${darkMode ? "bg-[#252547] border border-white/10" : "bg-white border border-blue-100"} rounded-2xl rounded-tl-sm px-4 py-3 shadow-md`}>
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex gap-1.5">
-                      <div className="w-2 h-2 bg-[#1F5C99] rounded-full animate-bounce [animation-delay:0.1s] opacity-60" />
-                      <div className="w-2 h-2 bg-[#1F5C99] rounded-full animate-bounce [animation-delay:0.25s] opacity-80" />
-                      <div className="w-2 h-2 bg-[#1F5C99] rounded-full animate-bounce [animation-delay:0.4s]" />
-                    </div>
-                    <span className="text-xs text-gray-400 italic">{t.thinking}</span>
+                <div className={`${darkMode ? "bg-[#252547] border border-white/10" : "bg-white border border-blue-100"} rounded-2xl rounded-tl-sm px-4 py-3 shadow-md max-w-xs`}>
+                  <div className="space-y-1.5">
+                    {[
+                      { label: uiLang === "wo" ? "mBERT détecte l'intention..." : "mBERT détecte l'intention...", done: loadingStep >= 1 },
+                      { label: uiLang === "wo" ? "Routage MCP en cours..." : "Routage vers le serveur MCP...", done: loadingStep >= 2 },
+                      { label: uiLang === "wo" ? "Mistral génère la réponse..." : "Mistral génère la réponse...", done: loadingStep >= 3 },
+                    ].map((step, i) => (
+                      <div key={i} className={`flex items-center gap-2 transition-all duration-300 ${i <= loadingStep ? "opacity-100" : "opacity-30"}`}>
+                        {step.done ? (
+                          <span className="text-green-500 text-xs">✓</span>
+                        ) : i === loadingStep ? (
+                          <div className="flex gap-0.5">
+                            <div className="w-1.5 h-1.5 bg-[#1F5C99] rounded-full animate-bounce [animation-delay:0ms]" />
+                            <div className="w-1.5 h-1.5 bg-[#1F5C99] rounded-full animate-bounce [animation-delay:150ms]" />
+                            <div className="w-1.5 h-1.5 bg-[#1F5C99] rounded-full animate-bounce [animation-delay:300ms]" />
+                          </div>
+                        ) : (
+                          <div className="w-3.5 h-0.5 bg-gray-200 rounded" />
+                        )}
+                        <span className={`text-[11px] ${step.done ? "text-green-600 font-medium" : i === loadingStep ? "text-[#1F5C99] font-semibold" : "text-gray-400"}`}>
+                          {step.label}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
