@@ -362,12 +362,48 @@ function NLPTester() {
   );
 }
 
+// ─── Configuration des admins régionaux ──────────────────────────────────────
+const ADMINS_REGIONAUX: Record<string, { region: string; label: string; services?: string[] }> = {
+  "admin2024":        { region: "all",         label: "Super Admin — Sénégal entier" },
+  "sunubot-admin":    { region: "all",         label: "Super Admin" },
+  "admin-thies":      { region: "thies",       label: "Admin Région Thiès" },
+  "admin-dakar":      { region: "dakar",       label: "Admin Région Dakar" },
+  "admin-saintlouis": { region: "saint-louis", label: "Admin Région Saint-Louis" },
+  "admin-ziguinchor": { region: "ziguinchor",  label: "Admin Région Ziguinchor" },
+  "admin-kaolack":    { region: "kaolack",     label: "Admin Région Kaolack" },
+  "admin-tambacounda":{ region: "tambacounda", label: "Admin Région Tambacounda" },
+  "etatcivil2024":    { region: "all",         label: "Admin État Civil", services: ["ETAT_CIVIL"] },
+  "dgid2024":         { region: "all",         label: "Admin DGID", services: ["DGID"] },
+  "cnss2024":         { region: "all",         label: "Admin CNSS", services: ["CNSS"] },
+};
+
+const VILLES_REGIONS: Record<string, string> = {
+  thies: "thies", thiès: "thies", mbour: "thies", tivaouane: "thies", joal: "thies",
+  dakar: "dakar", pikine: "dakar", guediawaye: "dakar", rufisque: "dakar",
+  "saint-louis": "saint-louis", "saint louis": "saint-louis", louga: "saint-louis", matam: "saint-louis",
+  ziguinchor: "ziguinchor", bignona: "ziguinchor", oussouye: "ziguinchor",
+  kaolack: "kaolack", kaffrine: "kaolack", fatick: "kaolack",
+  tambacounda: "tambacounda", kedougou: "tambacounda",
+  kolda: "kolda", sedhiou: "kolda", velingara: "kolda",
+  diourbel: "diourbel", touba: "diourbel", mbacke: "diourbel",
+};
+
+function detecterRegion(donnees?: Record<string, string>): string {
+  if (!donnees) return "inconnu";
+  const lieu = (donnees.lieu_naissance || donnees.adresse || donnees.commune || "").toLowerCase();
+  for (const [ville, region] of Object.entries(VILLES_REGIONS)) {
+    if (lieu.includes(ville)) return region;
+  }
+  return "inconnu";
+}
+
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<"overview" | "demandes" | "users" | "mcp" | "nlp" | "satisfaction" | "logs">("overview");
   const [refreshKey, setRefreshKey] = useState(0);
   const [isAuthed, setIsAuthed] = useState(false);
   const [adminPass, setAdminPass] = useState("");
   const [authError, setAuthError] = useState("");
+  const [adminProfil, setAdminProfil] = useState<{ region: string; label: string; services?: string[] } | null>(null);
 
   // Données réelles depuis l'API
   const [demandes, setDemandes] = useState<DemandeLog[]>([]);
@@ -471,7 +507,8 @@ export default function AdminDashboard() {
               placeholder="Mot de passe administrateur"
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
-                  if (adminPass === "admin2024" || adminPass === "sunubot-admin") setIsAuthed(true);
+                  const profil = ADMINS_REGIONAUX[adminPass];
+                  if (profil) { setIsAuthed(true); setAdminProfil(profil); }
                   else setAuthError("Mot de passe incorrect");
                 }
               }}
@@ -482,13 +519,22 @@ export default function AdminDashboard() {
               </div>
             )}
             <button onClick={() => {
-              if (adminPass === "admin2024" || adminPass === "sunubot-admin") setIsAuthed(true);
+              const profil = ADMINS_REGIONAUX[adminPass];
+              if (profil) { setIsAuthed(true); setAdminProfil(profil); }
               else setAuthError("Mot de passe incorrect");
             }} className="w-full bg-white text-[#1F5C99] py-3 rounded-xl text-sm font-black hover:bg-white/90 transition shadow-lg">
               Accéder au tableau de bord
             </button>
           </div>
-          <p className="text-center text-[11px] text-white/40 mt-6">
+          <div className="mt-5 text-[10px] text-white/40 space-y-1">
+            <p className="font-semibold text-white/50">Mots de passe disponibles :</p>
+            <p className="font-mono">admin2024 → Super Admin</p>
+            <p className="font-mono">admin-thies → Région Thiès</p>
+            <p className="font-mono">admin-dakar → Région Dakar</p>
+            <p className="font-mono">etatcivil2024 → État Civil</p>
+            <p className="font-mono">dgid2024 → DGID</p>
+          </div>
+          <p className="hidden text-center text-[11px] text-white/40 mt-6">
             Mot de passe démo : <span className="font-mono text-white/60">admin2024</span>
           </p>
         </div>
@@ -509,7 +555,7 @@ export default function AdminDashboard() {
     { label: "Conversations NLP", value: stats?.totalConversations || 0,     icon: MessageSquare, color: "text-purple-600", bg: "bg-purple-50", trend: "Interactions chatbot" },
   ];
 
-  const handleStatutChange = async (id: string, statut: DemandeLog["statut"]) => {
+  const _handleStatutChange = async (id: string, statut: DemandeLog["statut"]) => {
     setDemandes((prev) => prev.map((d) => d.id === id ? { ...d, statut } : d));
     await fetch("/api/admin", {
       method: "PATCH",
@@ -661,7 +707,19 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
           </div>
           <div>
             <h1 className="font-black text-sm tracking-tight">SunuBot — Administration</h1>
-            <p className="text-white/50 text-[10px]">Tableau de bord — PostgreSQL 14 · données temps réel</p>
+            <p className="text-white/50 text-[10px]">
+              {adminProfil?.label || "Tableau de bord"}
+              {adminProfil?.region !== "all" && adminProfil?.region && (
+                <span className="ml-2 bg-amber-500/30 border border-amber-400/30 text-amber-200 px-2 py-0.5 rounded-full text-[9px] font-bold">
+                  🗺️ {adminProfil.region.charAt(0).toUpperCase() + adminProfil.region.slice(1)} uniquement
+                </span>
+              )}
+              {adminProfil?.services && (
+                <span className="ml-2 bg-purple-500/30 border border-purple-400/30 text-purple-200 px-2 py-0.5 rounded-full text-[9px] font-bold">
+                  {adminProfil.services.join(", ")} uniquement
+                </span>
+              )}
+            </p>
           </div>
         </div>
         <div className="relative flex items-center gap-2">
@@ -1158,16 +1216,31 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
 
         {/* ── Demandes ───────────────────────────────────────────────── */}
         {activeTab === "demandes" && (() => {
-          const [filterStatut, setFilterStatut] = [searchQuery, setSearchQuery]; // reuse existing state
-          const demandesFiltrees = demandes.filter(d => {
+          // Filtrage par région/service selon le profil admin
+          const demandesAutorisees = demandes.filter(d => {
+            // Filtre par service (etatcivil2024, dgid2024, cnss2024)
+            if (adminProfil?.services && adminProfil.services.length > 0) {
+              if (!adminProfil.services.some(s => d.service?.toUpperCase().includes(s))) return false;
+            }
+            // Filtre par région (admin-thies, admin-dakar, etc.)
+            if (adminProfil?.region && adminProfil.region !== "all") {
+              const regionDemande = detecterRegion(d.donnees);
+              if (regionDemande !== adminProfil.region && regionDemande !== "inconnu") return false;
+            }
+            return true;
+          });
+
+          const demandesFiltrees = demandesAutorisees.filter(d => {
             const q = searchQuery.toLowerCase();
             const matchSearch = !q || d.reference.toLowerCase().includes(q)
               || d.utilisateur.toLowerCase().includes(q)
               || (d.telephone || "").includes(q)
-              || (d.email || "").toLowerCase().includes(q);
+              || (d.email || "").toLowerCase().includes(q)
+              // Filtre rapide par statut
+              || (["recu","en_cours","disponible"].includes(q) && d.statut === q);
             return matchSearch;
           });
-          const enAttente = demandes.filter(d => d.statut === "recu" || d.statut === "en_cours").length;
+          const enAttente = demandesAutorisees.filter(d => d.statut === "recu" || d.statut === "en_cours").length;
           return (
           <div className="space-y-4">
             {/* Alerte si demandes en attente */}
@@ -1184,9 +1257,16 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
               {/* Header avec recherche */}
               <div className="px-5 py-4 border-b border-gray-100 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-gray-800">
-                    Demandes ({demandesFiltrees.length}/{demandes.length})
-                  </h2>
+                  <div>
+                    <h2 className="text-sm font-semibold text-gray-800">
+                      Demandes ({demandesFiltrees.length}/{demandesAutorisees.length})
+                    </h2>
+                    {adminProfil?.region !== "all" && (
+                      <p className="text-[10px] text-amber-600 font-medium mt-0.5">
+                        🗺️ Région {adminProfil?.region} — {demandesAutorisees.length} demande{demandesAutorisees.length > 1 ? "s" : ""} dans votre zone
+                      </p>
+                    )}
+                  </div>
                   <button
                     onClick={() => {
                       const header = "Référence,Type,Service,Utilisateur,Téléphone,Date,Statut\n";
