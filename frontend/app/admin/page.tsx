@@ -863,7 +863,11 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
           { key: "nlp",          label: "NLP / mBERT",    icon: TrendingUp },
           { key: "satisfaction", label: "Satisfaction",   icon: Star },
           { key: "logs",         label: "Journaux",       icon: Activity },
-        ].map((tab) => (
+        ].map((tab) => {
+          const pendingCount = tab.key === "demandes"
+            ? demandes.filter(d => d.statut === "recu" || d.statut === "en_cours").length
+            : 0;
+          return (
           <button key={tab.key} onClick={() => setActiveTab(tab.key as typeof activeTab)}
             className={`flex items-center gap-1.5 px-4 py-3.5 text-xs font-semibold border-b-2 transition-all ${
               activeTab === tab.key
@@ -872,8 +876,14 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
             }`}>
             <tab.icon className="w-3.5 h-3.5" />
             {tab.label}
+            {pendingCount > 0 && (
+              <span className="ml-1 bg-red-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full min-w-[16px] text-center animate-pulse">
+                {pendingCount}
+              </span>
+            )}
           </button>
-        ))}
+          );
+        })}
       </div>
 
       <main className="flex-1 p-6 overflow-auto">
@@ -1147,110 +1157,167 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
         )}
 
         {/* ── Demandes ───────────────────────────────────────────────── */}
-        {activeTab === "demandes" && (
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-gray-800">Toutes les demandes ({demandes.length})</h2>
-              <button
-                onClick={() => {
-                  const header = "Référence,Type,Service,Utilisateur,Date,Statut\n";
-                  const rows = demandes.map((d) =>
-                    `${d.reference},"${d.type}",${d.service},"${d.utilisateur}",${d.date},${d.statut}`
-                  ).join("\n");
-                  const blob = new Blob(["﻿" + header + rows], { type: "text/csv;charset=utf-8" });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = `sunubot_demandes_${new Date().toISOString().split("T")[0]}.csv`;
-                  a.click();
-                  URL.revokeObjectURL(url);
-                }}
-                className="flex items-center gap-1.5 text-xs text-[#1F5C99] border border-[#1F5C99]/30 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition">
-                <Download className="w-3.5 h-3.5" /> Exporter CSV
-              </button>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead className="bg-gray-50 text-gray-500 uppercase text-[10px] tracking-wider">
-                  <tr>
-                    {["Référence", "Type", "Service", "Utilisateur", "Date", "Statut", "Actions"].map((h) => (
-                      <th key={h} className="px-4 py-3 text-left font-semibold">{h}</th>
+        {activeTab === "demandes" && (() => {
+          const [filterStatut, setFilterStatut] = [searchQuery, setSearchQuery]; // reuse existing state
+          const demandesFiltrees = demandes.filter(d => {
+            const q = searchQuery.toLowerCase();
+            const matchSearch = !q || d.reference.toLowerCase().includes(q)
+              || d.utilisateur.toLowerCase().includes(q)
+              || (d.telephone || "").includes(q)
+              || (d.email || "").toLowerCase().includes(q);
+            return matchSearch;
+          });
+          const enAttente = demandes.filter(d => d.statut === "recu" || d.statut === "en_cours").length;
+          return (
+          <div className="space-y-4">
+            {/* Alerte si demandes en attente */}
+            {enAttente > 0 && (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center gap-3">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                <p className="text-xs text-amber-700 font-semibold">
+                  {enAttente} demande{enAttente > 1 ? "s" : ""} en attente de traitement
+                </p>
+              </div>
+            )}
+
+            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+              {/* Header avec recherche */}
+              <div className="px-5 py-4 border-b border-gray-100 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-gray-800">
+                    Demandes ({demandesFiltrees.length}/{demandes.length})
+                  </h2>
+                  <button
+                    onClick={() => {
+                      const header = "Référence,Type,Service,Utilisateur,Téléphone,Date,Statut\n";
+                      const rows = demandes.map((d) =>
+                        `${d.reference},"${d.type}",${d.service},"${d.utilisateur}","${d.telephone || ""}",${d.date},${d.statut}`
+                      ).join("\n");
+                      const blob = new Blob(["﻿" + header + rows], { type: "text/csv;charset=utf-8" });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a"); a.href = url;
+                      a.download = `sunubot_demandes_${new Date().toISOString().split("T")[0]}.csv`;
+                      a.click(); URL.revokeObjectURL(url);
+                    }}
+                    className="flex items-center gap-1.5 text-xs text-[#1F5C99] border border-[#1F5C99]/30 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition">
+                    <Download className="w-3.5 h-3.5" /> CSV
+                  </button>
+                </div>
+
+                {/* Barre de recherche */}
+                <div className="flex gap-2">
+                  <div className="flex-1 relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                      placeholder="Chercher par nom, téléphone, référence..."
+                      className="w-full pl-9 pr-4 py-2 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:border-[#1F5C99] focus:bg-white transition"
+                    />
+                  </div>
+                  {/* Filtres rapides par statut */}
+                  <div className="flex gap-1">
+                    {[
+                      { label: "Tous", val: "", color: "bg-gray-100 text-gray-600" },
+                      { label: "En attente", val: "recu", color: "bg-blue-100 text-blue-700" },
+                      { label: "En cours", val: "en_cours", color: "bg-yellow-100 text-yellow-700" },
+                      { label: "Validés", val: "disponible", color: "bg-green-100 text-green-700" },
+                    ].map(f => (
+                      <button key={f.val}
+                        onClick={() => setSearchQuery(f.val ? f.val : "")}
+                        className={`text-[10px] font-semibold px-2.5 py-1.5 rounded-lg border transition ${
+                          searchQuery === f.val ? f.color + " border-current" : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
+                        }`}>
+                        {f.label}
+                        {f.val === "recu" && enAttente > 0 && (
+                          <span className="ml-1 bg-red-500 text-white text-[8px] font-black px-1 rounded-full">{enAttente}</span>
+                        )}
+                      </button>
                     ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50">
-                  {demandes.map((d) => {
-                    const st = STATUT_CONFIG[d.statut] || STATUT_CONFIG.recu;
-                    const isValide = d.statut === "disponible" || validated.includes(d.id);
-                    const isValidating = validating === d.id;
-                    return (
-                      <tr key={d.id} className={`hover:bg-gray-50 transition ${isValide ? "bg-green-50/30" : ""}`}>
-                        <td className="px-4 py-3 font-mono font-semibold text-[#1F5C99]">{d.reference}</td>
-                        <td className="px-4 py-3 text-gray-700 text-[11px]">{d.type}</td>
-                        <td className="px-4 py-3">
-                          <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-[10px] font-medium">{d.service}</span>
-                        </td>
-                        <td className="px-4 py-3 text-gray-700 text-[11px]">{d.utilisateur}</td>
-                        <td className="px-4 py-3 text-gray-400 text-[11px]">{d.date}</td>
-                        <td className="px-4 py-3">
-                          <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${st.color}`}>{st.label}</span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            {/* Boutons actions */}
-                            {!isValide ? (
-                              <div className="flex items-center gap-1.5">
-                                <button
-                                  onClick={() => setSelectedDemande(d)}
-                                  className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-[#1F5C99] border border-blue-200 px-2 py-1.5 rounded-lg text-[10px] font-semibold transition"
-                                  title="Vérifier la demande"
-                                >
-                                  <Eye className="w-3 h-3" /> Vérifier
-                                </button>
-                                <button
-                                  onClick={() => handleValiderEtEnvoyer(d)}
-                                  disabled={isValidating}
-                                  className="flex items-center gap-1 bg-green-600 hover:bg-green-700 text-white px-2 py-1.5 rounded-lg text-[10px] font-bold transition disabled:opacity-50"
-                                  title="Valider directement"
-                                >
-                                  {isValidating ? (
-                                    <span className="w-3 h-3 border border-white/30 border-t-white rounded-full animate-spin" />
-                                  ) : (
-                                    <CheckCircle className="w-3 h-3" />
-                                  )}
-                                  {isValidating ? "..." : "Valider"}
-                                </button>
-                              </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead className="bg-gray-50 text-gray-500 uppercase text-[10px] tracking-wider">
+                    <tr>
+                      {["Référence", "Citoyen", "📱 Téléphone", "Service", "Date", "Statut", "Actions"].map((h) => (
+                        <th key={h} className="px-4 py-3 text-left font-semibold">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {demandesFiltrees.map((d) => {
+                      const st = STATUT_CONFIG[d.statut] || STATUT_CONFIG.recu;
+                      const isValide = d.statut === "disponible" || validated.includes(d.id);
+                      const isValidating = validating === d.id;
+                      return (
+                        <tr key={d.id} className={`hover:bg-gray-50 transition ${isValide ? "bg-green-50/30" : d.statut === "recu" ? "bg-amber-50/20" : ""}`}>
+                          <td className="px-4 py-3 font-mono font-semibold text-[#1F5C99] text-[11px]">{d.reference}</td>
+                          <td className="px-4 py-3">
+                            <p className="font-semibold text-gray-800 text-[11px]">{d.utilisateur}</p>
+                            {d.email && <p className="text-[9px] text-gray-400 truncate max-w-[120px]">{d.email}</p>}
+                          </td>
+                          <td className="px-4 py-3">
+                            {d.telephone ? (
+                              <a href={`tel:${d.telephone}`}
+                                className="flex items-center gap-1.5 text-[11px] text-green-700 font-semibold hover:text-green-900 transition group">
+                                <span className="w-5 h-5 bg-green-100 rounded-full flex items-center justify-center group-hover:bg-green-200 transition">📱</span>
+                                {d.telephone}
+                              </a>
                             ) : (
-                              <span className="flex items-center gap-1 text-green-600 text-[10px] font-semibold">
-                                <CheckCircle className="w-3.5 h-3.5" /> Email envoyé
-                              </span>
+                              <span className="text-gray-300 text-[10px] italic">—</span>
                             )}
-                            {/* Select statut manuel */}
-                            {!isValide && (
-                              <select
-                                value={d.statut}
-                                onChange={(e) => handleStatutChange(d.id, e.target.value as DemandeLog["statut"])}
-                                className="text-[10px] text-gray-900 border border-gray-200 rounded px-1 py-0.5 focus:outline-none focus:border-[#1F5C99]"
-                              >
-                                {Object.entries(STATUT_CONFIG).map(([k, v]) => (
-                                  <option key={k} value={k}>{v.label}</option>
-                                ))}
-                              </select>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {demandes.length === 0 && (
-                    <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400 italic">Aucune demande enregistrée</td></tr>
-                  )}
-                </tbody>
-              </table>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-[10px] font-medium">{d.service}</span>
+                          </td>
+                          <td className="px-4 py-3 text-gray-400 text-[10px]">
+                            {d.date ? new Date(d.date).toLocaleDateString("fr-FR", { day:"2-digit", month:"short" }) : "—"}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${st.color}`}>{st.label}</span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-1.5">
+                              {!isValide ? (
+                                <>
+                                  <button onClick={() => setSelectedDemande(d)}
+                                    className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-[#1F5C99] border border-blue-200 px-2 py-1.5 rounded-lg text-[10px] font-semibold transition"
+                                    title="Voir le dossier complet">
+                                    <Eye className="w-3 h-3" /> Voir
+                                  </button>
+                                  <button onClick={() => handleValiderEtEnvoyer(d)} disabled={isValidating}
+                                    className="flex items-center gap-1 bg-green-600 hover:bg-green-700 text-white px-2 py-1.5 rounded-lg text-[10px] font-bold transition disabled:opacity-50"
+                                    title="Valider et envoyer SMS">
+                                    {isValidating ? <span className="w-3 h-3 border border-white/30 border-t-white rounded-full animate-spin" /> : <CheckCircle className="w-3 h-3" />}
+                                    {isValidating ? "..." : "✓ OK"}
+                                  </button>
+                                </>
+                              ) : (
+                                <span className="flex items-center gap-1 text-green-600 text-[10px] font-semibold">
+                                  <CheckCircle className="w-3.5 h-3.5" /> SMS envoyé
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {demandesFiltrees.length === 0 && (
+                      <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400 italic">
+                        {searchQuery ? `Aucun résultat pour "${searchQuery}"` : "Aucune demande enregistrée"}
+                      </td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* ── Utilisateurs ───────────────────────────────────────────── */}
         {activeTab === "users" && (
