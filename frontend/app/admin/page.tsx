@@ -362,40 +362,115 @@ function NLPTester() {
   );
 }
 
-// ─── Configuration des admins régionaux ──────────────────────────────────────
-const ADMINS_REGIONAUX: Record<string, { region: string; label: string; services?: string[] }> = {
-  "admin2024":        { region: "all",         label: "Super Admin — Sénégal entier" },
-  "sunubot-admin":    { region: "all",         label: "Super Admin" },
-  "admin-thies":      { region: "thies",       label: "Admin Région Thiès" },
-  "admin-dakar":      { region: "dakar",       label: "Admin Région Dakar" },
-  "admin-saintlouis": { region: "saint-louis", label: "Admin Région Saint-Louis" },
-  "admin-ziguinchor": { region: "ziguinchor",  label: "Admin Région Ziguinchor" },
-  "admin-kaolack":    { region: "kaolack",     label: "Admin Région Kaolack" },
-  "admin-tambacounda":{ region: "tambacounda", label: "Admin Région Tambacounda" },
-  "etatcivil2024":    { region: "all",         label: "Admin État Civil", services: ["ETAT_CIVIL"] },
-  "dgid2024":         { region: "all",         label: "Admin DGID", services: ["DGID"] },
-  "cnss2024":         { region: "all",         label: "Admin CNSS", services: ["CNSS"] },
+// ─── Niveau de routage par service ───────────────────────────────────────────
+// État Civil → commune (le plus local)
+// DGID / CNSS / CMU → région
+// Bourse → national (CROUS Dakar)
+const SERVICE_NIVEAU: Record<string, "commune" | "region" | "national"> = {
+  ETAT_CIVIL: "commune",
+  DGID: "region",
+  CNSS: "region",
+  CMU: "region",
+  EDUCATION: "national",
+  BOURSE: "national",
 };
 
-const VILLES_REGIONS: Record<string, string> = {
-  thies: "thies", thiès: "thies", mbour: "thies", tivaouane: "thies", joal: "thies",
-  dakar: "dakar", pikine: "dakar", guediawaye: "dakar", rufisque: "dakar",
-  "saint-louis": "saint-louis", "saint louis": "saint-louis", louga: "saint-louis", matam: "saint-louis",
-  ziguinchor: "ziguinchor", bignona: "ziguinchor", oussouye: "ziguinchor",
-  kaolack: "kaolack", kaffrine: "kaolack", fatick: "kaolack",
-  tambacounda: "tambacounda", kedougou: "tambacounda",
-  kolda: "kolda", sedhiou: "kolda", velingara: "kolda",
-  diourbel: "diourbel", touba: "diourbel", mbacke: "diourbel",
-};
-
-function detecterRegion(donnees?: Record<string, string>): string {
-  if (!donnees) return "inconnu";
-  const lieu = (donnees.lieu_naissance || donnees.adresse || donnees.commune || "").toLowerCase();
-  for (const [ville, region] of Object.entries(VILLES_REGIONS)) {
-    if (lieu.includes(ville)) return region;
-  }
-  return "inconnu";
+// ─── Configuration des admins ─────────────────────────────────────────────────
+interface AdminProfil {
+  region: string;
+  commune?: string;
+  label: string;
+  services?: string[];
+  niveau: "super" | "regional" | "communal" | "service";
 }
+
+const ADMINS_REGIONAUX: Record<string, AdminProfil> = {
+  // Super Admin
+  "admin2024":             { niveau: "super",     region: "all",          label: "Super Admin — Sénégal entier" },
+  "sunubot-admin":         { niveau: "super",     region: "all",          label: "Super Admin" },
+
+  // Admins régionaux (DGID + CNSS + CMU de leur région)
+  "admin-thies":           { niveau: "regional",  region: "thies",        label: "Admin Région Thiès" },
+  "admin-dakar":           { niveau: "regional",  region: "dakar",        label: "Admin Région Dakar" },
+  "admin-saintlouis":      { niveau: "regional",  region: "saint-louis",  label: "Admin Région Saint-Louis" },
+  "admin-ziguinchor":      { niveau: "regional",  region: "ziguinchor",   label: "Admin Région Ziguinchor" },
+  "admin-kaolack":         { niveau: "regional",  region: "kaolack",      label: "Admin Région Kaolack" },
+  "admin-tambacounda":     { niveau: "regional",  region: "tambacounda",  label: "Admin Région Tambacounda" },
+  "admin-diourbel":        { niveau: "regional",  region: "diourbel",     label: "Admin Région Diourbel" },
+  "admin-louga":           { niveau: "regional",  region: "louga",        label: "Admin Région Louga" },
+  "admin-kolda":           { niveau: "regional",  region: "kolda",        label: "Admin Région Kolda" },
+  "admin-fatick":          { niveau: "regional",  region: "fatick",       label: "Admin Région Fatick" },
+
+  // Admins communaux (État Civil uniquement — leur commune)
+  "mairie-thies":          { niveau: "communal",  region: "thies",    commune: "thies",    label: "Mairie de Thiès",          services: ["ETAT_CIVIL"] },
+  "mairie-mbour":          { niveau: "communal",  region: "thies",    commune: "mbour",    label: "Mairie de Mbour",          services: ["ETAT_CIVIL"] },
+  "mairie-dakar":          { niveau: "communal",  region: "dakar",    commune: "dakar",    label: "Mairie de Dakar",          services: ["ETAT_CIVIL"] },
+  "mairie-pikine":         { niveau: "communal",  region: "dakar",    commune: "pikine",   label: "Mairie de Pikine",         services: ["ETAT_CIVIL"] },
+  "mairie-saintlouis":     { niveau: "communal",  region: "saint-louis", commune: "saint-louis", label: "Mairie de Saint-Louis", services: ["ETAT_CIVIL"] },
+  "mairie-ziguinchor":     { niveau: "communal",  region: "ziguinchor",  commune: "ziguinchor",  label: "Mairie de Ziguinchor",  services: ["ETAT_CIVIL"] },
+
+  // Admins service national
+  "crous2024":             { niveau: "service",   region: "all",          label: "Admin CROUS National",     services: ["EDUCATION", "BOURSE"] },
+  "dgid2024":              { niveau: "service",   region: "all",          label: "Admin DGID National",      services: ["DGID"] },
+  "cnss2024":              { niveau: "service",   region: "all",          label: "Admin CNSS National",      services: ["CNSS"] },
+  "etatcivil2024":         { niveau: "service",   region: "all",          label: "Admin État Civil National", services: ["ETAT_CIVIL"] },
+};
+
+// ─── Mapping villes → régions ─────────────────────────────────────────────────
+const VILLES_REGIONS: Record<string, string> = {
+  // Thiès
+  thies: "thies", thiès: "thies", mbour: "thies", tivaouane: "thies",
+  joal: "thies", "joal-fadiouth": "thies", popenguine: "thies", saly: "thies",
+  // Dakar
+  dakar: "dakar", pikine: "dakar", guediawaye: "dakar", rufisque: "dakar",
+  "parcelles assainies": "dakar", yoff: "dakar", ouakam: "dakar",
+  // Saint-Louis
+  "saint-louis": "saint-louis", "saint louis": "saint-louis",
+  matam: "saint-louis", podor: "saint-louis", dagana: "saint-louis",
+  // Ziguinchor
+  ziguinchor: "ziguinchor", bignona: "ziguinchor", oussouye: "ziguinchor",
+  // Kaolack
+  kaolack: "kaolack", kaffrine: "kaolack", nioro: "kaolack",
+  // Tambacounda
+  tambacounda: "tambacounda", kedougou: "tambacounda", bakel: "tambacounda",
+  // Kolda
+  kolda: "kolda", sedhiou: "kolda", velingara: "kolda",
+  // Diourbel
+  diourbel: "diourbel", touba: "diourbel", mbacke: "diourbel",
+  // Louga
+  louga: "louga", kebemer: "louga", linguere: "louga",
+  // Fatick
+  fatick: "fatick", foundiougne: "fatick", gossas: "fatick",
+};
+
+// ─── Routage intelligent selon service + lieu ─────────────────────────────────
+function routerDemande(service: string, donnees?: Record<string, string>): {
+  region: string; commune: string; niveau: string;
+} {
+  const niveau = SERVICE_NIVEAU[service?.toUpperCase()] || "region";
+  const lieu = (donnees?.lieu_naissance || donnees?.adresse || donnees?.commune || "").toLowerCase();
+
+  // Bourse → national (CROUS)
+  if (niveau === "national") return { region: "all", commune: "all", niveau: "national" };
+
+  // Trouver la région
+  let region = "inconnu";
+  for (const [ville, reg] of Object.entries(VILLES_REGIONS)) {
+    if (lieu.includes(ville)) { region = reg; break; }
+  }
+
+  // État Civil → aussi la commune précise
+  if (niveau === "commune") {
+    for (const ville of Object.keys(VILLES_REGIONS)) {
+      if (lieu.includes(ville)) return { region, commune: ville, niveau: "commune" };
+    }
+  }
+
+  return { region, commune: lieu.split(" ")[0] || "inconnu", niveau };
+}
+
+const _detecterRegion = (donnees?: Record<string, string>): string =>
+  routerDemande("DGID", donnees).region;
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<"overview" | "demandes" | "users" | "mcp" | "nlp" | "satisfaction" | "logs">("overview");
@@ -403,7 +478,7 @@ export default function AdminDashboard() {
   const [isAuthed, setIsAuthed] = useState(false);
   const [adminPass, setAdminPass] = useState("");
   const [authError, setAuthError] = useState("");
-  const [adminProfil, setAdminProfil] = useState<{ region: string; label: string; services?: string[] } | null>(null);
+  const [adminProfil, setAdminProfil] = useState<AdminProfil | null>(null);
 
   // Données réelles depuis l'API
   const [demandes, setDemandes] = useState<DemandeLog[]>([]);
@@ -526,13 +601,25 @@ export default function AdminDashboard() {
               Accéder au tableau de bord
             </button>
           </div>
-          <div className="mt-5 text-[10px] text-white/40 space-y-1">
-            <p className="font-semibold text-white/50">Mots de passe disponibles :</p>
-            <p className="font-mono">admin2024 → Super Admin</p>
-            <p className="font-mono">admin-thies → Région Thiès</p>
-            <p className="font-mono">admin-dakar → Région Dakar</p>
-            <p className="font-mono">etatcivil2024 → État Civil</p>
-            <p className="font-mono">dgid2024 → DGID</p>
+          <div className="mt-5 text-[10px] text-white/40 space-y-1.5">
+            <p className="font-bold text-white/50 uppercase tracking-wider">Mots de passe démo :</p>
+            <div className="grid grid-cols-2 gap-1">
+              {[
+                ["admin2024", "🌍 Super Admin"],
+                ["admin-thies", "🗺️ Région Thiès"],
+                ["admin-dakar", "🗺️ Région Dakar"],
+                ["mairie-thies", "🏛️ Mairie Thiès"],
+                ["etatcivil2024", "📄 État Civil"],
+                ["dgid2024", "🏢 DGID"],
+                ["cnss2024", "❤️ CNSS"],
+                ["crous2024", "🎓 Bourse"],
+              ].map(([pwd, lbl]) => (
+                <button key={pwd} onClick={() => setAdminPass(pwd)}
+                  className="text-left font-mono text-[9px] bg-white/5 hover:bg-white/10 px-2 py-1 rounded transition truncate">
+                  {lbl}
+                </button>
+              ))}
+            </div>
           </div>
           <p className="hidden text-center text-[11px] text-white/40 mt-6">
             Mot de passe démo : <span className="font-mono text-white/60">admin2024</span>
@@ -1216,17 +1303,37 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
 
         {/* ── Demandes ───────────────────────────────────────────────── */}
         {activeTab === "demandes" && (() => {
-          // Filtrage par région/service selon le profil admin
+          // Filtrage intelligent selon profil admin + logique par service
           const demandesAutorisees = demandes.filter(d => {
-            // Filtre par service (etatcivil2024, dgid2024, cnss2024)
-            if (adminProfil?.services && adminProfil.services.length > 0) {
+            if (!adminProfil || adminProfil.region === "all" && !adminProfil.services) return true;
+
+            const routing = routerDemande(d.service, d.donnees);
+
+            // Filtre service national (CROUS, DGID national, CNSS national)
+            if (adminProfil.services && adminProfil.services.length > 0) {
               if (!adminProfil.services.some(s => d.service?.toUpperCase().includes(s))) return false;
             }
-            // Filtre par région (admin-thies, admin-dakar, etc.)
-            if (adminProfil?.region && adminProfil.region !== "all") {
-              const regionDemande = detecterRegion(d.donnees);
-              if (regionDemande !== adminProfil.region && regionDemande !== "inconnu") return false;
+
+            // Super admin ou national → tout voir
+            if (adminProfil.region === "all") return true;
+
+            // Admin régional → voit DGID/CNSS/CMU de sa région, PAS les État Civil d'autres communes
+            if (adminProfil.niveau === "regional") {
+              const serviceNiveau = SERVICE_NIVEAU[d.service?.toUpperCase()] || "region";
+              if (serviceNiveau === "national") return false; // Bourse → CROUS gère
+              if (serviceNiveau === "commune") {
+                // État Civil → uniquement si région correspond
+                return routing.region === adminProfil.region || routing.region === "inconnu";
+              }
+              return routing.region === adminProfil.region || routing.region === "inconnu";
             }
+
+            // Admin communal → uniquement État Civil de sa commune
+            if (adminProfil.niveau === "communal") {
+              if (d.service?.toUpperCase() !== "ETAT_CIVIL") return false;
+              return routing.commune === adminProfil.commune || routing.region === adminProfil.region;
+            }
+
             return true;
           });
 
