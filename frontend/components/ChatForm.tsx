@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Send, CheckCircle, FileText, Search, Upload, Clock, Coins, Download, RefreshCw } from "lucide-react";
+import { Send, CheckCircle, Search, Upload, Clock, Coins, Download, RefreshCw } from "lucide-react";
 
 interface FormField {
   id: string;
@@ -146,33 +146,52 @@ export default function ChatForm({
         </div>
       )}
 
-      {/* Header */}
-      <div className="bg-gradient-to-r from-[#1F5C99] to-[#174a7a] px-5 py-4">
-        <div className="flex items-center gap-2.5">
-          <div className="bg-white/20 rounded-xl p-1.5">
-            <FileText className="w-4 h-4 text-white" />
+      {/* Header officiel */}
+      <div className="bg-gradient-to-r from-[#0a2a4a] via-[#1F5C99] to-[#0f3d6e] px-5 py-4 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10 pointer-events-none"
+          style={{ backgroundImage: "repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 0, transparent 50%)", backgroundSize: "8px 8px" }} />
+        <div className="relative flex items-start gap-3">
+          {/* Emblème République */}
+          <div className="shrink-0 w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex flex-col items-center justify-center">
+            <span className="text-lg leading-none">🇸🇳</span>
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-white tracking-wide">{titre}</h3>
-            {titre_wolof && (
-              <p className="text-[10px] text-green-200 mt-0.5">{titre_wolof}</p>
-            )}
+          <div className="flex-1">
+            <p className="text-[9px] text-white/50 font-semibold uppercase tracking-widest">République du Sénégal</p>
+            <h3 className="text-sm font-black text-white tracking-tight leading-tight mt-0.5">{titre}</h3>
+            {titre_wolof && <p className="text-[10px] text-green-200 mt-0.5">{titre_wolof}</p>}
+          </div>
+          <div className="shrink-0 text-right">
+            <p className="text-[8px] text-white/40 font-mono">SunuBot</p>
+            <p className="text-[8px] text-white/30 font-mono">{new Date().getFullYear()}</p>
           </div>
         </div>
       </div>
 
       {/* Form body */}
-      <form onSubmit={handleSubmit} className="p-5 space-y-4">
+      <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
         {fields.map((field) => (
-          <div key={field.id}>
-            <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 mb-1.5">
-              {isWolof && field.label_wolof ? field.label_wolof : field.label}
-              {field.required && (
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-green-100 text-[#1F5C99] border border-green-200 leading-none">
-                  Requis
-                </span>
+          <div key={field.id} className={`${field.id === "commune_residence" || field.id === "commune_naissance" ? "bg-blue-50/50 border border-blue-100 rounded-xl p-3 -mx-1" : ""}`}>
+            <label className="flex items-center justify-between text-xs font-semibold text-gray-700 mb-1.5">
+              <span className="flex items-center gap-1.5">
+                {/* Icône selon le type de champ */}
+                {field.id === "telephone" && <span className="text-sm">📱</span>}
+                {(field.id === "commune_residence" || field.id === "commune_naissance") && <span className="text-sm">🏛️</span>}
+                {field.id === "numero_registre" && <span className="text-sm">📋</span>}
+                {field.id === "date_naissance" && <span className="text-sm">📅</span>}
+                {isWolof && field.label_wolof ? field.label_wolof : field.label}
+              </span>
+              {field.required ? (
+                <span className="text-[9px] font-bold text-red-500">*</span>
+              ) : (
+                <span className="text-[9px] text-gray-400 italic">{isWolof ? "si am" : "optionnel"}</span>
               )}
             </label>
+            {/* Info routage pour commune */}
+            {(field.id === "commune_residence" || field.id === "commune_naissance") && (
+              <p className="text-[9px] text-blue-600 mb-1.5 font-medium">
+                {isWolof ? "⚠️ Dëkk bii dina diriiwi sa demande ci mairie bi bu mel ak" : "⚠️ Détermine automatiquement quelle mairie traitera votre dossier"}
+              </p>
+            )}
             {field.type === "select" ? (
               <select
                 value={formData[field.id]}

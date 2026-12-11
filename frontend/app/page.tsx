@@ -1271,13 +1271,15 @@ export default function Home() {
               typeDocument: typeDocChoisi,
               guide: GUIDE_ETAT_CIVIL,
               fields: [
-                { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "telephone", label: "Téléphone (pour notification SMS)", label_wolof: "Telefon (ngir SMS)", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "commune_residence", label: "Commune de résidence actuelle", label_wolof: "Dëkk bi nga dëkk ci leegi", type: "text", required: true, placeholder: "Ex: Thiès, Mbour, Dakar..." },
                 { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
                 { id: "prenom", label: "Prénom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
                 { id: "date_naissance", label: "Date de naissance", label_wolof: "Bès bu juddu", type: "date", required: true },
-                { id: "lieu_naissance", label: "Lieu de naissance (optionnel)", label_wolof: "Fu juddu (si am)", type: "text", required: false, placeholder: "Ex: Thiès, Dakar..." },
-                { id: "nom_pere", label: "Nom du père (optionnel)", label_wolof: "Tur baay bi (si am)", type: "text", required: false, placeholder: "Ex: DIOP Ibrahima" },
-                { id: "nom_mere", label: "Nom de la mère (optionnel)", label_wolof: "Tur yaay bi (si am)", type: "text", required: false, placeholder: "Ex: FALL Fatou" },
+                { id: "lieu_naissance", label: "Lieu de naissance", label_wolof: "Fu juddu", type: "text", required: false, placeholder: "Ex: Thiès, Dakar..." },
+                { id: "numero_registre", label: "N° de registre (si disponible)", label_wolof: "Numéro registre (su am)", type: "text", required: false, placeholder: "Ex: 2024/0045 — laisser vide si inconnu" },
+                { id: "nom_pere", label: "Nom du père", label_wolof: "Tur baay bi", type: "text", required: false, placeholder: "Ex: DIOP Ibrahima" },
+                { id: "nom_mere", label: "Nom de la mère", label_wolof: "Tur yaay bi", type: "text", required: false, placeholder: "Ex: FALL Fatou" },
               ],
             },
           }
@@ -1627,10 +1629,12 @@ export default function Home() {
                 ],
               },
               fields: [
-                { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "telephone", label: "Téléphone (pour notification SMS)", label_wolof: "Telefon (ngir SMS)", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "commune_naissance", label: "Commune où vous êtes né(e)", label_wolof: "Dëkk bu juddu", type: "text", required: true, placeholder: "Ex: Thiès — détermine la mairie compétente" },
                 { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
                 { id: "prenom", label: "Prénom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
                 { id: "date_naissance", label: "Date de naissance", label_wolof: "Bès bu juddu", type: "date", required: true },
+                { id: "numero_registre", label: "N° de registre (si disponible)", label_wolof: "Numéro registre (su am)", type: "text", required: false, placeholder: "Ex: 2024/0045 — laisser vide si inconnu" },
               ],
             },
           }
