@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bot, User, Clock, Zap, ThumbsUp, ThumbsDown, Copy, Check } from "lucide-react";
+import { Bot, Clock, Zap, ThumbsUp, ThumbsDown, Copy, Check } from "lucide-react";
 
 interface ChatMessageProps {
   role: "user" | "assistant";
@@ -39,24 +39,119 @@ export default function ChatMessage({ role, content, langue, tools_used, timesta
   };
 
   const renderContent = (text: string) => {
-    return text.split("\n").map((line, i) => {
+    const lines = text.split("\n");
+    const elements: React.ReactNode[] = [];
+    let i = 0;
+
+    const parseLine = (line: string): string =>
+      line
+        .replace(/\*\*(.*?)\*\*/g, (_, m) => `<strong class="${isUser ? "text-white font-bold" : darkMode ? "text-blue-300 font-semibold" : "text-[#1F5C99] font-semibold"}">${m}</strong>`)
+        .replace(/\*(.*?)\*/g, (_, m) => `<em>${m}</em>`)
+        .replace(/`(.*?)`/g, (_, m) => `<code class="text-[10px] font-mono px-1 py-0.5 rounded ${isUser ? "bg-white/20" : darkMode ? "bg-white/10" : "bg-gray-100"}">${m}</code>`)
+        .replace(/→/g, '<span class="text-[#1F5C99] font-semibold">→</span>');
+
+    while (i < lines.length) {
+      const line = lines[i];
+
+      // Séparateur
       if (line.trim() === "---") {
-        return <hr key={i} className={`my-2 ${isUser ? "border-white/20" : darkMode ? "border-white/10" : "border-gray-100"}`} />;
+        elements.push(<hr key={i} className={`my-2 ${isUser ? "border-white/20" : darkMode ? "border-white/10" : "border-gray-100"}`} />);
+        i++; continue;
       }
-      const parsed = line.replace(
-        /\*\*(.*?)\*\*/g,
-        (_, m) => `<strong class="${isUser ? "text-white font-bold" : darkMode ? "text-blue-300 font-semibold" : "text-[#1F5C99] font-semibold"}">${m}</strong>`
+
+      // Titre ## ou ###
+      if (/^#{1,3}\s/.test(line)) {
+        const level = (line.match(/^(#+)/)?.[1].length) || 1;
+        const content = line.replace(/^#+\s/, "");
+        elements.push(
+          <p key={i} className={`font-black mb-1 mt-2 ${level === 1 ? "text-sm" : "text-xs"} ${isUser ? "text-white" : darkMode ? "text-blue-200" : "text-[#1F5C99]"}`}
+            dangerouslySetInnerHTML={{ __html: parseLine(content) }} />
+        );
+        i++; continue;
+      }
+
+      // Tableau markdown (lignes qui commencent par |)
+      if (line.trim().startsWith("|") && !line.trim().match(/^\|[-\s|]+\|$/)) {
+        const tableLines: string[] = [];
+        while (i < lines.length && lines[i].trim().startsWith("|")) {
+          if (!lines[i].trim().match(/^\|[-\s|]+\|$/)) {
+            tableLines.push(lines[i]);
+          }
+          i++;
+        }
+        if (tableLines.length > 0) {
+          const rows = tableLines.map(r => r.split("|").filter(c => c.trim() !== "").map(c => c.trim()));
+          elements.push(
+            <div key={`table-${i}`} className={`overflow-x-auto my-2 rounded-lg border ${darkMode ? "border-white/10" : "border-gray-200"}`}>
+              <table className="w-full text-[11px]">
+                {rows.length > 1 && (
+                  <thead>
+                    <tr className={`${isUser ? "bg-white/15" : darkMode ? "bg-white/5" : "bg-blue-50"}`}>
+                      {rows[0].map((cell, ci) => (
+                        <th key={ci} className={`px-3 py-1.5 text-left font-bold ${isUser ? "text-white/80" : darkMode ? "text-blue-200" : "text-[#1F5C99]"}`}
+                          dangerouslySetInnerHTML={{ __html: parseLine(cell) }} />
+                      ))}
+                    </tr>
+                  </thead>
+                )}
+                <tbody>
+                  {rows.slice(1).map((row, ri) => (
+                    <tr key={ri} className={`border-t ${darkMode ? "border-white/5" : "border-gray-100"} ${ri % 2 === 0 ? "" : darkMode ? "bg-white/3" : "bg-gray-50/50"}`}>
+                      {row.map((cell, ci) => (
+                        <td key={ci} className={`px-3 py-1.5 ${isUser ? "text-white/80" : darkMode ? "text-gray-300" : "text-gray-700"}`}
+                          dangerouslySetInnerHTML={{ __html: parseLine(cell) }} />
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+        continue;
+      }
+
+      // Liste numérotée (1. 2. etc)
+      if (/^\d+\.\s/.test(line.trim())) {
+        const num = line.trim().match(/^(\d+)\./)?.[1];
+        const content = line.trim().replace(/^\d+\.\s/, "");
+        elements.push(
+          <div key={i} className="flex items-start gap-2 mb-1 pl-1">
+            <span className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black mt-0.5 ${isUser ? "bg-white/25 text-white" : darkMode ? "bg-blue-900/50 text-blue-300" : "bg-[#1F5C99] text-white"}`}>{num}</span>
+            <p className={`text-sm leading-relaxed flex-1 ${isUser ? "text-white" : darkMode ? "text-gray-200" : "text-gray-800"}`}
+              dangerouslySetInnerHTML={{ __html: parseLine(content) }} />
+          </div>
+        );
+        i++; continue;
+      }
+
+      // Liste à puces (- • →)
+      if (/^[-•→]\s/.test(line.trim())) {
+        const content = line.trim().replace(/^[-•→]\s/, "");
+        elements.push(
+          <div key={i} className="flex items-start gap-2 mb-0.5 pl-1">
+            <span className={`shrink-0 mt-1.5 w-1.5 h-1.5 rounded-full ${isUser ? "bg-white/50" : darkMode ? "bg-blue-400" : "bg-[#1F5C99]"}`} />
+            <p className={`text-sm leading-relaxed flex-1 ${isUser ? "text-white" : darkMode ? "text-gray-200" : "text-gray-800"}`}
+              dangerouslySetInnerHTML={{ __html: parseLine(content) }} />
+          </div>
+        );
+        i++; continue;
+      }
+
+      // Ligne vide
+      if (line.trim() === "") {
+        elements.push(<div key={i} className="h-1.5" />);
+        i++; continue;
+      }
+
+      // Texte normal
+      elements.push(
+        <p key={i} className={`text-sm leading-relaxed mb-0.5 ${isUser ? "text-white" : darkMode ? "text-gray-200" : "text-gray-800"}`}
+          dangerouslySetInnerHTML={{ __html: parseLine(line) }} />
       );
-      const isListItem = /^[-•]\s/.test(line.trim()) || /^\d+\.\s/.test(line.trim());
-      if (line === "") return <div key={i} className="h-2" />;
-      return (
-        <p
-          key={i}
-          className={`leading-relaxed ${isListItem ? "pl-3" : ""} mb-0.5`}
-          dangerouslySetInnerHTML={{ __html: parsed }}
-        />
-      );
-    });
+      i++;
+    }
+    return elements;
   };
 
   const langueLabel =
