@@ -571,8 +571,25 @@ export default function AdminDashboard() {
 
         <div className="relative bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl w-full max-w-sm p-8 border border-white/20">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
-              <Shield className="w-8 h-8 text-white" />
+            {/* Logo officiel */}
+            <div className="flex justify-center mb-4">
+              <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 shadow-xl">
+                <div className="flex items-center gap-2.5">
+                  <svg width="40" height="27" viewBox="0 0 30 20" className="rounded-sm shadow" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="0" y="0" width="10" height="20" fill="#009A44" />
+                    <rect x="10" y="0" width="10" height="20" fill="#FCD116" />
+                    <rect x="20" y="0" width="10" height="20" fill="#DC241F" />
+                    <polygon points="15,6.5 16.2,10.2 20,10.2 17,12.5 18.1,16.2 15,14 11.9,16.2 13,12.5 10,10.2 13.8,10.2" fill="#009A44" />
+                  </svg>
+                  <div className="text-left">
+                    <p className="text-white font-black text-xs leading-tight" style={{ fontFamily: "serif" }}>République du Sénégal</p>
+                    <p className="text-white/50 text-[8px] italic leading-tight" style={{ fontFamily: "serif" }}>un Peuple, un But, une Foi</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="w-12 h-12 bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+              <Shield className="w-6 h-6 text-white" />
             </div>
             <h1 className="text-2xl font-black text-white tracking-tight">Administration</h1>
             <p className="text-sm text-white/60 mt-1">SunuBot — Accès sécurisé</p>

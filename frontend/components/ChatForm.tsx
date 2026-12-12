@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Send, CheckCircle, Search, Upload, Clock, Download, RefreshCw } from "lucide-react";
+import LogoSenegal from "@/components/LogoSenegal";
 
 interface FormField {
   id: string;
@@ -293,13 +294,12 @@ export default function ChatForm({
         <div className="absolute inset-0 opacity-10 pointer-events-none"
           style={{ backgroundImage: "repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 0, transparent 50%)", backgroundSize: "8px 8px" }} />
         <div className="relative flex items-start gap-3">
-          {/* Emblème République */}
-          <div className="shrink-0 w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex flex-col items-center justify-center">
-            <span className="text-lg leading-none">🇸🇳</span>
+          {/* Logo officiel République du Sénégal */}
+          <div className="shrink-0">
+            <LogoSenegal size="sm" variant="white" showMotto={true} />
           </div>
-          <div className="flex-1">
-            <p className="text-[9px] text-white/50 font-semibold uppercase tracking-widest">République du Sénégal</p>
-            <h3 className="text-sm font-black text-white tracking-tight leading-tight mt-0.5">{titre}</h3>
+          <div className="flex-1 border-l border-white/20 pl-3">
+            <h3 className="text-sm font-black text-white tracking-tight leading-tight">{titre}</h3>
             {titre_wolof && <p className="text-[10px] text-green-200 mt-0.5">{titre_wolof}</p>}
           </div>
           <div className="shrink-0 text-right">

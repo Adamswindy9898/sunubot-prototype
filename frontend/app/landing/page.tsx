@@ -195,12 +195,28 @@ export default function LandingPage() {
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-blue-400/10 rounded-full translate-y-1/2 -translate-x-1/4 blur-2xl pointer-events-none" />
 
         <div className="max-w-4xl mx-auto px-6 text-center relative">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 backdrop-blur-sm rounded-full px-4 py-2 mb-8">
-            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-            <span className="text-white/80 text-xs font-semibold">
-              {lang === "fr" ? "Plateforme opérationnelle · Sénégal" : "Plateforme bi dox na · Sénégal"}
-            </span>
+          {/* Logo officiel + badge */}
+          <div className="flex flex-col items-center gap-3 mb-8">
+            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl px-5 py-3 shadow-xl inline-flex">
+              <div className="flex items-center gap-3">
+                <svg width="50" height="33" viewBox="0 0 30 20" className="rounded shadow-md" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0" y="0" width="10" height="20" fill="#009A44" />
+                  <rect x="10" y="0" width="10" height="20" fill="#FCD116" />
+                  <rect x="20" y="0" width="10" height="20" fill="#DC241F" />
+                  <polygon points="15,6.5 16.2,10.2 20,10.2 17,12.5 18.1,16.2 15,14 11.9,16.2 13,12.5 10,10.2 13.8,10.2" fill="#009A44" />
+                </svg>
+                <div className="text-left">
+                  <p className="text-white font-black text-sm leading-tight" style={{ fontFamily: "Georgia, serif" }}>République du Sénégal</p>
+                  <p className="text-white/60 text-[9px] italic leading-tight" style={{ fontFamily: "Georgia, serif" }}>un Peuple, un But, une Foi</p>
+                </div>
+              </div>
+            </div>
+            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 backdrop-blur-sm rounded-full px-4 py-2">
+              <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+              <span className="text-white/80 text-xs font-semibold">
+                {lang === "fr" ? "Service public numérique · Thiès" : "Service public numérique · Thiès"}
+              </span>
+            </div>
           </div>
 
           <h1 className="text-4xl md:text-6xl font-black text-white leading-tight tracking-tight mb-6">
