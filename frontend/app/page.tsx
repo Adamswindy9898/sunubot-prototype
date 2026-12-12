@@ -1940,23 +1940,24 @@ export default function Home() {
         {/* Zone chat principale */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Sous-header chat */}
-          <div className={`px-4 py-2.5 ${darkMode ? "bg-[#1e1e36] border-b border-white/10" : "bg-white/90 backdrop-blur-sm border-b border-gray-200"} shadow-sm flex items-center gap-3`}>
+          <div className={`px-4 py-2 ${darkMode ? "bg-[#1e1e36] border-b border-white/10" : "bg-white/95 backdrop-blur-sm border-b border-gray-100/80"} shadow-sm flex items-center gap-3`}>
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1F5C99] to-[#0f3d6e] flex items-center justify-center">
+              <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-[#1F5C99] to-[#0f3d6e] flex items-center justify-center shadow-md">
                 <span className="text-[9px] font-black text-white">SB</span>
+                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-white" />
               </div>
               <div>
-                <p className="text-xs font-bold text-gray-700">
-                  {uiLang === "wo" ? "Ndimbalkat administratif" : "Assistant administratif"}
-                </p>
-                <div className="text-[10px] text-green-600 flex items-center gap-1.5">
-                  <span className="relative flex w-2 h-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full w-2 h-2 bg-green-500" />
+                <div className="flex items-center gap-1.5">
+                  <p className={`text-xs font-black ${darkMode ? "text-white" : "text-gray-800"}`}>SunuBot</p>
+                  <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${darkMode ? "bg-white/10 text-white/60" : "bg-gray-100 text-gray-500"}`}>
+                    {uiLang === "wo" ? "Ndimbalkat" : "Assistant"}
                   </span>
-                  {t.online}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                  <span className="text-[10px] text-green-600 font-medium">{t.online}</span>
                   {nlpMode && (
-                    <span className="ml-1 px-2 py-0.5 text-[9px] font-mono rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="px-1.5 py-0.5 text-[9px] font-mono rounded-full bg-blue-50 text-blue-700 border border-blue-100">
                       {nlpMode === "mbert+mistral" ? "mBERT+Mistral" : nlpMode === "mistral" ? "Mistral" : nlpMode === "mbert" ? "mBERT" : nlpMode}
                     </span>
                   )}

@@ -99,11 +99,33 @@ export default function ChatMessage({ role, content, langue, tools_used, timesta
                 <Zap className="w-2.5 h-2.5" /> Serveurs MCP consultés
               </p>
               <div className="flex flex-wrap gap-1">
-                {tools_used.map((tool, i) => (
-                  <span key={i} className={`text-[10px] px-2 py-0.5 rounded-full font-mono border ${darkMode ? "bg-blue-900/30 text-blue-300 border-blue-700/30" : "bg-blue-50 text-[#1F5C99] border-blue-100"}`}>
-                    {tool}
-                  </span>
-                ))}
+                {tools_used.map((tool, i) => {
+                  const TOOL_LABELS: Record<string, { label: string; icon: string }> = {
+                    rechercher_citoyen: { label: "État Civil", icon: "📄" },
+                    get_acte_naissance: { label: "Acte naissance", icon: "📋" },
+                    inscrire_citoyen: { label: "Inscription", icon: "✍️" },
+                    get_formulaire: { label: "Formulaire", icon: "📝" },
+                    preremplir_formulaire: { label: "Pré-remplissage", icon: "🤖" },
+                    inscrire_contribuable: { label: "DGID", icon: "🏛️" },
+                    generer_ninea: { label: "NINEA", icon: "🔖" },
+                    inscrire_cnss: { label: "CNSS", icon: "❤️" },
+                    generer_numero_cnss: { label: "N° CNSS", icon: "🔢" },
+                    inscrire_cmu: { label: "CMU", icon: "🏥" },
+                    demande_bourse: { label: "Bourse", icon: "🎓" },
+                    suivi_demande: { label: "Suivi", icon: "🔍" },
+                    renouveler_cni: { label: "CNI/Passeport", icon: "🪪" },
+                    verifier_identite: { label: "Vérif. identité", icon: "✅" },
+                    verifier_situation_fiscale: { label: "Situation fiscale", icon: "💰" },
+                    etat_civil_distance: { label: "Distance", icon: "🗺️" },
+                    detecter_intention: { label: "NLP mBERT", icon: "🧠" },
+                  };
+                  const info = TOOL_LABELS[tool] || { label: tool.replace(/_/g, " "), icon: "⚡" };
+                  return (
+                    <span key={i} className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border flex items-center gap-1 ${darkMode ? "bg-blue-900/30 text-blue-300 border-blue-700/30" : "bg-blue-50 text-[#1F5C99] border-blue-100"}`}>
+                      <span className="text-[9px]">{info.icon}</span> {info.label}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -169,8 +191,9 @@ export default function ChatMessage({ role, content, langue, tools_used, timesta
       </div>
 
       {isUser && (
-        <div className="shrink-0 w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-500 to-slate-700 flex items-center justify-center shadow-lg mt-1 ring-2 ring-white/80">
-          <User className="w-5 h-5 text-white" />
+        <div className="shrink-0 w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1a54a0] to-[#0f3d6e] flex items-center justify-center shadow-lg mt-1 ring-2 ring-white/80 relative">
+          <span className="text-[11px] font-black text-white">CI</span>
+          <span className="absolute -bottom-0.5 -right-0.5 text-[9px] bg-green-500 text-white rounded-full w-3.5 h-3.5 flex items-center justify-center font-black">✓</span>
         </div>
       )}
     </div>
