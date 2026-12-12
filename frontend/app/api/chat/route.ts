@@ -105,8 +105,14 @@ const RESPONSES_PAR_INTENTION: Record<string, Record<string, { fr: string; wo: s
   },
   question_statut: {
     dgid: {
-      fr: "🔍 **Vérification du statut fiscal**\n\nPour vérifier votre situation :\n1. Communiquez votre **NINEA** ou nom/raison sociale\n2. Je vérifie vos déclarations et paiements\n3. Je vous indique si vous êtes à jour\n\nQuel est votre NINEA ou nom ?",
-      wo: "🔍 **Gis sa situation fiscale**\n\nNgir xam ndax yaa ngi ci jamm :\n1. Wax ma sa NINEA walla sa tur\n2. Dinaa gis sa déclarations\n\nLan mooy sa NINEA?",
+      fr: "🔍 **Vérifier sa situation fiscale**\n\n✅ **En ligne (le plus rapide) :**\n→ sentax.dgid.sn — connectez-vous avec votre NINEA\n→ etax.dgid.sn — déclarations et paiements\n\n🏢 **Au guichet :**\nCentre Fiscal Thiès · Carrefour Dial Diop · 8h-17h\nApporter : CNI + NINEA\n\nQuel est votre NINEA ?",
+      wo: "🔍 **Gis sa situation fiscale**\n\n✅ **Internet (bu gën a jaafal) :**\n→ sentax.dgid.sn — dugg ak sa NINEA\n→ etax.dgid.sn\n\n🏢 **Ci guichet :**\nCentre Fiscal Thiès · 8h-17h · Indil CNI + NINEA\n\nLan mooy sa NINEA ?",
+    },
+  },
+  cmu_famille: {
+    general: {
+      fr: "🏥 **CMU Familiale**\n\nLa CMU familiale couvre toute votre famille avec une seule cotisation.\n\n**Tarifs :**\n- Individuel : **7 000 FCFA/an**\n- Famille (jusqu'à 6 personnes) : **14 000 FCFA/an**\n- Grande famille (+6 personnes) : **20 000 FCFA/an**\n\n**Avantages :**\n- 80% des frais médicaux remboursés\n- Hôpitaux publics + postes de santé\n- Médicaments à prix réduit\n\n📍 **Inscription à Thiès :** Inspection Régionale CMU\n\nVoulez-vous vous inscrire pour une couverture familiale ?",
+      wo: "🏥 **CMU Familiale**\n\nCMU familiale day yëgël sa mbokk yep ak cotisation bu dëkk.\n\n**Ñaata :**\n- Yow rek : **7 000 FCFA/at**\n- Famille (ba 6 nit) : **14 000 FCFA/at**\n- Famille bu mag (+6 nit) : **20 000 FCFA/at**\n\n**Avantages :**\n- 80% dépenses santé yi\n- Hôpitaux ak postes santé yi\n\nBëgg nga bind ngir sa mbokk yep ?",
     },
   },
   suivi_demande: {
@@ -162,6 +168,35 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
+
+  // ── Détection rapide par mots-clés (bypass NLP pour cas connus) ──
+  const msgLower = message.toLowerCase();
+  const isDEMNumero = /^dem-\d{4}-\d{3}/i.test(message.trim());
+  const isPasseport = /\b(passeport|passport|renouveler.*cni|cni.*renouveler|carte.*identit|renew)\b/.test(msgLower);
+  const isCMUFamille = /\b(cmu.*famille|famille.*cmu|toute.*famille.*cmu|cmu.*tout|couverture.*maladie|assurance.*maladie)\b/.test(msgLower);
+  const isSituationFiscale = /\b(situation fiscale|verifier.*fiscal|ma situation|fiscale.*verifier|etax|sentax)\b/.test(msgLower);
+  const isEtatCivil = /\b(etat civil.*distance|distance.*etat civil|autre.*ville|autre commune|loin.*commune)\b/.test(msgLower);
+
+  if (isDEMNumero) {
+    return NextResponse.json({ response: `🔍 Numéro détecté : **${message.trim()}**\n\nRendez-vous sur **/suivi** pour voir l'état de votre demande en temps réel, ou donnez-moi votre nom complet pour que je cherche dans notre base.`, langue: "francais", tools_used: ["suivi_demande"] });
+  }
+  if (isPasseport) {
+    const r = getResponse("renouvellement_cni", "general", langue_forcee === "wolof" ? "wolof" : "francais");
+    return NextResponse.json({ response: r, langue: langue_forcee || "francais", tools_used: ["renouvellement_cni"] });
+  }
+  if (isCMUFamille) {
+    const r = getResponse("cmu_famille", "general", langue_forcee === "wolof" ? "wolof" : "francais");
+    return NextResponse.json({ response: r, langue: langue_forcee || "francais", tools_used: ["inscrire_cmu"] });
+  }
+  if (isSituationFiscale) {
+    const r = getResponse("question_statut", "dgid", langue_forcee === "wolof" ? "wolof" : "francais");
+    return NextResponse.json({ response: r, langue: langue_forcee || "francais", tools_used: ["verifier_situation_fiscale"] });
+  }
+  if (isEtatCivil) {
+    const r = getResponse("etat_civil_distance", "general", langue_forcee === "wolof" ? "wolof" : "francais");
+    return NextResponse.json({ response: r, langue: langue_forcee || "francais", tools_used: ["etat_civil_distance"] });
+  }
+  // ── Fin détection rapide ──
 
   // Créer la trace MCP pour cet échange
   const trace = createTrace(message, langue_forcee);

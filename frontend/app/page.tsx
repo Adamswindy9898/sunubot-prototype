@@ -1075,22 +1075,25 @@ export default function Home() {
           lowerMsg.match(/\b(kart becceg|kart takk|kart dee)\b/) ||
           lowerMsg.match(/\b(extrait|acte de naissance|acte naissance|certificat.*naissance|copie.*acte|mon acte|acte.*mariage|acte.*deces|certificat.*nationalite)\b/)
         );
+      // Suivi : numéro DEM seul dans le message → suivi direct
+      const isDEMNumero = messageText.match(/^DEM-\d{4}-\d{3}/i) || messageText.trim().match(/^DEM-\d{4}-\d{3}$/i);
       const isSuiviRequest =
         intent === "suivi_demande" ||
         intent === "suivi" ||
-        lowerMsg.match(/\b(topp|topp sama demande|suivre|suivi)\b/);
+        !!isDEMNumero ||
+        lowerMsg.match(/\b(topp|topp sama demande|suivre|suivi|ou en est|etat.*demande)\b/);
       const isSearchByNumero = messageText.match(/N-\d{4}-\d{3}-[A-Z]{3}/i) || messageText.match(/DEM-\d{4}-\d{3}/i);
       const isServiceNumero = messageText.match(/NIN-\d{4}-\d{3}/i) || messageText.match(/CSS-\d{4}-\d{3}/i) || messageText.match(/BRS-\d{4}-\d{3}/i) || messageText.match(/CMU-\d{4}-\d{3}/i);
 
-      // Renouvellement CNI
-      const isCNIRenouvellement = lowerMsg.match(/\b(renouveler|renouvellement|renew|expire|kart boppam)\b/);
+      // Renouvellement CNI / Passeport
+      const isCNIRenouvellement = lowerMsg.match(/\b(renouveler|renouvellement|renew|expire|kart boppam|passeport|passport|cni|carte.*identite|identite.*carte)\b/);
 
       // Inscription aux services specifiques
       const isNINEADemande = lowerMsg.match(/\b(ninea|immatricul|registre.*commerce|rccm|dama begg ninea|entreprise)\b/);
-      const isDGIDImpots = lowerMsg.match(/\b(dgid|impots?|taxe|tva|declaration|fey wall|centre fiscal|situation fiscale|patente|payer.*impot|comment.*payer)\b/);
+      const isDGIDImpots = lowerMsg.match(/\b(dgid|impots?|taxe|tva|declaration|fey wall|centre fiscal|situation fiscale|patente|payer.*impot|comment.*payer|ma situation|verifier.*situation)\b/);
       const isCNSSInscription = lowerMsg.match(/\b(inscrire.*cnss|inscription.*cnss|cnss.*inscrire|bind.*cnss)\b/);
-      const isBourseInscription = lowerMsg.match(/\b(bourse.*etud|inscrire.*bourse|demande.*bourse|njang)\b/);
-      const isCMUInscription = lowerMsg.match(/\b(cmu|couverture.*maladie|inscrire.*cmu|bind.*cmu)\b/);
+      const isBourseInscription = lowerMsg.match(/\b(bourse.*etud|inscrire.*bourse|demande.*bourse|bourse.*njang|njang.*bourse|begg.*bourse|bourse)\b/);
+      const isCMUInscription = lowerMsg.match(/\b(cmu|couverture.*maladie|assurance.*maladie|maladie.*couverture|inscrire.*cmu|bind.*cmu|cmu.*famille|famille.*cmu|sante.*couverture)\b/);
       const isConsultation = lowerMsg.match(/\b(consulter|situation|mon compte|mon ninea|ma bourse|ma carte|sama ninea|sama kart)\b/);
 
       // DGID impots en priorite (avant isInscriptionRequest qui peut mal capturer)

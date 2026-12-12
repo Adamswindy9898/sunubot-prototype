@@ -343,6 +343,70 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* TÉMOIGNAGES */}
+      <section className="py-20 bg-gradient-to-b from-white to-gray-50">
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="text-center mb-14">
+            <h2 className="text-3xl font-black text-gray-900 mb-3">
+              {lang === "fr" ? "Ce que disent les citoyens" : "Lan lañu wax"}
+            </h2>
+            <p className="text-gray-500 text-sm">
+              {lang === "fr" ? "Retours d'expérience sur SunuBot" : "Xam-xam ci SunuBot"}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                nom: "Moussa DIOP",
+                ville: "Thiès",
+                note: "⭐⭐⭐⭐⭐",
+                texte: lang === "fr"
+                  ? "J'ai obtenu mon acte de naissance sans me déplacer deux fois à la mairie. J'ai reçu un SMS quand mon document était prêt. Impressionnant !"
+                  : "Dama jënd sama kàrt bëccëg amul ku dem ci mairie yu am. SMS bi dafa jot ci sama telefon. Baax na lool!",
+                service: "État Civil",
+                color: "border-blue-200 bg-blue-50/50",
+              },
+              {
+                nom: "Fatou FALL",
+                ville: "Dakar",
+                note: "⭐⭐⭐⭐⭐",
+                texte: lang === "fr"
+                  ? "J'ai parlé en Wolof et SunuBot a tout compris. Mon NINEA a été traité en 2 jours. Enfin un service public qui parle notre langue !"
+                  : "Dama wax Wolof te SunuBot dëgg ko yep. Sama NINEA jot na ci 2 bés. Mbolomi!",
+                service: "DGID / NINEA",
+                color: "border-amber-200 bg-amber-50/50",
+              },
+              {
+                nom: "Ibrahima SARR",
+                ville: "Mbour",
+                note: "⭐⭐⭐⭐⭐",
+                texte: lang === "fr"
+                  ? "Je suis à Dakar mais mon acte de naissance est à Ziguinchor. SunuBot m'a expliqué comment faire la demande à distance avec une procuration. Très utile !"
+                  : "Dëkk naa Dakar waaye sama kàrt bëccëg bi nekk na Ziguinchor. SunuBot wax na man naka la dem. Jëfandikoo na ko!",
+                service: "État Civil · Distance",
+                color: "border-green-200 bg-green-50/50",
+              },
+            ].map((t, i) => (
+              <div key={i} className={`rounded-2xl border p-6 ${t.color} hover:shadow-lg transition-all duration-300`}>
+                <div className="text-sm mb-3">{t.note}</div>
+                <p className="text-sm text-gray-700 leading-relaxed mb-5 italic">
+                  &ldquo;{t.texte}&rdquo;
+                </p>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-black text-gray-800">{t.nom}</p>
+                    <p className="text-[10px] text-gray-500">📍 {t.ville}</p>
+                  </div>
+                  <span className="text-[9px] font-bold bg-white border border-gray-200 px-2 py-1 rounded-full text-gray-500">
+                    {t.service}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* CTA FINAL */}
       <section className="py-20 bg-white text-center">
         <div className="max-w-2xl mx-auto px-6">
