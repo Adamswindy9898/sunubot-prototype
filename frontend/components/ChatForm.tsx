@@ -35,6 +35,100 @@ interface ChatFormProps {
   isSubmitting?: boolean;
   langue?: string;
   guide?: DocumentGuideInfo;
+  frais?: string;
+  mode_paiement?: string;
+}
+
+// ─── Composant paiement Mobile Money ────────────────────────────────────────
+const PAYMENT_MODES = [
+  { id: "wave",          label: "Wave",         icon: "🌊", color: "border-blue-400 bg-blue-50",   textColor: "text-blue-700",   instruction: "Ouvrez Wave → Payer → tapez le numéro marchand" },
+  { id: "orange_money",  label: "Orange Money", icon: "🟠", color: "border-orange-400 bg-orange-50", textColor: "text-orange-700", instruction: "Composez *144# → Paiement Marchand" },
+  { id: "free_money",    label: "Free Money",   icon: "🟢", color: "border-green-400 bg-green-50", textColor: "text-green-700",  instruction: "Composez *555# → Paiement" },
+  { id: "especes",       label: "Au guichet",   icon: "🏦", color: "border-gray-400 bg-gray-50",   textColor: "text-gray-700",   instruction: "Paiement en espèces lors du retrait" },
+];
+
+function PaymentStep({
+  montant, isWolof, onRefChange, selectedMode, onModeChange,
+}: {
+  montant: string;
+  isWolof: boolean;
+  onRefChange: (ref: string) => void;
+  selectedMode: string;
+  onModeChange: (mode: string) => void;
+}) {
+  const selected = PAYMENT_MODES.find(m => m.id === selectedMode);
+  return (
+    <div className="border border-amber-200 rounded-xl overflow-hidden mt-1">
+      {/* Header frais */}
+      <div className="bg-amber-50 px-4 py-2.5 flex items-center justify-between">
+        <div>
+          <p className="text-[9px] font-bold text-amber-600 uppercase tracking-wider">
+            {isWolof ? "💰 Ñaata la jar" : "💰 Frais à régler"}
+          </p>
+          <p className="text-xl font-black text-amber-800">{montant}</p>
+        </div>
+        {selectedMode === "especes" && (
+          <span className="text-[9px] bg-green-100 border border-green-200 text-green-700 px-2 py-1 rounded-full font-semibold">
+            {isWolof ? "Fey ci jël bi" : "Payer au retrait"}
+          </span>
+        )}
+      </div>
+
+      {/* Choisir mode */}
+      <div className="p-3 bg-white">
+        <p className="text-[9px] font-bold text-gray-500 uppercase tracking-wider mb-2">
+          {isWolof ? "Tann naka ngay fey" : "Choisir le mode de paiement"}
+        </p>
+        <div className="grid grid-cols-2 gap-1.5">
+          {PAYMENT_MODES.map(m => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => onModeChange(m.id)}
+              className={`flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left transition-all text-[11px] font-semibold ${
+                selectedMode === m.id
+                  ? m.color + " " + m.textColor + " ring-2 ring-offset-1 ring-current"
+                  : "border-gray-200 bg-white text-gray-500 hover:bg-gray-50"
+              }`}
+            >
+              <span className="text-base shrink-0">{m.icon}</span>
+              <span>{m.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Instructions si mode sélectionné */}
+        {selected && (
+          <div className={`mt-2.5 p-2.5 rounded-xl ${selected.color} border ${selected.color.split(" ")[0]}`}>
+            <p className={`text-[10px] font-semibold ${selected.textColor} mb-1`}>
+              {selected.icon} {isWolof ? "Naka la def" : "Comment payer"}
+            </p>
+            <p className="text-[10px] text-gray-600">{selected.instruction}</p>
+
+            {selectedMode !== "especes" && (
+              <div className="mt-2">
+                <p className="text-[9px] text-gray-500 mb-1">
+                  {isWolof ? "Numéro référence bi (si am ko)" : "Référence de transaction (optionnel)"}
+                </p>
+                <input
+                  type="text"
+                  placeholder={isWolof ? "Ex: WV240001234" : "Ex: WV240001234 · OM2024001"}
+                  onChange={e => onRefChange(e.target.value)}
+                  className="w-full px-2.5 py-1.5 text-[11px] border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-current font-mono"
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {!selectedMode && (
+          <p className="text-[9px] text-gray-400 italic mt-2 text-center">
+            {isWolof ? "Tann mode bi ngir continuer" : "Sélectionnez un mode pour continuer"}
+          </p>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default function ChatForm({
@@ -43,6 +137,8 @@ export default function ChatForm({
   fields,
   onSubmit,
   isSubmitting,
+  frais,
+  mode_paiement: _mode_paiement,
   langue,
   guide,
 }: ChatFormProps) {
@@ -306,11 +402,22 @@ export default function ChatForm({
           </div>
         ))}
 
+        {/* Paiement Mobile Money */}
+        {(frais || guide?.cout) && frais !== "Gratuit" && frais !== "Dara" && guide?.cout !== "Gratuit" && (
+          <PaymentStep
+            montant={frais || guide?.cout || ""}
+            isWolof={isWolof}
+            onRefChange={(ref) => setFormData(prev => ({ ...prev, reference_paiement: ref }))}
+            selectedMode={formData.mode_paiement || ""}
+            onModeChange={(mode) => setFormData(prev => ({ ...prev, mode_paiement: mode }))}
+          />
+        )}
+
         {/* Submit button */}
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full flex items-center justify-center gap-2 bg-[#1F5C99] hover:bg-[#174a7a] text-white py-3 px-4 rounded-2xl text-sm font-semibold disabled:opacity-50 transition-all duration-200 shadow-lg mt-2"
+          className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#1F5C99] to-[#0f3d6e] hover:from-[#174a7a] hover:to-[#0a2a4a] text-white py-3.5 px-4 rounded-2xl text-sm font-black disabled:opacity-50 transition-all duration-200 shadow-lg mt-1"
         >
           {isSubmitting ? (
             <>
@@ -320,7 +427,7 @@ export default function ChatForm({
           ) : (
             <>
               <Send className="w-4 h-4" />
-              {isWolof ? "Yonnee" : "Soumettre la demande"}
+              {isWolof ? "Yonnee sa demande" : "Envoyer ma demande"}
             </>
           )}
         </button>

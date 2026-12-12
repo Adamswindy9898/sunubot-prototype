@@ -1271,6 +1271,7 @@ export default function Home() {
               titre: isWolof ? "Bind ci registre bi" : "Formulaire d'inscription — État Civil",
               titre_wolof: "Inscription ci systeme bi",
               formType: "inscription",
+              frais: "200 FCFA (timbre fiscal)",
               typeDocument: typeDocChoisi,
               guide: GUIDE_ETAT_CIVIL,
               fields: [
@@ -1315,6 +1316,7 @@ export default function Home() {
               titre: isWolof ? "Renouveler Kàrt Boppam" : "Renouvellement Carte d'Identite Nationale",
               titre_wolof: "Renouvellement CNI",
               formType: "cni_renouvellement",
+              frais: "2 000 FCFA (renouvellement) · Passeport : 25 000 FCFA",
               guide: {
                 titre: "Carte Nationale d'Identite (CNI)",
                 utilite: [
@@ -1371,6 +1373,7 @@ export default function Home() {
               titre: isWolof ? "Laaj NINEA — Bind Entreprise" : "Demande NINEA — Immatriculation Entreprise",
               titre_wolof: "Formulaire NINEA",
               formType: "ninea",
+              frais: "Gratuit",
               guide: GUIDE_NINEA,
               fields: [
                 { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
@@ -1402,6 +1405,7 @@ export default function Home() {
               titre: isWolof ? "Bind ci CNSS" : "Inscription CNSS",
               titre_wolof: "Formulaire CNSS",
               formType: "cnss",
+              frais: "Gratuit",
               guide: GUIDE_CNSS,
               fields: [
                 { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
@@ -1431,6 +1435,7 @@ export default function Home() {
               titre: isWolof ? "Laaj bourse njang" : "Demande de bourse d'etudes",
               titre_wolof: "Formulaire bourse",
               formType: "bourse",
+              frais: "Gratuit",
               fields: [
                 { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
                 { id: "nom", label: "Nom complet", label_wolof: "Tur bu mat", type: "text", required: true, placeholder: "Ex: DIOP Moussa" },
@@ -1460,6 +1465,7 @@ export default function Home() {
               titre: isWolof ? "Bind ci CMU" : "Inscription CMU",
               titre_wolof: "Formulaire CMU",
               formType: "cmu",
+              frais: "7 000 FCFA/an (individuel) · 14 000 FCFA (familial)",
               fields: [
                 { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
                 { id: "nom", label: "Nom complet", label_wolof: "Tur bu mat", type: "text", required: true, placeholder: "Ex: DIOP Moussa" },
@@ -1730,6 +1736,7 @@ export default function Home() {
               isSubmitting={isLoading}
               langue={currentLangue}
               guide={msg.componentData.guide as DocumentGuideInfo | undefined}
+              frais={msg.componentData.frais as string | undefined}
             />
           </div>
         );
