@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Send, CheckCircle, Search, Upload, Clock, Coins, Download, RefreshCw } from "lucide-react";
+import { Send, CheckCircle, Search, Upload, Clock, Download, RefreshCw } from "lucide-react";
 
 interface FormField {
   id: string;
@@ -81,68 +81,114 @@ export default function ChatForm({
   };
 
   const isWolof = langue === "wolof";
+  const [guideOpen, setGuideOpen] = useState(false);
+
+  // Détection dynamique de la mairie compétente
+  const communeField = formData.commune_residence || formData.commune_naissance || "";
+  const MAIRIES: Record<string, string> = {
+    thies: "Mairie de Thiès", thiès: "Mairie de Thiès",
+    mbour: "Mairie de Mbour", tivaouane: "Mairie de Tivaouane",
+    saly: "Mairie de Saly", joal: "Mairie de Joal-Fadiouth",
+    dakar: "Mairie de Dakar", pikine: "Mairie de Pikine",
+    guediawaye: "Mairie de Guédiawaye", rufisque: "Mairie de Rufisque",
+    "saint-louis": "Mairie de Saint-Louis", "saint louis": "Mairie de Saint-Louis",
+    ziguinchor: "Mairie de Ziguinchor", kaolack: "Mairie de Kaolack",
+    tambacounda: "Mairie de Tambacounda", touba: "Mairie de Touba",
+    diourbel: "Mairie de Diourbel", louga: "Mairie de Louga",
+    kolda: "Mairie de Kolda", matam: "Mairie de Matam",
+    kedougou: "Mairie de Kédougou", fatick: "Mairie de Fatick",
+    mbacke: "Mairie de Mbacké", kaffrine: "Mairie de Kaffrine",
+  };
+  const mairieDetectee = (() => {
+    const c = communeField.toLowerCase().trim();
+    if (!c) return null;
+    for (const [key, val] of Object.entries(MAIRIES)) {
+      if (c.includes(key)) return val;
+    }
+    return `Mairie de ${communeField.charAt(0).toUpperCase() + communeField.slice(1)}`;
+  })();
 
   return (
     <div className="bg-white border border-gray-100 rounded-2xl shadow-md overflow-hidden max-w-md">
-      {/* Guide d'utilité du document */}
+      {/* Guide repliable */}
       {guide && (
-        <div className="bg-green-50 border-b border-blue-100 px-5 py-4">
-          <p className="text-[11px] font-semibold text-blue-800 mb-1.5">
-            {isWolof ? "Ngir lan la soxor?" : "Pourquoi ce document ?"}
-          </p>
-          <ul className="space-y-0.5">
-            {(isWolof && guide.utilite_wolof ? guide.utilite_wolof : guide.utilite).map((u, i) => (
-              <li key={i} className="text-[11px] text-green-700 flex items-start gap-1">
-                <span className="mt-0.5">•</span> {u}
-              </li>
-            ))}
-          </ul>
-          <div className="flex gap-3 mt-2">
-            <span className="flex items-center gap-1 text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-              <Clock className="w-3 h-3" /> {guide.delai}
-            </span>
-            <span className="flex items-center gap-1 text-[10px] text-green-700 bg-green-50 px-2 py-0.5 rounded-full border border-green-200">
-              <Coins className="w-3 h-3" /> {guide.cout}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Étapes */}
-      {guide && guide.etapes.length > 0 && (
-        <div className="bg-gray-50 border-b border-gray-100 px-5 py-4">
-          <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2.5">
-            {isWolof ? "Etapes yi" : "Étapes à suivre"}
-          </p>
-          <div className="space-y-2">
-            {guide.etapes.map((e) => (
-              <div key={e.numero} className="flex items-start gap-2.5">
-                <span className="shrink-0 w-5 h-5 rounded-full bg-[#1F5C99] text-white text-[10px] flex items-center justify-center font-bold">{e.numero}</span>
-                <div>
-                  <p className="text-[11px] font-semibold text-gray-700">{e.titre}</p>
-                  <p className="text-[10px] text-gray-500">{e.description}</p>
+        <div className="border-b border-gray-100">
+          <button
+            type="button"
+            onClick={() => setGuideOpen(!guideOpen)}
+            className="w-full flex items-center justify-between px-5 py-3 bg-blue-50 hover:bg-blue-100 transition text-left"
+          >
+            <div className="flex items-center gap-2">
+              <span className="text-sm">ℹ️</span>
+              <div>
+                <span className="text-[11px] font-bold text-blue-800">
+                  {isWolof ? "Xibaar ci document bi" : "Informations sur ce document"}
+                </span>
+                <div className="flex gap-2 mt-0.5">
+                  <span className="text-[9px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-full border border-amber-200 font-semibold">
+                    ⏱ {guide.delai}
+                  </span>
+                  <span className="text-[9px] text-green-700 bg-green-50 px-1.5 py-0.5 rounded-full border border-green-200 font-semibold">
+                    💰 {guide.cout}
+                  </span>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
+            </div>
+            <span className="text-blue-500 text-xs">{guideOpen ? "▲" : "▼"}</span>
+          </button>
 
-      {/* Pièces requises */}
-      {guide && guide.pieces_requises.length > 0 && (
-        <div className="bg-amber-50 border-b border-amber-100 px-5 py-4">
-          <p className="text-[10px] font-semibold text-amber-700 uppercase tracking-wider mb-2">
-            {isWolof ? "Papye yi nga war a indil" : "Pièces requises"}
-          </p>
-          <ul className="space-y-1">
-            {guide.pieces_requises.map((p, i) => (
-              <li key={i} className="text-[11px] text-amber-800 flex items-center gap-1.5">
-                <span>{p.obligatoire ? "✓" : "○"}</span>
-                {isWolof && p.nom_wolof ? p.nom_wolof : p.nom}
-                {!p.obligatoire && <span className="text-[10px] text-amber-500 ml-1">({isWolof ? "du obligatoire" : "facultatif"})</span>}
-              </li>
-            ))}
-          </ul>
+          {guideOpen && (
+            <div className="bg-blue-50/50 px-5 py-4 space-y-4 border-t border-blue-100">
+              {/* Utilité */}
+              <div>
+                <p className="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-1.5">
+                  {isWolof ? "Ngir lan la soxor?" : "Pourquoi ce document ?"}
+                </p>
+                <ul className="space-y-0.5">
+                  {(isWolof && guide.utilite_wolof ? guide.utilite_wolof : guide.utilite).map((u, i) => (
+                    <li key={i} className="text-[11px] text-gray-700 flex items-start gap-1.5">
+                      <span className="text-blue-400 mt-0.5">•</span> {u}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {/* Étapes */}
+              {guide.etapes.length > 0 && (
+                <div>
+                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                    {isWolof ? "Étapes yi" : "Étapes à suivre"}
+                  </p>
+                  <div className="space-y-1.5">
+                    {guide.etapes.map((e) => (
+                      <div key={e.numero} className="flex items-start gap-2">
+                        <span className="shrink-0 w-4 h-4 rounded-full bg-[#1F5C99] text-white text-[9px] flex items-center justify-center font-black">{e.numero}</span>
+                        <p className="text-[11px] text-gray-700"><strong>{e.titre}</strong> — {e.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {/* Pièces */}
+              {guide.pieces_requises.length > 0 && (
+                <div>
+                  <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wider mb-1.5">
+                    {isWolof ? "Papye yi" : "Pièces requises"}
+                  </p>
+                  <ul className="space-y-0.5">
+                    {guide.pieces_requises.map((p, i) => (
+                      <li key={i} className="text-[11px] text-gray-700 flex items-center gap-1.5">
+                        <span className={p.obligatoire ? "text-green-600" : "text-gray-400"}>
+                          {p.obligatoire ? "✓" : "○"}
+                        </span>
+                        {isWolof && p.nom_wolof ? p.nom_wolof : p.nom}
+                        {!p.obligatoire && <span className="text-[9px] text-gray-400 italic ml-1">({isWolof ? "si am" : "facultatif"})</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -188,9 +234,23 @@ export default function ChatForm({
             </label>
             {/* Info routage pour commune */}
             {(field.id === "commune_residence" || field.id === "commune_naissance") && (
-              <p className="text-[9px] text-blue-600 mb-1.5 font-medium">
-                {isWolof ? "⚠️ Dëkk bii dina diriiwi sa demande ci mairie bi bu mel ak" : "⚠️ Détermine automatiquement quelle mairie traitera votre dossier"}
-              </p>
+              <div className="mb-1.5">
+                <p className="text-[9px] text-blue-600 font-medium">
+                  {isWolof ? "⚠️ Dëkk bii dina diriiwi sa demande ci mairie bi bu mel ak" : "⚠️ Détermine automatiquement quelle mairie traitera votre dossier"}
+                </p>
+                {mairieDetectee && (
+                  <div className="mt-1 flex items-center gap-1.5 bg-green-50 border border-green-200 rounded-lg px-2.5 py-1.5">
+                    <span className="text-sm">🏛️</span>
+                    <div>
+                      <p className="text-[9px] text-green-600 font-semibold uppercase tracking-wider">
+                        {isWolof ? "Mairie bi dina def" : "Mairie compétente détectée"}
+                      </p>
+                      <p className="text-[11px] font-black text-green-800">{mairieDetectee}</p>
+                    </div>
+                    <CheckCircle className="w-3.5 h-3.5 text-green-500 ml-auto" />
+                  </div>
+                )}
+              </div>
             )}
             {field.type === "select" ? (
               <select
