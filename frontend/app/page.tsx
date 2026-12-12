@@ -1842,15 +1842,23 @@ export default function Home() {
       {/* Header */}
       <header role="banner" aria-label="Navigation SunuBot" className={`${darkMode ? "bg-gradient-to-r from-[#0d1b2a] via-[#1b2838] to-[#0d1b2a] border-b border-white/10" : "bg-gradient-to-r from-[#0a2a4a] via-[#1F5C99] to-[#0f3d6e]"} text-white px-5 py-3 shadow-2xl flex items-center gap-3 backdrop-blur-xl relative overflow-hidden`}>
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-50 pointer-events-none" />
-        {/* Logo */}
-        <div className="relative w-11 h-11 rounded-2xl bg-white/15 border border-white/25 ring-2 ring-white/15 flex items-center justify-center font-black text-sm shadow-lg backdrop-blur-sm">
-          <span className="bg-gradient-to-br from-white to-blue-200 bg-clip-text text-transparent text-base">SB</span>
-          <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 rounded-full border-2 border-[#1F5C99] animate-pulse" />
+        {/* Logo officiel République du Sénégal */}
+        <div className="relative flex items-center gap-2.5 bg-white/8 border border-white/15 rounded-xl px-2.5 py-1.5 backdrop-blur-sm">
+          <svg width="36" height="24" viewBox="0 0 30 20" className="rounded shadow-sm shrink-0" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="10" height="20" fill="#009A44" />
+            <rect x="10" y="0" width="10" height="20" fill="#FCD116" />
+            <rect x="20" y="0" width="10" height="20" fill="#DC241F" />
+            <polygon points="15,6.5 16.2,10.2 20,10.2 17,12.5 18.1,16.2 15,14 11.9,16.2 13,12.5 10,10.2 13.8,10.2" fill="#009A44" />
+          </svg>
+          <div className="hidden sm:block">
+            <p className="text-white font-black text-[10px] leading-tight" style={{ fontFamily: "Georgia, serif" }}>République du Sénégal</p>
+            <p className="text-white/50 text-[7px] italic leading-tight" style={{ fontFamily: "Georgia, serif" }}>un Peuple, un But, une Foi</p>
+          </div>
+          <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-400 rounded-full border border-[#1F5C99] animate-pulse" />
         </div>
         <div className="relative flex-1 min-w-0">
           <h1 className="font-black text-lg tracking-tight flex items-center gap-2">
             <span className="bg-gradient-to-r from-white via-blue-100 to-white bg-clip-text text-transparent">SunuBot</span>
-            <span className="text-[9px] bg-white/15 border border-white/20 px-2 py-0.5 rounded-full font-semibold hidden sm:inline tracking-wider">🇸🇳 Sénégal</span>
             <span className="text-[8px] bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 px-1.5 py-0.5 rounded-full font-semibold hidden md:inline">v2.0</span>
           </h1>
           <span className="text-[10px] text-white/60 truncate block">{t.subtitle}</span>

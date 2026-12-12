@@ -77,30 +77,48 @@ export default function HistoriquePage() {
 
   if (!isAuthed) {
     return (
-      <div className="min-h-screen bg-[#f5f7fa] flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-8">
-          <div className="text-center mb-6">
-            <div className="w-14 h-14 bg-[#1F5C99] rounded-2xl flex items-center justify-center mx-auto mb-3">
-              <Shield className="w-7 h-7 text-white" />
+      <div className="min-h-screen bg-gradient-to-br from-[#0a2a4a] via-[#1F5C99] to-[#0f3d6e] flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-50 pointer-events-none" />
+        <div className="relative bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl w-full max-w-sm p-8 border border-white/20">
+          {/* Logo officiel */}
+          <div className="flex justify-center mb-5">
+            <div className="bg-white/10 border border-white/20 rounded-2xl px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <svg width="40" height="27" viewBox="0 0 30 20" className="rounded-sm shadow" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0" y="0" width="10" height="20" fill="#009A44" />
+                  <rect x="10" y="0" width="10" height="20" fill="#FCD116" />
+                  <rect x="20" y="0" width="10" height="20" fill="#DC241F" />
+                  <polygon points="15,6.5 16.2,10.2 20,10.2 17,12.5 18.1,16.2 15,14 11.9,16.2 13,12.5 10,10.2 13.8,10.2" fill="#009A44" />
+                </svg>
+                <div>
+                  <p className="text-white font-black text-xs" style={{ fontFamily: "Georgia, serif" }}>République du Sénégal</p>
+                  <p className="text-white/50 text-[8px] italic" style={{ fontFamily: "Georgia, serif" }}>un Peuple, un But, une Foi</p>
+                </div>
+              </div>
             </div>
-            <h1 className="text-xl font-bold text-gray-800">Historique SunuBot</h1>
-            <p className="text-sm text-gray-500 mt-1">Accès réservé aux administrateurs</p>
+          </div>
+          <div className="text-center mb-6">
+            <div className="w-12 h-12 bg-white/15 border border-white/20 rounded-xl flex items-center justify-center mx-auto mb-3">
+              <Shield className="w-6 h-6 text-white" />
+            </div>
+            <h1 className="text-xl font-black text-white">Historique NLP</h1>
+            <p className="text-sm text-white/60 mt-1">Analyse des conversations SunuBot</p>
           </div>
           <div className="space-y-3">
             <input type="password" value={adminPass} onChange={(e) => setAdminPass(e.target.value)}
-              placeholder="Mot de passe admin"
+              placeholder="Mot de passe administrateur"
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   if (adminPass === "admin2024") setIsAuthed(true);
                   else setAuthError("Mot de passe incorrect.");
                 }
               }}
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#1F5C99]" />
-            {authError && <p className="text-xs text-red-600">{authError}</p>}
+              className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-white/50 transition" />
+            {authError && <p className="text-xs text-red-300 bg-red-500/20 border border-red-400/30 rounded-lg px-3 py-2">{authError}</p>}
             <button onClick={() => {
               if (adminPass === "admin2024") setIsAuthed(true);
               else setAuthError("Mot de passe incorrect.");
-            }} className="w-full bg-[#1F5C99] text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-[#174a7a] transition">
+            }} className="w-full bg-white text-[#1F5C99] py-3 rounded-xl text-sm font-black hover:bg-white/90 transition shadow-lg">
               Accéder à l&apos;historique
             </button>
           </div>
@@ -147,32 +165,35 @@ export default function HistoriquePage() {
   const grouped = groupByDate(filtered);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      {/* Header */}
-      <header className="bg-white/80 backdrop-blur border-b border-slate-200 sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-4">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-slate-600 hover:text-blue-600 transition"
-          >
-            <ArrowLeft size={20} />
-            <span className="text-sm font-medium">Retour au chat</span>
+    <div className="min-h-screen bg-gradient-to-br from-[#f0f4f8] via-white to-[#e8f0fe]">
+      {/* Header gradient officiel */}
+      <header className="bg-gradient-to-r from-[#0a2a4a] via-[#1F5C99] to-[#0f3d6e] text-white px-6 py-4 shadow-2xl sticky top-0 z-10 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-50 pointer-events-none" />
+        <div className="max-w-5xl mx-auto relative flex items-center gap-4">
+          <Link href="/" className="p-2 hover:bg-white/10 rounded-xl transition">
+            <ArrowLeft size={18} />
           </Link>
-          <div className="flex-1 text-center">
-            <h1 className="text-lg font-bold text-slate-800 flex items-center justify-center gap-2">
-              <Clock size={20} className="text-blue-600" />
-              Historique des conversations
-            </h1>
+          {/* Logo compact */}
+          <div className="flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-3 py-1.5">
+            <svg width="26" height="17" viewBox="0 0 30 20" className="rounded-sm shadow" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="10" height="20" fill="#009A44" />
+              <rect x="10" y="0" width="10" height="20" fill="#FCD116" />
+              <rect x="20" y="0" width="10" height="20" fill="#DC241F" />
+              <polygon points="15,6.5 16.2,10.2 20,10.2 17,12.5 18.1,16.2 15,14 11.9,16.2 13,12.5 10,10.2 13.8,10.2" fill="#009A44" />
+            </svg>
+            <div className="hidden sm:block">
+              <p className="text-white font-black text-[8px] leading-tight" style={{ fontFamily: "Georgia, serif" }}>République du Sénégal</p>
+            </div>
           </div>
-          <button
-            onClick={() => setShowStats(!showStats)}
-            className={`p-2 rounded-lg transition ${
-              showStats
-                ? "bg-blue-100 text-blue-700"
-                : "bg-slate-100 text-slate-500"
-            }`}
-          >
-            <BarChart3 size={20} />
+          <div className="flex-1">
+            <h1 className="font-black text-sm flex items-center gap-2">
+              <Clock size={16} /> Historique NLP — SunuBot
+            </h1>
+            <p className="text-white/60 text-[10px]">Analyse des conversations · mBERT + Mistral</p>
+          </div>
+          <button onClick={() => setShowStats(!showStats)}
+            className={`p-2 rounded-xl transition border ${showStats ? "bg-white/20 border-white/30" : "bg-white/10 border-white/20"}`}>
+            <BarChart3 size={18} />
           </button>
         </div>
       </header>

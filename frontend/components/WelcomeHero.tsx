@@ -113,8 +113,19 @@ export default function WelcomeHero({ uiLang, t, sendMessage }: WelcomeHeroProps
         <div className="relative">
           {/* Logo + titre */}
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-xl shrink-0">
-              <span className="text-xl font-black text-white">SB</span>
+            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-3 py-2 shadow-xl shrink-0">
+              <div className="flex items-center gap-2">
+                <svg width="30" height="20" viewBox="0 0 30 20" className="rounded-sm shadow" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0" y="0" width="10" height="20" fill="#009A44" />
+                  <rect x="10" y="0" width="10" height="20" fill="#FCD116" />
+                  <rect x="20" y="0" width="10" height="20" fill="#DC241F" />
+                  <polygon points="15,6.5 16.2,10.2 20,10.2 17,12.5 18.1,16.2 15,14 11.9,16.2 13,12.5 10,10.2 13.8,10.2" fill="#009A44" />
+                </svg>
+                <div>
+                  <p className="text-white font-black text-[9px] leading-tight" style={{ fontFamily: "Georgia, serif" }}>République du Sénégal</p>
+                  <p className="text-white/50 text-[7px] italic leading-tight" style={{ fontFamily: "Georgia, serif" }}>un Peuple, un But, une Foi</p>
+                </div>
+              </div>
             </div>
             <div>
               <h2 className="text-xl md:text-2xl font-black tracking-tight leading-tight">{t.welcome}</h2>

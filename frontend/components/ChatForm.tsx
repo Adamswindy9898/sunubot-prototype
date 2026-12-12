@@ -675,15 +675,26 @@ export function SubmissionResult({ numero_suivi, delai, lieu_retrait, langue, te
       {/* Header */}
       <div className="bg-gradient-to-r from-[#0a2a4a] via-[#1F5C99] to-[#2d7cc9] px-5 py-5 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-xl" />
-        <div className="relative flex items-center gap-3">
-          <div className="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center">
-            <CheckCircle className="w-5 h-5 text-white" />
+        <div className="relative flex items-start gap-3">
+          {/* Logo officiel compact */}
+          <div className="bg-white/10 border border-white/20 rounded-lg px-2 py-1.5 shrink-0">
+            <div className="flex items-center gap-1.5">
+              <svg width="22" height="15" viewBox="0 0 30 20" className="rounded-sm" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0" y="0" width="10" height="20" fill="#009A44" />
+                <rect x="10" y="0" width="10" height="20" fill="#FCD116" />
+                <rect x="20" y="0" width="10" height="20" fill="#DC241F" />
+                <polygon points="15,6.5 16.2,10.2 20,10.2 17,12.5 18.1,16.2 15,14 11.9,16.2 13,12.5 10,10.2 13.8,10.2" fill="#009A44" />
+              </svg>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-black text-white">
-              {isWolof ? "Sa demande yonnee na !" : "Demande soumise avec succès !"}
-            </h3>
-            <p className="text-white/60 text-[11px] mt-0.5">
+          <div className="flex-1">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-green-300" />
+              <h3 className="text-sm font-black text-white">
+                {isWolof ? "Sa demande yonnee na !" : "Demande soumise avec succès !"}
+              </h3>
+            </div>
+            <p className="text-white/60 text-[10px] mt-0.5">
               {isWolof ? "Topp sa 4 étapes yi" : "Suivez vos 4 étapes ci-dessous"}
             </p>
           </div>
