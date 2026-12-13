@@ -199,73 +199,76 @@ export default function HistoriquePage() {
       </header>
 
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
-        {/* Stats */}
+        {/* Stats NLP visuelles */}
         {showStats && stats && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Total */}
-            <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <MessageSquare size={20} className="text-blue-600" />
+          <div className="space-y-4">
+            {/* Chiffres clés */}
+            <div className="grid grid-cols-3 gap-4">
+              {[
+                { label: "Conversations totales", value: stats.total, icon: "💬", color: "bg-blue-50 border-blue-200", textColor: "text-blue-700" },
+                { label: "Langues détectées", value: stats.par_langue.length, icon: "🌍", color: "bg-green-50 border-green-200", textColor: "text-green-700" },
+                { label: "Intentions classifiées", value: stats.par_intent.length, icon: "🧠", color: "bg-purple-50 border-purple-200", textColor: "text-purple-700" },
+              ].map((s, i) => (
+                <div key={i} className={`bg-white rounded-2xl border p-4 ${s.color}`}>
+                  <span className="text-2xl block mb-1">{s.icon}</span>
+                  <p className={`text-3xl font-black ${s.textColor}`}>{s.value}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{s.label}</p>
                 </div>
-                <div>
-                  <p className="text-2xl font-bold text-slate-800">
-                    {stats.total}
-                  </p>
-                  <p className="text-sm text-slate-500">Messages total</p>
-                </div>
-              </div>
+              ))}
             </div>
 
-            {/* Par langue */}
-            <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <Globe size={20} className="text-green-600" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Langues — barres horizontales */}
+              <div className="bg-white rounded-2xl border border-gray-200 p-5">
+                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4 flex items-center gap-2">
+                  <Globe size={14} /> Répartition par langue (mBERT)
+                </h3>
+                <div className="space-y-3">
+                  {stats.par_langue.sort((a, b) => b.count - a.count).map((s) => {
+                    const total = stats.par_langue.reduce((acc, x) => acc + x.count, 0) || 1;
+                    const pct = Math.round((s.count / total) * 100);
+                    const colors: Record<string, string> = { francais: "bg-blue-500", wolof: "bg-green-500", mixte: "bg-purple-500" };
+                    return (
+                      <div key={s.langue}>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-xs font-semibold text-gray-700">
+                            {LANGUE_FLAGS[s.langue] || "🌐"} {s.langue.charAt(0).toUpperCase() + s.langue.slice(1)}
+                          </span>
+                          <span className="text-xs font-black text-gray-600">{s.count} <span className="text-gray-400 font-normal">({pct}%)</span></span>
+                        </div>
+                        <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
+                          <div className={`h-full rounded-full transition-all duration-700 ${colors[s.langue] || "bg-gray-400"}`}
+                            style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-                <p className="text-sm font-medium text-slate-700">Par langue</p>
               </div>
-              <div className="space-y-2">
-                {stats.par_langue.map((s) => (
-                  <div
-                    key={s.langue}
-                    className="flex items-center justify-between"
-                  >
-                    <span className="text-sm text-slate-600">
-                      {LANGUE_FLAGS[s.langue] || "🌐"} {s.langue}
-                    </span>
-                    <span className="text-sm font-semibold bg-slate-100 px-2 py-0.5 rounded-full">
-                      {s.count}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
 
-            {/* Par intention */}
-            <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <BarChart3 size={20} className="text-purple-600" />
+              {/* Intentions — barres avec badges */}
+              <div className="bg-white rounded-2xl border border-gray-200 p-5">
+                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4 flex items-center gap-2">
+                  <BarChart3 size={14} /> Top intentions classifiées
+                </h3>
+                <div className="space-y-2.5">
+                  {stats.par_intent.slice(0, 6).map((s) => {
+                    const max = stats.par_intent[0]?.count || 1;
+                    const pct = Math.round((s.count / max) * 100);
+                    return (
+                      <div key={s.intent} className="flex items-center gap-3">
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border shrink-0 w-32 text-center truncate ${INTENT_COLORS[s.intent] || "bg-gray-100 text-gray-600"}`}>
+                          {INTENT_LABELS[s.intent] || s.intent}
+                        </span>
+                        <div className="flex-1 h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-[#1F5C99] to-[#2d7cc9] rounded-full transition-all duration-700"
+                            style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="text-xs font-black text-gray-600 w-6 text-right">{s.count}</span>
+                      </div>
+                    );
+                  })}
                 </div>
-                <p className="text-sm font-medium text-slate-700">
-                  Top intentions
-                </p>
-              </div>
-              <div className="space-y-1.5">
-                {stats.par_intent.slice(0, 5).map((s) => (
-                  <div
-                    key={s.intent}
-                    className="flex items-center justify-between"
-                  >
-                    <span className="text-xs text-slate-600">
-                      {INTENT_LABELS[s.intent] || s.intent}
-                    </span>
-                    <span className="text-xs font-semibold bg-slate-100 px-2 py-0.5 rounded-full">
-                      {s.count}
-                    </span>
-                  </div>
-                ))}
               </div>
             </div>
           </div>
@@ -339,29 +342,38 @@ export default function HistoriquePage() {
                   {entries.map((entry) => (
                     <div
                       key={entry.id}
-                      className="bg-white rounded-xl p-4 shadow-sm border border-slate-100 hover:shadow-md transition"
+                      className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
                     >
                       <div className="flex items-start gap-3">
-                        <div className="text-2xl mt-0.5">
+                        {/* Avatar langue */}
+                        <div className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-sm ${
+                          entry.langue === "wolof" ? "bg-green-100 border border-green-200" : "bg-blue-100 border border-blue-200"
+                        }`}>
                           {LANGUE_FLAGS[entry.langue] || "🌐"}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-slate-800 text-sm leading-relaxed">
+                          <p className="text-gray-800 text-sm leading-relaxed font-medium">
                             {entry.message}
                           </p>
-                          <div className="flex flex-wrap items-center gap-2 mt-2">
+                          <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                            {/* Badge langue */}
+                            <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${
+                              entry.langue === "wolof" ? "bg-green-50 text-green-700 border-green-200" : "bg-blue-50 text-blue-700 border-blue-200"
+                            }`}>
+                              {entry.langue === "wolof" ? "🇸🇳 Wolof" : "🇫🇷 Français"}
+                            </span>
                             {entry.intent && (
                               <span
-                                className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                                className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${
                                   INTENT_COLORS[entry.intent] ||
-                                  "bg-slate-100 text-slate-600"
+                                  "bg-gray-100 text-gray-600 border-gray-200"
                                 }`}
                               >
-                                {INTENT_LABELS[entry.intent] || entry.intent}
+                                🧠 {INTENT_LABELS[entry.intent] || entry.intent}
                               </span>
                             )}
                             {entry.domaine && entry.domaine !== "general" && (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
                                 {entry.domaine.toUpperCase()}
                               </span>
                             )}
