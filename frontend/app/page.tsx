@@ -390,6 +390,7 @@ export default function Home() {
                 numero_suivi: txnId,
                 delai: "Immédiat",
                 lieu_retrait: "Centre fiscal DGID (ou téléchargement en ligne)",
+                telephone: data.telephone || "",
                 pdfData: {
                   type: `Déclaration ${data.type_declaration}`,
                   service: "DGID",
@@ -446,6 +447,7 @@ export default function Home() {
               numero_suivi: numero,
               delai: service === "cnss" ? "15 jours ouvrables" : service === "bourse" ? "30 jours" : "3 à 7 jours",
               lieu_retrait: service === "cnss" ? "Agence CNSS de votre région" : service === "bourse" ? "Ministère de l'Éducation" : service === "cmu" ? "Mutuelle de santé locale" : "Centre fiscal DGID",
+              telephone: d.telephone || "",
               pdfData: {
                 type: serviceTypeLabels[service] || service,
                 service: service === "dgid" ? "NINEA" : service.toUpperCase(),
@@ -865,8 +867,8 @@ export default function Home() {
         // Message 1 : succès + récépissé téléchargeable
         addAssistantMessage(
           isWolof
-            ? `✅ **Sa demande bind na ci jamm !**\n\nNumero récépissé : **${reference}**\nDelai : ${result.demande.delai}\n\n📧 **Document officiel dinaa ko yonnee ci sa email** gannaaw validation bi.\n📱 WhatsApp notification yonnee na.\n\n💡 _Mën nga télécharger sa récépissé ci kanam._`
-            : `✅ **Votre demande a été enregistrée avec succès !**\n\nNuméro de récépissé : **${reference}**\nDélai : ${result.demande.delai}\n\n📧 **Le document officiel vous sera envoyé par email** après validation par l'agent.\n📱 Notification WhatsApp envoyée.\n\n💡 _Vous n'avez pas besoin de vous déplacer — le document arrive dans votre boîte email._`,
+            ? `✅ **Sa demande bind na ci jamm !**\n\nNumero : **${reference}**\nDelai : ${result.demande.delai}\n\n${telephone ? `📱 **SMS/WhatsApp yonnee na ci ${telephone}**\n` : ""}💡 _Télécharger sa récépissé ci kanam._`
+            : `✅ **Demande enregistrée avec succès !**\n\nNuméro : **${reference}**\nDélai : ${result.demande.delai}\n\n${telephone ? `📱 **SMS/WhatsApp envoyé au ${telephone}**\n` : ""}💡 _Téléchargez votre récépissé ci-dessous._`,
           {
             tools_used: ["soumettre_formulaire", "generer_recepisse", "notifier_citoyen"],
             component: "submission_result",
@@ -874,6 +876,7 @@ export default function Home() {
               numero_suivi: reference,
               delai: result.demande.delai,
               lieu_retrait: result.demande.lieu_retrait,
+              telephone: formData?.telephone || String(citoyen.telephone || ""),
               pdfData: {
                 type: typeLabel,
                 service: "ETAT_CIVIL",
