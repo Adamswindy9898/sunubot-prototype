@@ -216,9 +216,15 @@ export async function envoyerEmail(data: NotificationData): Promise<{ success: b
     });
 
     const info = await transporter.sendMail({
-      from: `"SunuBot 🇸🇳" <${SMTP_USER}>`,
+      from: `"SunuBot — Services Administratifs Sénégal" <${SMTP_USER}>`,
+      replyTo: SMTP_USER,
       to: destinataire.email,
       subject: template.subject,
+      headers: {
+        "X-Mailer": "SunuBot v2.0",
+        "X-Priority": "3",
+        "List-Unsubscribe": `<mailto:${SMTP_USER}?subject=unsubscribe>`,
+      },
       html: template.html,
     });
 
