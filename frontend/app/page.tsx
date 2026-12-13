@@ -846,7 +846,8 @@ export default function Home() {
 
         // Notification automatique WhatsApp/SMS si téléphone fourni
         const telephone = formData?.telephone || String(citoyen.telephone || "");
-        if (telephone) {
+        const emailContact = formData?.email || String(citoyen.email || "");
+        if (telephone || emailContact) {
           fetch("/api/notifications", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -855,6 +856,7 @@ export default function Home() {
                 nom: String(citoyen.nom || formData?.nom || ""),
                 prenom: String(citoyen.prenom || formData?.prenom || ""),
                 telephone,
+                email: emailContact,
               },
               type: "confirmation_demande",
               reference,
@@ -1278,7 +1280,8 @@ export default function Home() {
               typeDocument: typeDocChoisi,
               guide: GUIDE_ETAT_CIVIL,
               fields: [
-                { id: "telephone", label: "Téléphone (pour notification SMS)", label_wolof: "Telefon (ngir SMS)", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "telephone", label: "Téléphone (SMS/WhatsApp)", label_wolof: "Telefon (SMS/WhatsApp)", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "email", label: "Email (pour notification)", label_wolof: "Email (ngir notification)", type: "email", required: false, placeholder: "Ex: moussa@gmail.com" },
                 { id: "commune_residence", label: "Commune de résidence actuelle", label_wolof: "Dëkk bi nga dëkk ci leegi", type: "text", required: true, placeholder: "Ex: Thiès, Mbour, Dakar..." },
                 { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
                 { id: "prenom", label: "Prénom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
@@ -1641,7 +1644,8 @@ export default function Home() {
                 ],
               },
               fields: [
-                { id: "telephone", label: "Téléphone (pour notification SMS)", label_wolof: "Telefon (ngir SMS)", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "telephone", label: "Téléphone (SMS/WhatsApp)", label_wolof: "Telefon (SMS/WhatsApp)", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "email", label: "Email (notification)", label_wolof: "Email (notification)", type: "email", required: false, placeholder: "Ex: moussa@gmail.com" },
                 { id: "commune_naissance", label: "Commune où vous êtes né(e)", label_wolof: "Dëkk bu juddu", type: "text", required: true, placeholder: "Ex: Thiès — détermine la mairie compétente" },
                 { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
                 { id: "prenom", label: "Prénom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
