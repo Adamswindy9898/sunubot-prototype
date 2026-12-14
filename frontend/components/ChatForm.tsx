@@ -180,27 +180,37 @@ export default function ChatForm({
   const isWolof = langue === "wolof";
   const [guideOpen, setGuideOpen] = useState(false);
 
-  // Détection dynamique de la mairie compétente
-  const communeField = formData.commune_residence || formData.commune_naissance || "";
-  const MAIRIES: Record<string, string> = {
-    thies: "Mairie de Thiès", thiès: "Mairie de Thiès",
-    mbour: "Mairie de Mbour", tivaouane: "Mairie de Tivaouane",
-    saly: "Mairie de Saly", joal: "Mairie de Joal-Fadiouth",
-    dakar: "Mairie de Dakar", pikine: "Mairie de Pikine",
-    guediawaye: "Mairie de Guédiawaye", rufisque: "Mairie de Rufisque",
-    "saint-louis": "Mairie de Saint-Louis", "saint louis": "Mairie de Saint-Louis",
-    ziguinchor: "Mairie de Ziguinchor", kaolack: "Mairie de Kaolack",
-    tambacounda: "Mairie de Tambacounda", touba: "Mairie de Touba",
-    diourbel: "Mairie de Diourbel", louga: "Mairie de Louga",
-    kolda: "Mairie de Kolda", matam: "Mairie de Matam",
-    kedougou: "Mairie de Kédougou", fatick: "Mairie de Fatick",
-    mbacke: "Mairie de Mbacké", kaffrine: "Mairie de Kaffrine",
+  // ── 14 régions + communes par région ──────────────────────────────────────
+  const REGIONS_COMMUNES: Record<string, string[]> = {
+    "Dakar":        ["Dakar", "Pikine", "Guédiawaye", "Rufisque", "Bargny", "Diamniadio"],
+    "Thiès":        ["Thiès", "Mbour", "Tivaouane", "Saly", "Joal-Fadiouth", "Popenguine", "Khombole", "Pout"],
+    "Saint-Louis":  ["Saint-Louis", "Podor", "Dagana", "Richard-Toll", "Ndioum"],
+    "Diourbel":     ["Diourbel", "Touba", "Mbacké", "Bambey"],
+    "Louga":        ["Louga", "Kébémer", "Linguère"],
+    "Fatick":       ["Fatick", "Foundiougne", "Gossas", "Sokone", "Karang"],
+    "Kaolack":      ["Kaolack", "Nioro du Rip"],
+    "Kaffrine":     ["Kaffrine", "Koungheul", "Birkelane", "Malem-Hodar"],
+    "Tambacounda":  ["Tambacounda", "Bakel", "Koumpentoum", "Goudiry"],
+    "Kédougou":     ["Kédougou", "Salemata", "Saraya"],
+    "Kolda":        ["Kolda", "Vélingara", "Médina Yoro Foulah"],
+    "Sédhiou":      ["Sédhiou", "Goudomp", "Bounkiling"],
+    "Ziguinchor":   ["Ziguinchor", "Bignona", "Oussouye", "Cap Skirring"],
+    "Matam":        ["Matam", "Kanel", "Ranérou", "Ourossogui"],
   };
+
+  // Région sélectionnée dans le formulaire
+  const selectedRegion = formData.region_residence || formData.region_naissance || "";
+  const communesDisponibles = selectedRegion ? (REGIONS_COMMUNES[selectedRegion] || []) : [];
+
+  // Commune sélectionnée
+  const communeField = formData.commune_residence || formData.commune_naissance || "";
   const mairieDetectee = (() => {
     const c = communeField.toLowerCase().trim();
     if (!c) return null;
-    for (const [key, val] of Object.entries(MAIRIES)) {
-      if (c.includes(key)) return val;
+    for (const [reg, communes] of Object.entries(REGIONS_COMMUNES)) {
+      for (const commune of communes) {
+        if (c === commune.toLowerCase()) return `Mairie de ${commune} — Région ${reg}`;
+      }
     }
     return `Mairie de ${communeField.charAt(0).toUpperCase() + communeField.slice(1)}`;
   })();
@@ -349,21 +359,65 @@ export default function ChatForm({
               </div>
             )}
             {field.type === "select" ? (
-              <select
-                value={formData[field.id]}
-                onChange={(e) =>
-                  setFormData({ ...formData, [field.id]: e.target.value })
-                }
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#1F5C99] focus:ring-2 focus:ring-[#1F5C99]/20 bg-gray-50 transition-all duration-150"
-                required={field.required}
-              >
-                <option value="">-- {isWolof ? "Tann" : "Choisir"} --</option>
-                {field.options?.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
+              <>
+                {/* Champ RÉGION → affiche les 14 régions */}
+                {(field.id === "commune_residence" || field.id === "commune_naissance") ? (
+                  <div className="space-y-2">
+                    {/* Étape 1 : sélectionner la région */}
+                    <div>
+                      <p className="text-[9px] font-bold text-blue-600 uppercase tracking-wider mb-1">
+                        {isWolof ? "Étape 1 : Tann sa région" : "Étape 1 : Sélectionnez votre région"}
+                      </p>
+                      <select
+                        value={formData[field.id === "commune_residence" ? "region_residence" : "region_naissance"] || ""}
+                        onChange={(e) => {
+                          const newRegion = e.target.value;
+                          const regionKey = field.id === "commune_residence" ? "region_residence" : "region_naissance";
+                          setFormData({ ...formData, [regionKey]: newRegion, [field.id]: "" });
+                        }}
+                        className="w-full border border-blue-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#1F5C99] focus:ring-2 focus:ring-[#1F5C99]/20 bg-blue-50/30 transition-all"
+                        required={field.required}
+                      >
+                        <option value="">-- {isWolof ? "Tann sa région" : "Choisir la région"} --</option>
+                        {Object.keys(REGIONS_COMMUNES).map((r) => (
+                          <option key={r} value={r}>{r}</option>
+                        ))}
+                      </select>
+                    </div>
+                    {/* Étape 2 : sélectionner la commune */}
+                    {communesDisponibles.length > 0 && (
+                      <div>
+                        <p className="text-[9px] font-bold text-green-600 uppercase tracking-wider mb-1">
+                          {isWolof ? "Étape 2 : Tann sa commune" : "Étape 2 : Sélectionnez votre commune"}
+                        </p>
+                        <select
+                          value={formData[field.id] || ""}
+                          onChange={(e) => setFormData({ ...formData, [field.id]: e.target.value })}
+                          className="w-full border border-green-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 bg-green-50/30 transition-all"
+                          required={field.required}
+                        >
+                          <option value="">-- {isWolof ? "Tann sa commune" : "Choisir la commune"} --</option>
+                          {communesDisponibles.map((c) => (
+                            <option key={c} value={c}>{c}</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <select
+                    value={formData[field.id]}
+                    onChange={(e) => setFormData({ ...formData, [field.id]: e.target.value })}
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#1F5C99] focus:ring-2 focus:ring-[#1F5C99]/20 bg-gray-50 transition-all"
+                    required={field.required}
+                  >
+                    <option value="">-- {isWolof ? "Tann" : "Choisir"} --</option>
+                    {field.options?.map((opt) => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                  </select>
+                )}
+              </>
             ) : field.type === "file" ? (
               <div>
                 <input
