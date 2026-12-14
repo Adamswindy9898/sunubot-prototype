@@ -286,7 +286,7 @@ function ServicesScreen({ onNavigate, compte, onSubmitted }: { onNavigate: (s: S
         { id: "nom", label: "Nom de famille", placeholder: "Ex: DIOP" },
         { id: "prenom", label: "Prénom", placeholder: "Ex: Moussa" },
         { id: "date_naissance", label: "Date de naissance", placeholder: "JJ/MM/AAAA" },
-        { id: "lieu_naissance", label: "Lieu de naissance (optionnel)", placeholder: "Ex: Thiès" },
+        { id: "lieu_naissance", label: "Commune de naissance", placeholder: "Choisir..." },
       ],
     },
     {

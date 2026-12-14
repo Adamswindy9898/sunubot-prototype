@@ -1282,7 +1282,7 @@ export default function Home() {
               fields: [
                 { id: "telephone", label: "Téléphone (SMS/WhatsApp)", label_wolof: "Telefon (SMS/WhatsApp)", type: "tel", required: true, placeholder: "77 123 45 67" },
                 { id: "email", label: "Email (pour notification)", label_wolof: "Email (ngir notification)", type: "email", required: false, placeholder: "Ex: moussa@gmail.com" },
-                { id: "commune_residence", label: "Commune de résidence actuelle", label_wolof: "Dëkk bi nga dëkk ci leegi", type: "text", required: true, placeholder: "Ex: Thiès, Mbour, Dakar..." },
+                { id: "commune_residence", label: "Commune de résidence", label_wolof: "Dëkk bi nga dëkk", type: "select", required: true, options: ["Dakar","Pikine","Guédiawaye","Rufisque","Thiès","Mbour","Tivaouane","Saly","Saint-Louis","Louga","Diourbel","Touba","Mbacké","Kaolack","Fatick","Tambacounda","Ziguinchor","Kolda","Matam","Kaffrine","Kédougou","Sédhiou","Podor","Dagana","Foundiougne","Nioro","Vélingara","Bignona","Autre"] },
                 { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
                 { id: "prenom", label: "Prénom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
                 { id: "date_naissance", label: "Date de naissance", label_wolof: "Bès bu juddu", type: "date", required: true },
@@ -1646,7 +1646,7 @@ export default function Home() {
               fields: [
                 { id: "telephone", label: "Téléphone (SMS/WhatsApp)", label_wolof: "Telefon (SMS/WhatsApp)", type: "tel", required: true, placeholder: "77 123 45 67" },
                 { id: "email", label: "Email (notification)", label_wolof: "Email (notification)", type: "email", required: false, placeholder: "Ex: moussa@gmail.com" },
-                { id: "commune_naissance", label: "Commune où vous êtes né(e)", label_wolof: "Dëkk bu juddu", type: "text", required: true, placeholder: "Ex: Thiès — détermine la mairie compétente" },
+                { id: "commune_naissance", label: "Commune de naissance", label_wolof: "Dëkk bu juddu", type: "select", required: true, options: ["Dakar","Pikine","Guédiawaye","Rufisque","Thiès","Mbour","Tivaouane","Saly","Saint-Louis","Louga","Diourbel","Touba","Mbacké","Kaolack","Fatick","Tambacounda","Ziguinchor","Kolda","Matam","Kaffrine","Kédougou","Sédhiou","Podor","Dagana","Foundiougne","Nioro","Vélingara","Bignona","Autre"] },
                 { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
                 { id: "prenom", label: "Prénom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
                 { id: "date_naissance", label: "Date de naissance", label_wolof: "Bès bu juddu", type: "date", required: true },

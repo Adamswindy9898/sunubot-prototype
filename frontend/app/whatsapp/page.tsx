@@ -52,7 +52,7 @@ const FLOWS: Record<string, { text: string; buttons?: { label: string; value: st
         { id: "nom", label: "Nom de famille", placeholder: "Ex: DIOP" },
         { id: "prenom", label: "Prénom", placeholder: "Ex: Moussa" },
         { id: "date_naissance", label: "Date de naissance", placeholder: "Ex: 15/06/1995", type: "date" },
-        { id: "lieu_naissance", label: "Lieu de naissance (optionnel)", placeholder: "Ex: Thiès" },
+        { id: "lieu_naissance", label: "Commune de naissance", placeholder: "Choisir", options: ["Dakar","Pikine","Guédiawaye","Rufisque","Thiès","Mbour","Tivaouane","Saint-Louis","Louga","Diourbel","Touba","Kaolack","Fatick","Tambacounda","Ziguinchor","Kolda","Matam","Kaffrine","Kédougou","Sédhiou","Autre"] },
       ],
     },
   },
