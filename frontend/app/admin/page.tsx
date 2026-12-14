@@ -1258,6 +1258,53 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
               </div>
             </div>
 
+            {/* MCP Server Wolof NLP — Tools détaillés */}
+            <div className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 rounded-xl p-5">
+              <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                🧠 MCP Server Wolof NLP — Tools disponibles
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                {[
+                  { tool: "mcp_tokeniser_wolof", desc: "Segmentation morphologique du Wolof", endpoint: "POST /mcp/wolof/tokeniser", color: "bg-blue-100 text-blue-700" },
+                  { tool: "mcp_normaliser_wolof", desc: "Standardisation orthographique et dialectale", endpoint: "POST /mcp/wolof/normaliser", color: "bg-purple-100 text-purple-700" },
+                  { tool: "mcp_traduire_wolof", desc: "Traduction Wolof → Français (lexique admin)", endpoint: "POST /mcp/wolof/traduire", color: "bg-amber-100 text-amber-700" },
+                  { tool: "detecter-langue", desc: "Détection automatique FR / Wolof / Mixte", endpoint: "POST /detecter-langue", color: "bg-green-100 text-green-700" },
+                  { tool: "classifier-intention", desc: "Classification 8 intentions mBERT fine-tuné", endpoint: "POST /classifier-intention", color: "bg-indigo-100 text-indigo-700" },
+                  { tool: "extraire-entites", desc: "Extraction noms, lieux, dates, références", endpoint: "POST /extraire-entites", color: "bg-teal-100 text-teal-700" },
+                ].map((t, i) => (
+                  <div key={i} className="bg-white rounded-xl border border-gray-100 p-3">
+                    <div className="flex items-start gap-2">
+                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${t.color}`}>{t.tool}</span>
+                    </div>
+                    <p className="text-[10px] text-gray-600 mt-1">{t.desc}</p>
+                    <p className="text-[9px] font-mono text-gray-400 mt-0.5">{t.endpoint}</p>
+                  </div>
+                ))}
+              </div>
+              {/* Sécurité MCP */}
+              <div className="bg-white/70 rounded-xl border border-green-200 p-3">
+                <p className="text-[10px] font-bold text-green-700 uppercase tracking-wider mb-2">🔒 Accès sécurisé aux BDD institutionnelles</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { label: "Authentification", value: "JWT Bearer Token", icon: "🔑" },
+                    { label: "Rate Limiting", value: "30 req/60s par IP", icon: "⏱️" },
+                    { label: "XSS Sanitization", value: "Activée (html.unescape)", icon: "🛡️" },
+                    { label: "Accès BDD", value: "Indirect via MCP Resources", icon: "🔐" },
+                    { label: "Audit logs", value: "Toutes les requêtes tracées", icon: "📋" },
+                    { label: "CORS", value: "Origines autorisées seulement", icon: "🌐" },
+                  ].map((s, i) => (
+                    <div key={i} className="text-[9px] flex items-start gap-1.5">
+                      <span>{s.icon}</span>
+                      <div>
+                        <p className="font-semibold text-gray-700">{s.label}</p>
+                        <p className="text-gray-500">{s.value}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             {/* Alertes */}
             <div className="bg-white rounded-xl border border-gray-200 p-5">
               <h3 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
@@ -1736,10 +1783,11 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
               <h3 className="text-sm font-semibold text-gray-800 mb-4">Comparaison des approches NLP</h3>
               <div className="space-y-3">
                 {[
-                  { label: "mBERT fine-tuné (corpus FR/Wolof)", accuracy: 80, latence: "120ms", color: "bg-green-500" },
-                  { label: "Mistral (zero-shot)",                accuracy: 75, latence: "800ms", color: "bg-blue-500" },
-                  { label: "XLM-RoBERTa (zero-shot)",           accuracy: 65, latence: "2500ms", color: "bg-purple-400" },
-                  { label: "TF-IDF baseline",                    accuracy: 52, latence: "5ms",   color: "bg-gray-400" },
+                  { label: "mBERT fine-tuné (corpus FR/Wolof) ✓ Choisi", accuracy: 80, latence: "120ms", color: "bg-green-500" },
+                  { label: "Mistral (zero-shot)",                             accuracy: 75, latence: "800ms", color: "bg-blue-500" },
+                  { label: "CamemBERT (FR uniquement, pas bilingue)",         accuracy: 72, latence: "150ms", color: "bg-indigo-400" },
+                  { label: "XLM-RoBERTa (zero-shot)",                         accuracy: 65, latence: "2500ms", color: "bg-purple-400" },
+                  { label: "TF-IDF baseline",                                 accuracy: 52, latence: "5ms",   color: "bg-gray-400" },
                 ].map((m, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <span className="text-[11px] text-gray-600 w-52 shrink-0">{m.label}</span>

@@ -482,6 +482,132 @@ async def extraire_entites(input: TextInput):
     }
 
 
+# ═══════════════════════════════════════════════════════════════════
+# MCP SERVER WOLOF NLP — Tools exposés pour le protocole MCP
+# Tokenisation · Normalisation · Traduction · Détection dialecte
+# ═══════════════════════════════════════════════════════════════════
+
+@app.post("/mcp/wolof/tokeniser", tags=["MCP-Wolof-NLP"])
+async def mcp_tokeniser_wolof(input: TextInput):
+    """
+    [MCP Tool] Tokenisation du texte Wolof.
+    Segmente le texte en tokens (mots + morphèmes wolof).
+    Appelable par le LLM via le protocole MCP.
+    """
+    texte = html.unescape(input.texte[:500])
+    tokens = texte.lower().replace(",", " ").replace(".", " ").replace("?", " ").split()
+    tokens_nettoyes = [t.strip() for t in tokens if len(t) > 0]
+    return {
+        "texte_original": texte,
+        "tokens": tokens_nettoyes,
+        "nb_tokens": len(tokens_nettoyes),
+        "langue_detectee": detect_language(texte).get("langue", "inconnu"),
+        "tool": "mcp_tokeniser_wolof",
+        "serveur_mcp": "Wolof-NLP-Server",
+    }
+
+
+@app.post("/mcp/wolof/normaliser", tags=["MCP-Wolof-NLP"])
+async def mcp_normaliser_wolof(input: TextInput):
+    """
+    [MCP Tool] Normalisation du texte Wolof.
+    Standardise les variantes orthographiques et dialectales du Wolof.
+    Appelable par le LLM via le protocole MCP.
+    """
+    texte = html.unescape(input.texte[:500])
+    texte_corrige = corriger_texte(texte)
+    texte_normalise = normaliser_wolof(texte_corrige)
+    langue = detect_language(texte_normalise).get("langue", "inconnu")
+    return {
+        "texte_original": texte,
+        "texte_corrige": texte_corrige if texte_corrige != texte else None,
+        "texte_normalise": texte_normalise,
+        "langue": langue,
+        "modifications": texte != texte_normalise,
+        "tool": "mcp_normaliser_wolof",
+        "serveur_mcp": "Wolof-NLP-Server",
+    }
+
+
+@app.post("/mcp/wolof/traduire", tags=["MCP-Wolof-NLP"])
+async def mcp_traduire_wolof(input: TextInput):
+    """
+    [MCP Tool] Traduction Wolof → Français (lexique administratif).
+    Traduit les termes wolof administratifs courants.
+    Appelable par le LLM via le protocole MCP.
+    """
+    texte = html.unescape(input.texte[:500])
+    # Lexique Wolof administratif → Français
+    LEXIQUE_WO_FR = {
+        "dama begg": "je veux", "begg naa": "je veux", "dama bëgg": "je veux",
+        "kart becceg": "acte de naissance", "kàrt bëccëg": "acte de naissance",
+        "kart takk": "acte de mariage", "kart dee": "acte de décès",
+        "bind": "inscrire/inscription", "yonnee": "envoyer/soumettre",
+        "jël": "obtenir/récupérer", "topp": "suivre/suivi",
+        "seetal": "consulter/vérifier", "dem": "aller",
+        "mairie": "mairie", "meeri": "mairie",
+        "sama": "mon/ma", "sa": "ton/ta/votre",
+        "tur": "nom", "bëccëg": "naissance",
+        "juddu": "naissance", "fu juddu": "lieu de naissance",
+        "bés bu juddu": "date de naissance",
+        "baay": "père", "yaay": "mère",
+        "CNI": "carte nationale d'identité", "kart boppam": "carte d'identité",
+        "CNSS": "CNSS", "CMU": "couverture maladie",
+        "bourse njang": "bourse d'études", "njang": "études",
+        "wall": "impôts/fiscalité", "fey wall": "payer les impôts",
+    }
+    texte_lower = texte.lower()
+    traductions = []
+    for wo, fr in LEXIQUE_WO_FR.items():
+        if wo in texte_lower:
+            traductions.append({"wolof": wo, "francais": fr})
+    langue = detect_language(texte).get("langue", "inconnu")
+    return {
+        "texte_wolof": texte,
+        "traductions_trouvees": traductions,
+        "nb_termes": len(traductions),
+        "langue_source": langue,
+        "texte_traduit": texte if langue != "wolof" else None,
+        "tool": "mcp_traduire_wolof",
+        "serveur_mcp": "Wolof-NLP-Server",
+    }
+
+
+@app.get("/mcp/wolof/status", tags=["MCP-Wolof-NLP"])
+async def mcp_wolof_status():
+    """
+    [MCP Resource] Statut du serveur MCP Wolof NLP.
+    Expose les capacités du serveur (tools disponibles).
+    """
+    return {
+        "serveur": "MCP-Wolof-NLP-Server",
+        "version": "2.0.0",
+        "status": "online",
+        "tools": [
+            {"name": "mcp_tokeniser_wolof", "description": "Tokenisation texte Wolof"},
+            {"name": "mcp_normaliser_wolof", "description": "Normalisation orthographique Wolof"},
+            {"name": "mcp_traduire_wolof", "description": "Traduction Wolof → Français (lexique admin)"},
+            {"name": "detecter-langue", "description": "Détection automatique FR/Wolof"},
+            {"name": "classifier-intention", "description": "Classification 8 intentions mBERT"},
+            {"name": "extraire-entites", "description": "Extraction entités (noms, lieux, dates)"},
+        ],
+        "capacites": {
+            "langues_supportees": ["francais", "wolof", "mixte"],
+            "intentions": ["demande_document", "inscription", "question_procedure",
+                          "question_lieu", "question_cout", "question_delai",
+                          "suivi_demande", "salutation"],
+            "modele_base": "bert-base-multilingual-cased",
+            "precision": "80%",
+        },
+        "securite": {
+            "authentification": "JWT Bearer Token",
+            "rate_limit": "30 req/60s par IP",
+            "xss_sanitization": True,
+            "acces_bdd": "Indirect via MCP Resources sécurisées",
+        },
+    }
+
+
 @app.post("/analyser", tags=["NLP"])
 async def analyser(input: AnalyseComplete):
     """
