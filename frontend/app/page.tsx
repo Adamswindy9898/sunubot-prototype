@@ -1351,9 +1351,10 @@ export default function Home() {
                 ],
               },
               fields: [
+                { id: "telephone", label: "Téléphone (pour notification)", label_wolof: "Telefon (ngir SMS)", type: "tel", required: true, placeholder: "77 123 45 67" },
                 { id: "nom", label: "Nom de famille", label_wolof: "Tur gu moom", type: "text", required: true, placeholder: "Ex: DIOP" },
                 { id: "prenom", label: "Prénom", label_wolof: "Tur gu njekk", type: "text", required: true, placeholder: "Ex: Moussa" },
-                { id: "telephone", label: "Téléphone (pour notification)", label_wolof: "Telefon (ngir SMS)", type: "tel", required: true, placeholder: "77 123 45 67" },
+                { id: "commune_residence", label: "Votre commune de résidence", label_wolof: "Sa dëkk bu dëkk", type: "select", required: true, options: [""] },
                 { id: "ancienne_cni", label: "Photo de l'ancienne CNI", label_wolof: "Foto kàrt boppam bu mag", type: "file", required: true, accepte: ".pdf,.jpg,.jpeg,.png" },
               ],
             },
@@ -1385,6 +1386,7 @@ export default function Home() {
                 { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
                 { id: "nom", label: "Nom du gérant", label_wolof: "Tur bu boroom bi", type: "text", required: true, placeholder: "Ex: DIOP Moussa" },
                 { id: "activite", label: "Secteur d'activité", label_wolof: "Domaine liggey", type: "text", required: true, placeholder: "Ex: Commerce, BTP, Agriculture..." },
+                { id: "commune_residence", label: "Commune de l'entreprise", label_wolof: "Dëkk bi entreprise bi nekk", type: "select", required: true, options: [""] },
                 { id: "cni_gerant", label: "Photo de votre CNI", label_wolof: "Foto CNI bi", type: "file", required: true, accepte: ".pdf,.jpg,.jpeg,.png" },
               ],
             },
@@ -1417,6 +1419,7 @@ export default function Home() {
                 { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
                 { id: "nom", label: "Nom complet", label_wolof: "Tur bu mat", type: "text", required: true, placeholder: "Ex: DIOP Moussa" },
                 { id: "type", label: "Vous êtes", label_wolof: "Yaa ngi", type: "select", required: true, options: ["Salarié", "Employeur / Chef d'entreprise"] },
+                { id: "commune_residence", label: "Votre commune de résidence", label_wolof: "Sa dëkk bu dëkk", type: "select", required: true, options: [""] },
               ],
             },
           }
@@ -1445,6 +1448,7 @@ export default function Home() {
               fields: [
                 { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
                 { id: "nom", label: "Nom complet", label_wolof: "Tur bu mat", type: "text", required: true, placeholder: "Ex: DIOP Moussa" },
+                { id: "commune_residence", label: "Votre commune de résidence", label_wolof: "Sa dëkk bu dëkk", type: "select", required: true, options: [""] },
                 { id: "universite", label: "Université", label_wolof: "Université", type: "select", required: true, options: ["UCAD Dakar", "Université de Thiès", "UGB Saint-Louis", "Université de Ziguinchor", "Université Amadou Mahtar Mbow"] },
                 { id: "filiere", label: "Filière", label_wolof: "Filière", type: "text", required: true, placeholder: "Ex: Informatique, Droit..." },
               ],
@@ -1475,6 +1479,7 @@ export default function Home() {
               fields: [
                 { id: "telephone", label: "Votre téléphone", label_wolof: "Sa telefon", type: "tel", required: true, placeholder: "77 123 45 67" },
                 { id: "nom", label: "Nom complet", label_wolof: "Tur bu mat", type: "text", required: true, placeholder: "Ex: DIOP Moussa" },
+                { id: "commune_residence", label: "Votre commune de résidence", label_wolof: "Sa dëkk bu dëkk", type: "select", required: true, options: [""] },
                 { id: "type_menage", label: "Type de couverture", label_wolof: "Type couverture", type: "select", required: true, options: ["Individuel (1 personne)", "Familial (toute la famille)"] },
               ],
             },
