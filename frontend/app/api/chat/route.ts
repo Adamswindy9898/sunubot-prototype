@@ -172,9 +172,16 @@ export async function POST(req: NextRequest) {
   // ── Détection rapide par mots-clés (bypass NLP pour cas connus) ──
   const msgLower = message.toLowerCase();
   const isDEMNumero = /^dem-\d{4}-\d{3}/i.test(message.trim());
-  const isPasseport = /\b(passeport|passport|renouveler.*cni|cni.*renouveler|carte.*identit|renew)\b/.test(msgLower);
+  const isPasseport = /\b(passeport|passport|renouveler.*cni|cni.*renouveler|carte.*identit|renew|dama begg.*passeport|passeport.*urgent|voyage.*passeport)\b/.test(msgLower);
   const isCMUFamille = /\b(cmu.*famille|famille.*cmu|toute.*famille.*cmu|cmu.*tout|couverture.*maladie|assurance.*maladie)\b/.test(msgLower);
   const isSituationFiscale = /\b(situation fiscale|verifier.*fiscal|ma situation|fiscale.*verifier|etax|sentax)\b/.test(msgLower);
+
+  // Nouveaux cas détectés
+  const isRetraiteCNSS = /\b(retraite|pension|retraites|pensioner|age.*retraite|droit.*retraite)\b/.test(msgLower);
+  const isOrangeMoney = /\b(orange money|wave|free money|mobile money|payer.*wave|payer.*orange|wave.*payer|orange.*payer|\*144|paiement.*mobile)\b/.test(msgLower);
+  const isAllocations = /\b(allocation|allocations|allocation.*familiale|familiale.*allocation|aides.*famille)\b/.test(msgLower);
+  const isLieuWolof = /\b(fan la|fu nekk|fan nga|nekk fan|adresse|fan moo nekk)\b/.test(msgLower);
+  const isAccidentTravail = /\b(accident.*travail|travail.*accident|blessure.*travail|blesse.*travail)\b/.test(msgLower);
   const isEtatCivil = /\b(etat civil.*distance|distance.*etat civil|autre.*ville|autre commune|loin.*commune)\b/.test(msgLower);
 
   if (isDEMNumero) {
@@ -197,6 +204,32 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ response: r, langue: langue_forcee || "francais", tools_used: ["etat_civil_distance"] });
   }
   // ── Fin détection rapide ──
+
+  // ── Réponses aux nouveaux cas ──
+  const langue_det = langue_forcee || "francais";
+
+  if (isRetraiteCNSS) {
+    return NextResponse.json({ response: "👴 **Retraite CNSS**\n\n✅ **Conditions :**\n- Âge : 60 ans (hommes) · 55 ans (femmes)\n- Cotisé au moins 20 ans à la CNSS\n\n**Documents à fournir :**\n- Carnet de travail\n- CNI\n- Attestation de cessation d'activité\n\n**Délai de traitement :** 30 jours\n📍 **Agence CNSS Thiès :** Rond-point Colobane · Tél : 33 889 82 00", langue: langue_det, tools_used: ["cnss_retraite"] });
+  }
+  if (isOrangeMoney) {
+    return NextResponse.json({ response: "📱 **Paiement par Mobile Money**\n\n**Wave :**\n→ Ouvrez l'app Wave → Payer → Numéro marchand\n\n**Orange Money :**\n→ Composez `*144#` → Paiement Marchand\n\n**Free Money :**\n→ Composez `*555#` → Paiement\n\n💡 Accepté pour : impôts DGID, timbre fiscal, CMU\n⚠️ Pour l'État Civil (200 FCFA) : payable au guichet ou Wave", langue: langue_det, tools_used: ["mobile_money"] });
+  }
+  if (isAllocations) {
+    return NextResponse.json({ response: "👨‍👩‍👧 **Allocations familiales CNSS**\n\n✅ **Conditions :**\n- Être inscrit à la CNSS\n- Avoir des enfants de moins de 15 ans\n- Employeur qui déclare les salariés\n\n**Montant :** Variable selon le nombre d'enfants\n**Dossier :** À déposer à l'agence CNSS\n\n📍 **Agence Thiès :** Rond-point Colobane\n📞 33 889 82 00", langue: langue_det, tools_used: ["cnss_allocations"] });
+  }
+  if (isLieuWolof) {
+    // Chercher quel service est mentionné
+    const serviceMention =
+      msgLower.includes("cnss") ? "cnss" :
+      msgLower.includes("dgid") || msgLower.includes("wall") ? "dgid" :
+      msgLower.includes("mairie") || msgLower.includes("etat civil") ? "etat_civil" :
+      msgLower.includes("cmu") ? "cmu" : "general";
+    const r = getResponse("question_lieu", serviceMention, "wolof");
+    return NextResponse.json({ response: r, langue: "wolof", tools_used: ["question_lieu_wolof"] });
+  }
+  if (isAccidentTravail) {
+    return NextResponse.json({ response: "🚨 **Accident du travail — CNSS**\n\n**Déclarer dans les 48h :**\n1. Informez votre employeur immédiatement\n2. L'employeur déclare à la CNSS sous 48h\n3. Consultez un médecin agréé CNSS\n\n**Documents :**\n- Certificat médical initial\n- Déclaration de l'employeur\n- CNI\n\n📞 **CNSS urgence :** 33 889 82 00\n📍 Agence CNSS Thiès : Rond-point Colobane", langue: langue_det, tools_used: ["cnss_accident"] });
+  }
 
   // Créer la trace MCP pour cet échange
   const trace = createTrace(message, langue_forcee);
