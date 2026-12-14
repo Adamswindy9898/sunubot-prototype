@@ -395,19 +395,19 @@ function NLPTester() {
 }
 
 // ─── Niveau de routage par service ───────────────────────────────────────────
-// État Civil → commune (le plus local)
-// DGID / CNSS / CMU → région
-// Bourse → national (CROUS Dakar)
+// TOUS les services → routage régional (sauf Bourse → national)
 const SERVICE_NIVEAU: Record<string, "commune" | "region" | "national"> = {
-  ETAT_CIVIL: "commune",
-  DGID: "region",
-  CNSS: "region",
-  CMU: "region",
-  EDUCATION: "national",
-  BOURSE: "national",
+  ETAT_CIVIL: "commune",   // → Mairie de la commune
+  DGID: "region",          // → Centre fiscal régional
+  CNSS: "region",          // → Agence CNSS régionale
+  CMU: "region",           // → Inspection CMU régionale
+  EDUCATION: "national",   // → CROUS Dakar
+  BOURSE: "national",      // → CROUS Dakar
+  CNI: "region",           // → Commissariat régional
+  PASSEPORT: "region",     // → Direction Police Nationale régionale
 };
 
-// ─── Configuration des admins ─────────────────────────────────────────────────
+// ─── 14 régions du Sénégal — Configuration admins ────────────────────────────
 interface AdminProfil {
   region: string;
   commune?: string;
@@ -417,62 +417,109 @@ interface AdminProfil {
 }
 
 const ADMINS_REGIONAUX: Record<string, AdminProfil> = {
-  // Super Admin
-  "admin2024":             { niveau: "super",     region: "all",          label: "Super Admin — Sénégal entier" },
-  "sunubot-admin":         { niveau: "super",     region: "all",          label: "Super Admin" },
+  // ── Super Admin
+  "admin2024":              { niveau: "super",    region: "all", label: "Super Admin — Sénégal entier" },
+  "sunubot-admin":          { niveau: "super",    region: "all", label: "Super Admin" },
 
-  // Admins régionaux (DGID + CNSS + CMU de leur région)
-  "admin-thies":           { niveau: "regional",  region: "thies",        label: "Admin Région Thiès" },
-  "admin-dakar":           { niveau: "regional",  region: "dakar",        label: "Admin Région Dakar" },
-  "admin-saintlouis":      { niveau: "regional",  region: "saint-louis",  label: "Admin Région Saint-Louis" },
-  "admin-ziguinchor":      { niveau: "regional",  region: "ziguinchor",   label: "Admin Région Ziguinchor" },
-  "admin-kaolack":         { niveau: "regional",  region: "kaolack",      label: "Admin Région Kaolack" },
-  "admin-tambacounda":     { niveau: "regional",  region: "tambacounda",  label: "Admin Région Tambacounda" },
-  "admin-diourbel":        { niveau: "regional",  region: "diourbel",     label: "Admin Région Diourbel" },
-  "admin-louga":           { niveau: "regional",  region: "louga",        label: "Admin Région Louga" },
-  "admin-kolda":           { niveau: "regional",  region: "kolda",        label: "Admin Région Kolda" },
-  "admin-fatick":          { niveau: "regional",  region: "fatick",       label: "Admin Région Fatick" },
+  // ── 14 Régions du Sénégal (DGID + CNSS + CMU + CNI de leur région)
+  "admin-dakar":            { niveau: "regional", region: "dakar",         label: "Admin Région Dakar" },
+  "admin-thies":            { niveau: "regional", region: "thies",         label: "Admin Région Thiès" },
+  "admin-saintlouis":       { niveau: "regional", region: "saint-louis",   label: "Admin Région Saint-Louis" },
+  "admin-diourbel":         { niveau: "regional", region: "diourbel",      label: "Admin Région Diourbel" },
+  "admin-louga":            { niveau: "regional", region: "louga",         label: "Admin Région Louga" },
+  "admin-fatick":           { niveau: "regional", region: "fatick",        label: "Admin Région Fatick" },
+  "admin-kaolack":          { niveau: "regional", region: "kaolack",       label: "Admin Région Kaolack" },
+  "admin-kaffrine":         { niveau: "regional", region: "kaffrine",      label: "Admin Région Kaffrine" },
+  "admin-tambacounda":      { niveau: "regional", region: "tambacounda",   label: "Admin Région Tambacounda" },
+  "admin-kedougou":         { niveau: "regional", region: "kedougou",      label: "Admin Région Kédougou" },
+  "admin-kolda":            { niveau: "regional", region: "kolda",         label: "Admin Région Kolda" },
+  "admin-sedhiou":          { niveau: "regional", region: "sedhiou",       label: "Admin Région Sédhiou" },
+  "admin-ziguinchor":       { niveau: "regional", region: "ziguinchor",    label: "Admin Région Ziguinchor" },
+  "admin-matam":            { niveau: "regional", region: "matam",         label: "Admin Région Matam" },
 
-  // Admins communaux (État Civil uniquement — leur commune)
-  "mairie-thies":          { niveau: "communal",  region: "thies",    commune: "thies",    label: "Mairie de Thiès",          services: ["ETAT_CIVIL"] },
-  "mairie-mbour":          { niveau: "communal",  region: "thies",    commune: "mbour",    label: "Mairie de Mbour",          services: ["ETAT_CIVIL"] },
-  "mairie-dakar":          { niveau: "communal",  region: "dakar",    commune: "dakar",    label: "Mairie de Dakar",          services: ["ETAT_CIVIL"] },
-  "mairie-pikine":         { niveau: "communal",  region: "dakar",    commune: "pikine",   label: "Mairie de Pikine",         services: ["ETAT_CIVIL"] },
-  "mairie-saintlouis":     { niveau: "communal",  region: "saint-louis", commune: "saint-louis", label: "Mairie de Saint-Louis", services: ["ETAT_CIVIL"] },
-  "mairie-ziguinchor":     { niveau: "communal",  region: "ziguinchor",  commune: "ziguinchor",  label: "Mairie de Ziguinchor",  services: ["ETAT_CIVIL"] },
+  // ── Admins communaux — État Civil (mairie locale)
+  "mairie-dakar":           { niveau: "communal", region: "dakar",         commune: "dakar",        label: "Mairie Dakar-Plateau",    services: ["ETAT_CIVIL"] },
+  "mairie-pikine":          { niveau: "communal", region: "dakar",         commune: "pikine",       label: "Mairie Pikine",           services: ["ETAT_CIVIL"] },
+  "mairie-guediawaye":      { niveau: "communal", region: "dakar",         commune: "guediawaye",   label: "Mairie Guédiawaye",       services: ["ETAT_CIVIL"] },
+  "mairie-rufisque":        { niveau: "communal", region: "dakar",         commune: "rufisque",     label: "Mairie Rufisque",         services: ["ETAT_CIVIL"] },
+  "mairie-thies":           { niveau: "communal", region: "thies",         commune: "thies",        label: "Mairie Thiès",            services: ["ETAT_CIVIL"] },
+  "mairie-mbour":           { niveau: "communal", region: "thies",         commune: "mbour",        label: "Mairie Mbour",            services: ["ETAT_CIVIL"] },
+  "mairie-tivaouane":       { niveau: "communal", region: "thies",         commune: "tivaouane",    label: "Mairie Tivaouane",        services: ["ETAT_CIVIL"] },
+  "mairie-saintlouis":      { niveau: "communal", region: "saint-louis",   commune: "saint-louis",  label: "Mairie Saint-Louis",      services: ["ETAT_CIVIL"] },
+  "mairie-louga":           { niveau: "communal", region: "louga",         commune: "louga",        label: "Mairie Louga",            services: ["ETAT_CIVIL"] },
+  "mairie-diourbel":        { niveau: "communal", region: "diourbel",      commune: "diourbel",     label: "Mairie Diourbel",         services: ["ETAT_CIVIL"] },
+  "mairie-touba":           { niveau: "communal", region: "diourbel",      commune: "touba",        label: "Mairie Touba",            services: ["ETAT_CIVIL"] },
+  "mairie-kaolack":         { niveau: "communal", region: "kaolack",       commune: "kaolack",      label: "Mairie Kaolack",          services: ["ETAT_CIVIL"] },
+  "mairie-fatick":          { niveau: "communal", region: "fatick",        commune: "fatick",       label: "Mairie Fatick",           services: ["ETAT_CIVIL"] },
+  "mairie-tambacounda":     { niveau: "communal", region: "tambacounda",   commune: "tambacounda",  label: "Mairie Tambacounda",      services: ["ETAT_CIVIL"] },
+  "mairie-kolda":           { niveau: "communal", region: "kolda",         commune: "kolda",        label: "Mairie Kolda",            services: ["ETAT_CIVIL"] },
+  "mairie-ziguinchor":      { niveau: "communal", region: "ziguinchor",    commune: "ziguinchor",   label: "Mairie Ziguinchor",       services: ["ETAT_CIVIL"] },
+  "mairie-matam":           { niveau: "communal", region: "matam",         commune: "matam",        label: "Mairie Matam",            services: ["ETAT_CIVIL"] },
+  "mairie-kedougou":        { niveau: "communal", region: "kedougou",      commune: "kedougou",     label: "Mairie Kédougou",         services: ["ETAT_CIVIL"] },
 
-  // Admins service national
-  "crous2024":             { niveau: "service",   region: "all",          label: "Admin CROUS National",     services: ["EDUCATION", "BOURSE"] },
-  "dgid2024":              { niveau: "service",   region: "all",          label: "Admin DGID National",      services: ["DGID"] },
-  "cnss2024":              { niveau: "service",   region: "all",          label: "Admin CNSS National",      services: ["CNSS"] },
-  "etatcivil2024":         { niveau: "service",   region: "all",          label: "Admin État Civil National", services: ["ETAT_CIVIL"] },
+  // ── Admins services nationaux
+  "crous2024":              { niveau: "service",  region: "all", label: "Admin CROUS National",      services: ["EDUCATION", "BOURSE"] },
+  "dgid2024":               { niveau: "service",  region: "all", label: "Admin DGID National",       services: ["DGID"] },
+  "cnss2024":               { niveau: "service",  region: "all", label: "Admin CNSS National",       services: ["CNSS"] },
+  "etatcivil2024":          { niveau: "service",  region: "all", label: "Admin État Civil National",  services: ["ETAT_CIVIL"] },
+
 };
 
 // ─── Mapping villes → régions ─────────────────────────────────────────────────
+// ── 14 régions du Sénégal — Mapping exhaustif villes → région ─────────────────
 const VILLES_REGIONS: Record<string, string> = {
-  // Thiès
-  thies: "thies", thiès: "thies", mbour: "thies", tivaouane: "thies",
-  joal: "thies", "joal-fadiouth": "thies", popenguine: "thies", saly: "thies",
-  // Dakar
+  // 1. Dakar (capitale)
   dakar: "dakar", pikine: "dakar", guediawaye: "dakar", rufisque: "dakar",
   "parcelles assainies": "dakar", yoff: "dakar", ouakam: "dakar",
-  // Saint-Louis
+  "grand yoff": "dakar", hann: "dakar", thiaroye: "dakar",
+
+  // 2. Thiès
+  thies: "thies", thiès: "thies", mbour: "thies", tivaouane: "thies",
+  joal: "thies", "joal-fadiouth": "thies", popenguine: "thies", saly: "thies",
+  pout: "thies", khombole: "thies",
+
+  // 3. Saint-Louis
   "saint-louis": "saint-louis", "saint louis": "saint-louis",
-  matam: "saint-louis", podor: "saint-louis", dagana: "saint-louis",
-  // Ziguinchor
-  ziguinchor: "ziguinchor", bignona: "ziguinchor", oussouye: "ziguinchor",
-  // Kaolack
-  kaolack: "kaolack", kaffrine: "kaolack", nioro: "kaolack",
-  // Tambacounda
-  tambacounda: "tambacounda", kedougou: "tambacounda", bakel: "tambacounda",
-  // Kolda
-  kolda: "kolda", sedhiou: "kolda", velingara: "kolda",
-  // Diourbel
+  podor: "saint-louis", dagana: "saint-louis", "richard-toll": "saint-louis",
+  "richard toll": "saint-louis", ndioum: "saint-louis",
+
+  // 4. Diourbel
   diourbel: "diourbel", touba: "diourbel", mbacke: "diourbel",
-  // Louga
+  bambey: "diourbel",
+
+  // 5. Louga
   louga: "louga", kebemer: "louga", linguere: "louga",
-  // Fatick
+  kelle: "louga",
+
+  // 6. Fatick
   fatick: "fatick", foundiougne: "fatick", gossas: "fatick",
+  karang: "fatick", sokone: "fatick",
+
+  // 7. Kaolack
+  kaolack: "kaolack", nioro: "kaolack",
+
+  // 8. Kaffrine (région créée en 2008)
+  kaffrine: "kaffrine", koungheul: "kaffrine", birkelane: "kaffrine",
+
+  // 9. Tambacounda
+  tambacounda: "tambacounda", bakel: "tambacounda",
+  koumpentoum: "tambacounda",
+
+  // 10. Kédougou
+  kedougou: "kedougou", salemata: "kedougou", saraya: "kedougou",
+
+  // 11. Kolda
+  kolda: "kolda", velingara: "kolda",
+
+  // 12. Sédhiou (région créée en 2008)
+  sedhiou: "sedhiou", goudomp: "sedhiou", bounkiling: "sedhiou",
+
+  // 13. Ziguinchor
+  ziguinchor: "ziguinchor", bignona: "ziguinchor", oussouye: "ziguinchor",
+  "cap skirring": "ziguinchor",
+
+  // 14. Matam
+  matam: "matam", kanel: "matam", ranerou: "matam",
 };
 
 // ─── Routage intelligent selon service + lieu ─────────────────────────────────
@@ -655,10 +702,17 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-2 gap-1">
               {[
                 ["admin2024", "🌍 Super Admin"],
-                ["admin-thies", "🗺️ Région Thiès"],
-                ["admin-dakar", "🗺️ Région Dakar"],
+                ["admin-dakar", "🗺️ Dakar"],
+                ["admin-thies", "🗺️ Thiès"],
+                ["admin-saintlouis", "🗺️ Saint-Louis"],
+                ["admin-diourbel", "🗺️ Diourbel"],
+                ["admin-ziguinchor", "🗺️ Ziguinchor"],
+                ["admin-kaolack", "🗺️ Kaolack"],
+                ["admin-tambacounda", "🗺️ Tambacounda"],
+                ["admin-kolda", "🗺️ Kolda"],
+                ["admin-matam", "🗺️ Matam"],
                 ["mairie-thies", "🏛️ Mairie Thiès"],
-                ["etatcivil2024", "📄 État Civil"],
+                ["mairie-touba", "🏛️ Mairie Touba"],
                 ["dgid2024", "🏢 DGID"],
                 ["cnss2024", "❤️ CNSS"],
                 ["crous2024", "🎓 Bourse"],
