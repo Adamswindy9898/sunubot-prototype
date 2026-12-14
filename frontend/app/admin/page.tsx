@@ -1240,6 +1240,39 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
               </div>
             </div>
 
+            {/* Répartition par région — uniquement Super Admin */}
+            {adminProfil?.niveau === "super" && demandes.length > 0 && (() => {
+              const parRegion: Record<string, number> = {};
+              demandes.forEach(d => {
+                const r = routerDemande(d.service, d.donnees).region;
+                const reg = r !== "inconnu" ? r.charAt(0).toUpperCase() + r.slice(1) : "Non localisé";
+                parRegion[reg] = (parRegion[reg] || 0) + 1;
+              });
+              const sorted = Object.entries(parRegion).sort((a, b) => b[1] - a[1]);
+              const max = sorted[0]?.[1] || 1;
+              return (
+              <div className="bg-white rounded-2xl border border-gray-200 p-5">
+                <h3 className="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                  🗺️ Demandes par région — {demandes.length} total
+                </h3>
+                <div className="space-y-2.5">
+                  {sorted.map(([region, count]) => (
+                    <div key={region} className="flex items-center gap-3">
+                      <span className="text-[10px] font-semibold text-gray-600 w-32 shrink-0">{region}</span>
+                      <div className="flex-1 h-5 bg-gray-100 rounded-full overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-[#1F5C99] to-[#2d7cc9] rounded-full flex items-center justify-end pr-2 transition-all"
+                          style={{ width: `${(count / max) * 100}%` }}>
+                          <span className="text-[9px] text-white font-bold">{count}</span>
+                        </div>
+                      </div>
+                      <span className="text-[10px] text-gray-400 w-10 text-right">{Math.round((count / demandes.length) * 100)}%</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              );
+            })()}
+
             {/* Activité 7 derniers jours */}
             {stats?.convosParJour && (
               <div className="bg-white rounded-xl border border-gray-200 p-5">

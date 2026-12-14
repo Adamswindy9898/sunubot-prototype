@@ -437,18 +437,56 @@ function ServicesScreen({ onNavigate, compte, onSubmitted }: { onNavigate: (s: S
           <p className="text-white font-bold">{service.icon} {service.title}</p>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
-          {service.fields.map(field => (
+          {service.fields.map(field => {
+            const isCommune = field.id === "lieu_naissance" || field.id === "commune_residence";
+            const REGS: Record<string, string[]> = {
+              "Dakar": ["Dakar","Pikine","Guédiawaye","Rufisque"],
+              "Thiès": ["Thiès","Mbour","Tivaouane","Saly"],
+              "Saint-Louis": ["Saint-Louis","Podor","Dagana"],
+              "Diourbel": ["Diourbel","Touba","Mbacké"],
+              "Louga": ["Louga","Kébémer"],
+              "Fatick": ["Fatick","Foundiougne"],
+              "Kaolack": ["Kaolack","Nioro du Rip"],
+              "Kaffrine": ["Kaffrine"],
+              "Tambacounda": ["Tambacounda","Bakel"],
+              "Kédougou": ["Kédougou"],
+              "Kolda": ["Kolda","Vélingara"],
+              "Sédhiou": ["Sédhiou"],
+              "Ziguinchor": ["Ziguinchor","Bignona"],
+              "Matam": ["Matam"],
+            };
+            const selReg = formData["region"] || "";
+            const communes = selReg ? (REGS[selReg] || []) : [];
+            return (
             <div key={field.id}>
               <p className="text-xs font-semibold text-gray-600 mb-1">{field.label}</p>
-              <input
-                type="text"
-                placeholder={field.placeholder}
-                value={formData[field.id] || ""}
-                onChange={e => setFormData(prev => ({ ...prev, [field.id]: e.target.value }))}
-                className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 outline-none focus:border-[#1F5C99]"
-              />
+              {isCommune ? (
+                <div className="space-y-2">
+                  <select value={selReg}
+                    onChange={e => setFormData(prev => ({ ...prev, region: e.target.value, [field.id]: "" }))}
+                    className="w-full bg-white border border-blue-200 rounded-xl px-4 py-3 text-sm text-gray-900 outline-none focus:border-[#1F5C99]">
+                    <option value="">🗺️ Choisir la région...</option>
+                    {Object.keys(REGS).map(r => <option key={r} value={r}>{r}</option>)}
+                  </select>
+                  {communes.length > 0 && (
+                    <select value={formData[field.id] || ""}
+                      onChange={e => setFormData(prev => ({ ...prev, [field.id]: e.target.value }))}
+                      className="w-full bg-white border border-green-200 rounded-xl px-4 py-3 text-sm text-gray-900 outline-none focus:border-green-500">
+                      <option value="">🏛️ Choisir la commune...</option>
+                      {communes.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  )}
+                  {formData[field.id] && <p className="text-[10px] text-green-600 font-semibold">✓ {formData[field.id]} — {selReg}</p>}
+                </div>
+              ) : (
+                <input type="text" placeholder={field.placeholder}
+                  value={formData[field.id] || ""}
+                  onChange={e => setFormData(prev => ({ ...prev, [field.id]: e.target.value }))}
+                  className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 outline-none focus:border-[#1F5C99]" />
+              )}
             </div>
-          ))}
+            );
+          })}
           <button
             onClick={() => handleSubmit(selectedService)}
             className={`w-full ${service.color} text-white py-3 rounded-2xl font-bold text-sm mt-4`}

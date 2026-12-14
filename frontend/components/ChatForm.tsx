@@ -691,8 +691,19 @@ export function SubmissionResult({ numero_suivi, delai, lieu_retrait, langue, te
       icon: "⏳",
       labelFr: "Vérification admin",
       labelWo: "Admin ngi xool",
-      descFr: "Un agent vérifie vos pièces et traite votre dossier",
-      descWo: "Ñëpp xoolëël sa papier yi ci biir",
+      descFr: (() => {
+        const commune = pdfData?.details?.commune_residence || pdfData?.details?.commune_naissance || "";
+        const region = pdfData?.details?.region_residence || pdfData?.details?.region_naissance || "";
+        if (commune && region) return `Admin ${region} vérifie votre dossier — Mairie de ${commune}`;
+        if (region) return `Admin Région ${region} vérifie votre dossier`;
+        return "Un agent administratif vérifie vos pièces et traite votre dossier";
+      })(),
+      descWo: (() => {
+        const commune = pdfData?.details?.commune_residence || pdfData?.details?.commune_naissance || "";
+        const region = pdfData?.details?.region_residence || pdfData?.details?.region_naissance || "";
+        if (commune && region) return `Admin ${region} ngi xool sa dossier — Mairie ${commune}`;
+        return "Agent bi ngi xoolëël sa papier yi ci biir";
+      })(),
       color: "border-blue-100 bg-blue-50/50",
       numColor: "bg-blue-500 text-white",
     },
