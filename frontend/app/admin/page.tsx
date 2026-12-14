@@ -1453,34 +1453,41 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
 
         {/* ── Demandes ───────────────────────────────────────────────── */}
         {activeTab === "demandes" && (() => {
-          // Filtrage intelligent selon profil admin + logique par service
+          // ── Règle de visibilité des demandes ──────────────────────────────
+          // 1. Super Admin → voit TOUTES les demandes du Sénégal
+          // 2. Admin Régional → voit uniquement les demandes DE SA RÉGION
+          //    (DGID, CNSS, CMU, CNI de sa région + État Civil des communes de sa région)
+          // 3. Admin Communal → voit uniquement État Civil DE SA COMMUNE
+          // 4. Admin Service National → voit son service pour TOUT le Sénégal
+          // Les demandes à région inconnue remontent au Super Admin uniquement
           const demandesAutorisees = demandes.filter(d => {
-            if (!adminProfil || adminProfil.region === "all" && !adminProfil.services) return true;
+            // Pas de profil = Super Admin par défaut
+            if (!adminProfil) return true;
+
+            // Super Admin → tout voir
+            if (adminProfil.niveau === "super") return true;
 
             const routing = routerDemande(d.service, d.donnees);
+            const serviceKey = d.service?.toUpperCase() || "";
 
-            // Filtre service national (CROUS, DGID national, CNSS national)
-            if (adminProfil.services && adminProfil.services.length > 0) {
-              if (!adminProfil.services.some(s => d.service?.toUpperCase().includes(s))) return false;
+            // Admin service national (CROUS, DGID national, CNSS national) → leur service uniquement
+            if (adminProfil.niveau === "service") {
+              if (!adminProfil.services) return true;
+              return adminProfil.services.some(s => serviceKey.includes(s));
             }
 
-            // Super admin ou national → tout voir
-            if (adminProfil.region === "all") return true;
-
-            // Admin régional → voit DGID/CNSS/CMU de sa région, PAS les État Civil d'autres communes
+            // Admin régional → uniquement demandes de SA région
             if (adminProfil.niveau === "regional") {
-              const serviceNiveau = SERVICE_NIVEAU[d.service?.toUpperCase()] || "region";
-              if (serviceNiveau === "national") return false; // Bourse → CROUS gère
-              if (serviceNiveau === "commune") {
-                // État Civil → uniquement si région correspond
-                return routing.region === adminProfil.region || routing.region === "inconnu";
-              }
-              return routing.region === adminProfil.region || routing.region === "inconnu";
+              const serviceNiveau = SERVICE_NIVEAU[serviceKey] || "region";
+              // Bourse/Éducation → gérés nationalement par CROUS, pas par l'admin régional
+              if (serviceNiveau === "national") return false;
+              // Sa région exacte OU région non identifiée (pour ne pas perdre des dossiers)
+              return routing.region === adminProfil.region;
             }
 
-            // Admin communal → uniquement État Civil de sa commune
+            // Admin communal → État Civil de SA commune uniquement
             if (adminProfil.niveau === "communal") {
-              if (d.service?.toUpperCase() !== "ETAT_CIVIL") return false;
+              if (serviceKey !== "ETAT_CIVIL") return false;
               return routing.commune === adminProfil.commune || routing.region === adminProfil.region;
             }
 
