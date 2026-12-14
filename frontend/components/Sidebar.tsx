@@ -141,6 +141,7 @@ export default function Sidebar({ darkMode, uiLang, setShowMap, sendMessage, mes
         <div className="space-y-1">
           {[
             { href: "/suivi", icon: "🔍", label: uiLang === "wo" ? "Topp demande" : "Suivi demande" },
+            { href: "/ussd", icon: "📟", label: uiLang === "wo" ? "USSD *123#" : "USSD *123#" },
             { href: "/status", icon: "📊", label: uiLang === "wo" ? "Statut" : "Statut services" },
             { href: "/api-docs", icon: "📚", label: "Documentation API" },
             { href: "/aide", icon: "❓", label: uiLang === "wo" ? "Ndimbal" : "Aide & FAQ" },
