@@ -264,13 +264,55 @@ function WAForm({ form, onSubmit }: { form: FormStep; onSubmit: (data: Record<st
     );
   }
 
+  const REGIONS_WA: Record<string, string[]> = {
+    "Dakar": ["Dakar","Pikine","Guédiawaye","Rufisque"],
+    "Thiès": ["Thiès","Mbour","Tivaouane","Saly"],
+    "Saint-Louis": ["Saint-Louis","Podor","Dagana"],
+    "Diourbel": ["Diourbel","Touba","Mbacké"],
+    "Louga": ["Louga","Kébémer"],
+    "Fatick": ["Fatick","Foundiougne"],
+    "Kaolack": ["Kaolack","Nioro du Rip"],
+    "Kaffrine": ["Kaffrine","Koungheul"],
+    "Tambacounda": ["Tambacounda","Bakel"],
+    "Kédougou": ["Kédougou"],
+    "Kolda": ["Kolda","Vélingara"],
+    "Sédhiou": ["Sédhiou","Goudomp"],
+    "Ziguinchor": ["Ziguinchor","Bignona"],
+    "Matam": ["Matam","Kanel"],
+  };
+  const selectedRegion = data["region"] || "";
+  const communesWA = selectedRegion ? (REGIONS_WA[selectedRegion] || []) : [];
+
   return (
     <div className="mt-2 bg-[#1A2E35] border border-white/10 rounded-xl p-3 space-y-2">
       <p className="text-[#25D366] text-[11px] font-bold mb-2">📋 {form.title}</p>
       {form.fields.map((field) => (
         <div key={field.id}>
           <p className="text-[#8696A0] text-[10px] mb-0.5">{field.label}</p>
-          {field.options ? (
+          {/* Champ commune → cascade région/commune */}
+          {field.id === "lieu_naissance" || field.id === "commune_residence" ? (
+            <div className="space-y-1.5">
+              <select
+                value={selectedRegion}
+                onChange={(e) => setData(prev => ({ ...prev, region: e.target.value, [field.id]: "" }))}
+                className="w-full bg-[#2A3942] text-[#E9EDEF] text-xs rounded-lg px-3 py-2 outline-none border border-[#25D366]/30"
+              >
+                <option value="">🗺️ Région...</option>
+                {Object.keys(REGIONS_WA).map(r => <option key={r} value={r}>{r}</option>)}
+              </select>
+              {communesWA.length > 0 && (
+                <select
+                  value={data[field.id] || ""}
+                  onChange={(e) => setData(prev => ({ ...prev, [field.id]: e.target.value }))}
+                  className="w-full bg-[#2A3942] text-[#E9EDEF] text-xs rounded-lg px-3 py-2 outline-none border border-white/10"
+                >
+                  <option value="">🏛️ Commune...</option>
+                  {communesWA.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              )}
+              {data[field.id] && <p className="text-[#25D366] text-[9px]">✓ Mairie de {data[field.id]} — {selectedRegion}</p>}
+            </div>
+          ) : field.options ? (
             <select
               value={data[field.id] || ""}
               onChange={(e) => setData(prev => ({ ...prev, [field.id]: e.target.value }))}
