@@ -140,6 +140,7 @@ export default function Sidebar({ darkMode, uiLang, setShowMap, sendMessage, mes
         <p className="text-[9px] text-gray-400 uppercase tracking-wider font-bold mb-2">Navigation</p>
         <div className="space-y-1">
           {[
+            { href: "/mon-espace", icon: "👤", label: uiLang === "wo" ? "Sama Espace" : "Mon Espace" },
             { href: "/suivi", icon: "🔍", label: uiLang === "wo" ? "Topp demande" : "Suivi demande" },
             { href: "/ussd", icon: "📟", label: uiLang === "wo" ? "USSD *123#" : "USSD *123#" },
             { href: "/status", icon: "📊", label: uiLang === "wo" ? "Statut" : "Statut services" },
