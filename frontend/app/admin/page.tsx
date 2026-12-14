@@ -1587,7 +1587,7 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
                 <table className="w-full text-xs">
                   <thead className="bg-gray-50 text-gray-500 uppercase text-[10px] tracking-wider">
                     <tr>
-                      {["Référence", "Citoyen", "📱 Téléphone", "Service", "Date", "Statut", "Actions"].map((h) => (
+                      {["Référence", "Citoyen", "📱 Téléphone", "🗺️ Région", "Service", "Date", "Statut", "Actions"].map((h) => (
                         <th key={h} className="px-4 py-3 text-left font-semibold">{h}</th>
                       ))}
                     </tr>
@@ -1605,6 +1605,24 @@ ${satisfactionData ? `<h2>Satisfaction</h2>
                             {d.email && <p className="text-[9px] text-gray-400 truncate max-w-[120px]">{d.email}</p>}
                           </td>
                           <td className="px-4 py-3">
+                            {(() => {
+                              const routing = routerDemande(d.service, d.donnees);
+                              const commune = d.donnees?.commune_residence || d.donnees?.commune_naissance || d.donnees?.lieu_naissance || "";
+                              const regionLabel = routing.region !== "inconnu" ? routing.region.charAt(0).toUpperCase() + routing.region.slice(1) : "—";
+                              const communeLabel = commune ? commune.charAt(0).toUpperCase() + commune.slice(1) : "";
+                              return (
+                                <div>
+                                  <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
+                                    routing.region !== "inconnu"
+                                      ? "bg-blue-50 text-blue-700 border-blue-200"
+                                      : "bg-gray-50 text-gray-400 border-gray-200"
+                                  }`}>🗺️ {regionLabel}</span>
+                                  {communeLabel && <p className="text-[8px] text-gray-400 mt-0.5">{communeLabel}</p>}
+                                </div>
+                              );
+                            })()}
+                          </td>
+                        <td className="px-4 py-3">
                             {d.telephone ? (
                               <a href={`tel:${d.telephone}`}
                                 className="flex items-center gap-1.5 text-[11px] text-green-700 font-semibold hover:text-green-900 transition group">
