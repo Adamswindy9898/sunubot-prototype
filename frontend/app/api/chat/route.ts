@@ -10,7 +10,7 @@ const RESPONSES_PAR_INTENTION: Record<string, Record<string, { fr: string; wo: s
   demande_document: {
     etat_civil: {
       fr: "📋 **Acte de naissance**\n\n✅ **200 FCFA** · **3-5 jours** · Mairie de votre commune\n\nÀ apporter : CNI + ancien acte (si disponible)\n\n💡 Pas dans votre ville d'origine ? Je peux vous aider à faire la demande à distance.\n\nJe vous aide à remplir le formulaire ?",
-      wo: "📋 **Kàrt bëccëg**\n\n✅ **200 FCFA** · **3-5 bés** · Mairie ci sa gox\n\nIndil : CNI + kàrt bu yàgg (su am)\n\n💡 Dëkk bu yàq nga ? Man naa la ndimbal yonnee distance.\n\nBëgg nga remplir formulaire bi ?",
+      wo: "📋 **Kàrt bëccëg**\n\n✅ **200 FCFA** · **3-5 bés** · Mairie ci sa gox\n\n**Papye yi nga war indil :**\n- CNI walla passeport\n- Kàrt bu yàgg (su am ko)\n- Timbre fiscal 200 FCFA\n\n💡 Dëkk bu yàq nga ci sa dëkk bu juddu ? Man naa la ndimbal yonnee distance.\n\nBëgg nga remplir formulaire bi ?",
     },
     dgid: {
       fr: "🏛️ **NINEA / Document fiscal**\n\n✅ **Gratuit** · **1-3 jours** · Centre Fiscal Thiès\n\nÀ apporter : CNI + plan de localisation (+ RCCM si entreprise)\n\nJe vous aide à remplir le formulaire ?",
@@ -18,7 +18,7 @@ const RESPONSES_PAR_INTENTION: Record<string, Record<string, { fr: string; wo: s
     },
     cnss: {
       fr: "❤️ **CNSS**\n\n✅ **Gratuit** · **15 jours** · Agence CNSS Thiès (Rond-point Colobane)\n\nÀ apporter : CNI + contrat de travail + bulletins de salaire\n\nJe vous aide à vous inscrire ?",
-      wo: "❤️ **CNSS**\n\n✅ **Dara** · **15 bés** · Agence CNSS Thiès\n\nIndil : CNI + contrat + bulletins salaire\n\nBëgg nga bind leegi ?",
+      wo: "❤️ **CNSS — Securite Sociale**\n\n✅ **Dara** · **15 bés** · Agence CNSS Thiès\n\n**Papye yi :**\n- CNI\n- Contrat liggéey\n- Bulletins de salaire (3 yu mujj)\n\n📍 **Thiès :** Rond-point Colobane\n📞 33 889 82 00\n\nNdax boroom liggéey nga walla liggéeykaat ?\n\nBëgg nga bind leegi ?",
     },
   },
   question_procedure: {
@@ -182,6 +182,11 @@ export async function POST(req: NextRequest) {
   const isAllocations = /\b(allocation|allocations|allocation.*familiale|familiale.*allocation|aides.*famille)\b/.test(msgLower);
   const isLieuWolof = /\b(fan la|fu nekk|fan nga|nekk fan|adresse|fan moo nekk)\b/.test(msgLower);
   const isAccidentTravail = /\b(accident.*travail|travail.*accident|blessure.*travail|blesse.*travail)\b/.test(msgLower);
+  const isCertificatResidence = /\b(certificat.*residence|residence.*certificat|domicile|justificatif.*domicile|preuve.*adresse|certificat.*domicile)\b/.test(msgLower);
+  const isLivretFamille = /\b(livret.*famille|famille.*livret|carnet.*famille|registre.*famille)\b/.test(msgLower);
+  const isCarteGrise = /\b(carte.*grise|grise.*carte|immatriculation.*vehicule|vehicule.*immatricul|plaque.*voiture|voiture.*immatricul)\b/.test(msgLower);
+  const isCertificatNationalite = /\b(certificat.*nationalite|nationalite.*certificat|nationalite.*senegalaise|preuve.*nationalite)\b/.test(msgLower);
+  const isExtrait = /\b(extrait.*naissance|naissance.*extrait|extrait.*registre)\b/.test(msgLower);
   const isEtatCivil = /\b(etat civil.*distance|distance.*etat civil|autre.*ville|autre commune|loin.*commune)\b/.test(msgLower);
 
   if (isDEMNumero) {
@@ -229,6 +234,21 @@ export async function POST(req: NextRequest) {
   }
   if (isAccidentTravail) {
     return NextResponse.json({ response: "🚨 **Accident du travail — CNSS**\n\n**Déclarer dans les 48h :**\n1. Informez votre employeur immédiatement\n2. L'employeur déclare à la CNSS sous 48h\n3. Consultez un médecin agréé CNSS\n\n**Documents :**\n- Certificat médical initial\n- Déclaration de l'employeur\n- CNI\n\n📞 **CNSS urgence :** 33 889 82 00\n📍 Agence CNSS Thiès : Rond-point Colobane", langue: langue_det, tools_used: ["cnss_accident"] });
+  }
+  if (isCertificatResidence) {
+    return NextResponse.json({ response: "🏠 **Certificat de résidence / domicile**\n\n✅ **Coût :** Gratuit\n⏱ **Délai :** 1-2 jours\n\n**À apporter :**\n1. CNI valide\n2. Justificatif de domicile (facture CDE, SENELEC, bail...)\n3. Photo d'identité\n\n**Où aller :**\nChef de quartier ou Brigade de Gendarmerie de votre commune\n\n📍 **À Thiès :** Préfecture, Avenue Lamine Guèye · 8h-16h\n\n💡 Requis pour : visa, bourse, inscription scolaire", langue: langue_det, tools_used: ["certificat_residence"] });
+  }
+  if (isLivretFamille) {
+    return NextResponse.json({ response: "📖 **Livret de famille**\n\n**Délivré gratuitement lors du mariage**\nOu à la mairie de votre commune\n\n**À apporter :**\n1. Acte de mariage (ou actes de naissance)\n2. CNI des deux époux\n3. Photos d'identité\n\n✅ **Gratuit** · **3-5 jours**\n📍 Mairie de votre commune · 8h-16h\n\n💡 À compléter à chaque naissance d'enfant", langue: langue_det, tools_used: ["livret_famille"] });
+  }
+  if (isCarteGrise) {
+    return NextResponse.json({ response: "🚗 **Carte grise / Immatriculation véhicule**\n\n**Service :** DTTT (Direction des Transports Terrestres)\n\n**Documents requis :**\n1. Facture d'achat ou certificat de cession\n2. Contrôle technique valide\n3. CNI du propriétaire\n4. Assurance valide\n\n**Coût :** Variable selon cylindrée\n**Délai :** 7-15 jours\n\n📍 **Thiès :** Service des Transports, Carrefour 7\n📞 Rens : 33 951 XX XX · 8h-16h", langue: langue_det, tools_used: ["carte_grise"] });
+  }
+  if (isCertificatNationalite) {
+    return NextResponse.json({ response: "🇸🇳 **Certificat de nationalité sénégalaise**\n\n✅ **Coût :** 2 000 FCFA\n⏱ **Délai :** 7-15 jours\n\n**Documents requis :**\n1. Acte de naissance\n2. CNI\n3. Extrait du casier judiciaire\n4. Photos d'identité\n\n**Où le demander :**\nTribunal Régional de votre région\n\n📍 **Thiès :** Tribunal Régional, Rue 5\n\n💡 Requis pour : visa long séjour, naturalisation étrangère", langue: langue_det, tools_used: ["certificat_nationalite"] });
+  }
+  if (isExtrait) {
+    return NextResponse.json({ response: "📋 **Extrait d'acte de naissance**\n\nL'extrait est une copie certifiée de votre acte de naissance.\n\n✅ **200 FCFA** · **3-5 jours**\n\n**À apporter :**\n1. CNI ou passeport\n2. Timbre fiscal 200 FCFA\n\n📍 **Mairie de votre commune** (lieu de naissance)\n🕐 Lundi-Vendredi 8h-16h\n\n⚠️ Pas dans votre ville natale ? Répondez **'état civil distance'**\n\n💡 Soumettez ici → venez uniquement retirer !", langue: langue_det, tools_used: ["extrait_naissance"] });
   }
 
   // Créer la trace MCP pour cet échange
