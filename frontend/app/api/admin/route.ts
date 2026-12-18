@@ -118,12 +118,13 @@ export async function GET(req: NextRequest) {
       service: d.service,
       statut: d.statut.toLowerCase(),
       utilisateur: d.compte ? `${d.compte.prenom} ${d.compte.nom}` : "Anonyme",
-      email: d.compte?.email || null,
-      telephone: d.compte?.telephone || null,
-      prenom: d.compte?.prenom || "",
-      nom: d.compte?.nom || "",
-      date: d.dateCreation,
+      // Lire donnees pour récupérer téléphone/email même sans compte
       donnees: d.details ? (() => { try { return JSON.parse(d.details); } catch { return {}; } })() : {},
+      email: d.compte?.email || (() => { try { const dd = JSON.parse(d.details || "{}"); return dd.email || null; } catch { return null; } })(),
+      telephone: d.compte?.telephone || (() => { try { const dd = JSON.parse(d.details || "{}"); return dd.telephone || null; } catch { return null; } })(),
+      prenom: d.compte?.prenom || (() => { try { const dd = JSON.parse(d.details || "{}"); return dd.prenom || ""; } catch { return ""; } })(),
+      nom: d.compte?.nom || (() => { try { const dd = JSON.parse(d.details || "{}"); return dd.nom || ""; } catch { return ""; } })(),
+      date: d.dateCreation,
     }));
 
     const srItems = serviceRecords.map((sr) => {

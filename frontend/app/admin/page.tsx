@@ -527,12 +527,31 @@ function routerDemande(service: string, donnees?: Record<string, string>): {
   region: string; commune: string; niveau: string;
 } {
   const niveau = SERVICE_NIVEAU[service?.toUpperCase()] || "region";
-  const lieu = (donnees?.lieu_naissance || donnees?.adresse || donnees?.commune || "").toLowerCase();
+
+  // Lire toutes les sources possibles de commune/région
+  const lieu = (
+    donnees?.commune_residence ||   // ← sélecteur cascade (priorité haute)
+    donnees?.commune_naissance ||   // ← sélecteur cascade naissance
+    donnees?.region_residence ||    // ← région explicite du sélecteur
+    donnees?.region_naissance ||    // ← région naissance explicite
+    donnees?.lieu_naissance ||      // ← ancien champ texte
+    donnees?.adresse ||
+    donnees?.commune ||
+    ""
+  ).toLowerCase();
 
   // Bourse → national (CROUS)
   if (niveau === "national") return { region: "all", commune: "all", niveau: "national" };
 
-  // Trouver la région
+  // Si région explicite détectée directement (ex: "Kolda" → "kolda")
+  const regionExplicite = (donnees?.region_residence || donnees?.region_naissance || "").toLowerCase();
+  if (regionExplicite) {
+    for (const [ville, reg] of Object.entries(VILLES_REGIONS)) {
+      if (regionExplicite.includes(ville)) return { region: reg, commune: lieu, niveau };
+    }
+  }
+
+  // Trouver la région depuis la commune
   let region = "inconnu";
   for (const [ville, reg] of Object.entries(VILLES_REGIONS)) {
     if (lieu.includes(ville)) { region = reg; break; }
