@@ -523,48 +523,90 @@ const VILLES_REGIONS: Record<string, string> = {
 };
 
 // ─── Routage intelligent selon service + lieu ─────────────────────────────────
+
+// Supprime les accents et met en minuscules pour comparaison fiable
+function norm(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+// Mapping direct noms de régions (affichage) → clé interne
+const REGION_DIRECT: Record<string, string> = {
+  dakar: "dakar",
+  thies: "thies", thiès: "thies",
+  "saint-louis": "saint-louis", "saint louis": "saint-louis",
+  diourbel: "diourbel",
+  louga: "louga",
+  fatick: "fatick",
+  kaolack: "kaolack",
+  kaffrine: "kaffrine",
+  tambacounda: "tambacounda",
+  kedougou: "kedougou", kédougou: "kedougou",
+  kolda: "kolda",
+  sedhiou: "sedhiou", sédhiou: "sedhiou",
+  ziguinchor: "ziguinchor",
+  matam: "matam",
+};
+
 function routerDemande(service: string, donnees?: Record<string, string>): {
   region: string; commune: string; niveau: string;
 } {
   const niveau = SERVICE_NIVEAU[service?.toUpperCase()] || "region";
 
-  // Lire toutes les sources possibles de commune/région
-  const lieu = (
-    donnees?.commune_residence ||   // ← sélecteur cascade (priorité haute)
-    donnees?.commune_naissance ||   // ← sélecteur cascade naissance
-    donnees?.region_residence ||    // ← région explicite du sélecteur
-    donnees?.region_naissance ||    // ← région naissance explicite
-    donnees?.lieu_naissance ||      // ← ancien champ texte
-    donnees?.adresse ||
-    donnees?.commune ||
-    ""
-  ).toLowerCase();
-
   // Bourse → national (CROUS)
   if (niveau === "national") return { region: "all", commune: "all", niveau: "national" };
 
-  // Si région explicite détectée directement (ex: "Kolda" → "kolda")
-  const regionExplicite = (donnees?.region_residence || donnees?.region_naissance || "").toLowerCase();
-  if (regionExplicite) {
+  // ── Lire la région/commune depuis TOUS les canaux possibles ──────────
+  // Web      : region_residence / commune_residence (cascade select)
+  // Mobile   : region / lieu_naissance ou commune_residence
+  // WhatsApp : region / lieu_naissance
+  // Ancien   : lieu_naissance, adresse, commune
+
+  const regionBrut = (
+    donnees?.region_residence ||
+    donnees?.region_naissance ||
+    donnees?.region ||
+    ""
+  ).trim();
+
+  const regionNorm = norm(regionBrut);
+
+  // Priorité 1 : correspondance directe avec un nom de région connu
+  if (regionNorm && REGION_DIRECT[regionNorm]) {
+    return { region: REGION_DIRECT[regionNorm], commune: regionBrut.toLowerCase(), niveau };
+  }
+
+  // Priorité 2 : la région contient le nom normalisé d'une ville connue
+  if (regionNorm) {
     for (const [ville, reg] of Object.entries(VILLES_REGIONS)) {
-      if (regionExplicite.includes(ville)) return { region: reg, commune: lieu, niveau };
+      if (regionNorm.includes(norm(ville))) return { region: reg, commune: regionNorm, niveau };
     }
   }
 
-  // Trouver la région depuis la commune
+  // Priorité 3 : commune explicite → déduire la région
+  const lieu = (
+    donnees?.commune_residence ||
+    donnees?.commune_naissance ||
+    donnees?.lieu_naissance ||
+    donnees?.adresse ||
+    donnees?.commune ||
+    ""
+  ).trim();
+
+  const lieuNorm = norm(lieu);
+
   let region = "inconnu";
   for (const [ville, reg] of Object.entries(VILLES_REGIONS)) {
-    if (lieu.includes(ville)) { region = reg; break; }
+    if (lieuNorm.includes(norm(ville))) { region = reg; break; }
   }
 
   // État Civil → aussi la commune précise
   if (niveau === "commune") {
     for (const ville of Object.keys(VILLES_REGIONS)) {
-      if (lieu.includes(ville)) return { region, commune: ville, niveau: "commune" };
+      if (lieuNorm.includes(norm(ville))) return { region, commune: ville, niveau: "commune" };
     }
   }
 
-  return { region, commune: lieu.split(" ")[0] || "inconnu", niveau };
+  return { region, commune: lieuNorm.split(" ")[0] || "inconnu", niveau };
 }
 
 const _detecterRegion = (donnees?: Record<string, string>): string =>

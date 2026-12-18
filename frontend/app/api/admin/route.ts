@@ -100,9 +100,9 @@ export async function GET(req: NextRequest) {
         include: { compte: { select: { nom: true, prenom: true, email: true, telephone: true } } },
       }),
       prisma.serviceRecord.findMany({
-        where: { type: "etat_civil" },
+        where: { type: { in: ["etat_civil", "dgid", "cnss", "cmu", "bourse"] } },
         orderBy: { createdAt: "desc" },
-        take: 50,
+        take: 100,
       }),
     ]);
 
@@ -129,18 +129,43 @@ export async function GET(req: NextRequest) {
 
     const srItems = serviceRecords.map((sr) => {
       let data: Record<string, string> = {};
-      let donnees: Record<string, string> = {};
       try { data = JSON.parse(sr.data); } catch { /* skip */ }
-      try { donnees = JSON.parse(data.donnees || "{}"); } catch { /* skip */ }
+
+      // État Civil : donnees est double-encodé dans data.donnees
+      // DGID/CNSS/CMU/Bourse : region est directement dans data
+      let donnees: Record<string, string> = {};
+      if (sr.type === "etat_civil") {
+        try { donnees = JSON.parse(data.donnees || "{}"); } catch { /* skip */ }
+      } else {
+        // Pour DGID/CNSS/CMU/Bourse, data contient directement region/commune_residence
+        donnees = data;
+      }
+
+      const serviceMap: Record<string, string> = {
+        etat_civil: "ETAT_CIVIL",
+        dgid: "DGID",
+        cnss: "CNSS",
+        cmu: "CMU",
+        bourse: "BOURSE",
+      };
+
+      const typeLabel: Record<string, string> = {
+        etat_civil: data.type_document?.replace(/_/g, " ") || "acte_naissance",
+        dgid: `NINEA - ${data.activite || "Activité commerciale"}`,
+        cnss: `CNSS - ${data.type || "Salarié"}`,
+        cmu: `CMU - ${data.type_menage || "Individuel"}`,
+        bourse: `Bourse - ${data.niveau || "L1"}`,
+      };
+
       return {
         id: `sr:${sr.id}`,
         reference: sr.reference,
-        type: data.type_document?.replace(/_/g, " ") || "acte_naissance",
-        service: "ETAT_CIVIL",
+        type: typeLabel[sr.type] || sr.type,
+        service: serviceMap[sr.type] || "ETAT_CIVIL",
         statut: statutMap[sr.statut?.toLowerCase()] || "recu",
         utilisateur: `${sr.prenom} ${sr.nom}`,
-        email: null,
-        telephone: sr.telephone || null,
+        email: data.email || null,
+        telephone: sr.telephone || data.telephone || null,
         prenom: sr.prenom,
         nom: sr.nom,
         date: sr.createdAt.toISOString().split("T")[0],
