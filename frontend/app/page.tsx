@@ -1072,6 +1072,9 @@ export default function Home() {
         // Si on répondait au menu "quel document" dans le contexte d'une inscription
         (lastBotWasDocChoix && lowerMsg.match(/\b(acte|naissance|mariage|deces|nationalite|kart|becceg|takk|dee|certificat)\b/));
 
+      // Mots wolof explicites de demande de document → jamais traités comme suivi
+      const hasWolofDocKeyword = !!lowerMsg.match(/\b(kart becceg|kàrt bëccëg|kart takk|kàrt takk|kart dee|kàrt dee|begg.*kart|dama begg.*kart|begg kayit)\b/);
+
       const isDocumentRequest =
         !isInscriptionRequest && !lastBotWasDocChoix && (
           (intent === "demande_document" && domaine === "etat_civil") ||
@@ -1083,8 +1086,6 @@ export default function Home() {
         );
       // Suivi : numéro DEM seul dans le message → suivi direct
       const isDEMNumero = messageText.match(/^DEM-\d{4}-\d{3}/i) || messageText.trim().match(/^DEM-\d{4}-\d{3}$/i);
-      // Mots wolof explicites de demande de document → jamais traités comme suivi
-      const hasWolofDocKeyword = !!lowerMsg.match(/\b(kart becceg|kàrt bëccëg|kart takk|kàrt takk|kart dee|kàrt dee|begg.*kart|dama begg.*kart|begg kayit)\b/);
       const isSuiviRequest =
         !hasWolofDocKeyword && (
           intent === "suivi_demande" ||
