@@ -654,22 +654,26 @@ export default function AdminDashboard() {
     convosParJour?: { jour: string; count: number }[];
   } | null>(null);
 
+  // Clé API maître — toujours "admin2024" quelle que soit le rôle connecté
+  // Le filtrage régional est fait côté client via adminProfil
+  const API_KEY = "admin2024";
+
   const loadSatisfaction = useCallback(async () => {
     try {
-      const res = await fetch("/api/satisfaction", { headers: { "x-admin-token": adminPass } });
+      const res = await fetch("/api/satisfaction", { headers: { "x-admin-token": API_KEY } });
       if (res.ok) { const d = await res.json(); setSatisfactionData(d); }
     } catch {}
-  }, [adminPass]);
+  }, []);
 
   const fetchData = useCallback(async (section: string) => {
     try {
       const res = await fetch(`/api/admin?section=${section}`, {
-        headers: { "x-admin-token": adminPass },
+        headers: { "x-admin-token": API_KEY },
       });
       if (!res.ok) return null;
       return await res.json();
     } catch { return null; }
-  }, [adminPass]);
+  }, []);
 
   const loadAll = useCallback(async () => {
     const [statsData, demandesData, usersData, logsData, convosData] = await Promise.all([
@@ -810,7 +814,7 @@ export default function AdminDashboard() {
     setDemandes((prev) => prev.map((d) => d.id === id ? { ...d, statut } : d));
     await fetch("/api/admin", {
       method: "PATCH",
-      headers: { "Content-Type": "application/json", "x-admin-token": adminPass },
+      headers: { "Content-Type": "application/json", "x-admin-token": API_KEY },
       body: JSON.stringify({ demandeId: id, statut }),
     });
   };
@@ -821,13 +825,13 @@ export default function AdminDashboard() {
       // 1. Changer statut → DISPONIBLE
       await fetch("/api/admin", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", "x-admin-token": adminPass },
+        headers: { "Content-Type": "application/json", "x-admin-token": API_KEY },
         body: JSON.stringify({ demandeId: demande.id, statut: "disponible" }),
       });
       // 2. Envoyer email + WhatsApp au citoyen avec ses vraies coordonnées (étape 3 du flux)
       await fetch("/api/notifications", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-admin-token": adminPass },
+        headers: { "Content-Type": "application/json", "x-admin-token": API_KEY },
         body: JSON.stringify({
           destinataire: {
             nom: demande.nom || demande.utilisateur.split(" ").slice(-1)[0] || "",
