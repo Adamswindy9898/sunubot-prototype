@@ -797,17 +797,38 @@ export default function AdminDashboard() {
     );
   }
 
-  const enCours = stats?.demandesParStatut.find((s) => s.statut === "EN_COURS")?.count || 0;
-  const valides = (stats?.demandesParStatut.find((s) => s.statut === "VALIDE")?.count || 0) +
-                  (stats?.demandesParStatut.find((s) => s.statut === "DISPONIBLE")?.count || 0);
+  // Pour les admins régionaux : calculer les stats uniquement sur leurs demandes
+  const isRegional = adminProfil && adminProfil.niveau !== "super";
+  const demandesRegion = isRegional
+    ? demandes.filter(d => {
+        const routing = routerDemande(d.service, d.donnees);
+        const serviceKey = d.service?.toUpperCase() || "";
+        const serviceNiveau = SERVICE_NIVEAU[serviceKey] || "region";
+        if (adminProfil?.niveau === "service") return adminProfil.services?.some(s => serviceKey.includes(s)) ?? false;
+        if (adminProfil?.niveau === "regional") return serviceNiveau !== "national" && routing.region === adminProfil.region;
+        if (adminProfil?.niveau === "communal") return serviceKey === "ETAT_CIVIL" && (routing.commune === adminProfil.commune || routing.region === adminProfil.region);
+        return true;
+      })
+    : demandes;
+
+  const totalRegion = isRegional ? demandesRegion.length : (stats?.totalDemandes || 0);
+  const enCours = isRegional
+    ? demandesRegion.filter(d => d.statut === "en_cours").length
+    : (stats?.demandesParStatut.find((s) => s.statut === "EN_COURS")?.count || 0);
+  const valides = isRegional
+    ? demandesRegion.filter(d => d.statut === "valide" || d.statut === "disponible").length
+    : ((stats?.demandesParStatut.find((s) => s.statut === "VALIDE")?.count || 0) +
+       (stats?.demandesParStatut.find((s) => s.statut === "DISPONIBLE")?.count || 0));
 
   const statCards: StatCard[] = [
-    { label: "Demandes totales",  value: stats?.totalDemandes || 0,         icon: FileText,      color: "text-blue-600",   bg: "bg-blue-50",   trend: `${stats?.totalServiceRecords || 0} inscriptions services` },
-    { label: "En cours",          value: enCours,                            icon: Clock,         color: "text-yellow-600", bg: "bg-yellow-50", trend: "En attente de traitement" },
-    { label: "Validées",          value: valides,                            icon: CheckCircle,   color: "text-green-600",  bg: "bg-green-50",  trend: stats?.totalDemandes ? `Taux ${Math.round((valides / stats.totalDemandes) * 100)}%` : "" },
-    { label: "En retard (>5j)",   value: stats?.demandesEnRetard ?? 0,       icon: AlertTriangle, color: (stats?.demandesEnRetard ?? 0) > 0 ? "text-red-600" : "text-green-600", bg: (stats?.demandesEnRetard ?? 0) > 0 ? "bg-red-50" : "bg-green-50", trend: (stats?.demandesEnRetard ?? 0) > 0 ? "Nécessitent une action" : "Aucun retard" },
+    { label: isRegional ? `Demandes — ${adminProfil?.region || ""}` : "Demandes totales",
+      value: totalRegion, icon: FileText, color: "text-blue-600", bg: "bg-blue-50",
+      trend: isRegional ? `Région ${adminProfil?.label || ""}` : `${stats?.totalServiceRecords || 0} inscriptions services` },
+    { label: "En cours",          value: enCours,   icon: Clock,         color: "text-yellow-600", bg: "bg-yellow-50", trend: "En attente de traitement" },
+    { label: "Validées",          value: valides,   icon: CheckCircle,   color: "text-green-600",  bg: "bg-green-50",  trend: totalRegion ? `Taux ${Math.round((valides / totalRegion) * 100)}%` : "" },
+    { label: "En retard (>5j)",   value: stats?.demandesEnRetard ?? 0, icon: AlertTriangle, color: (stats?.demandesEnRetard ?? 0) > 0 ? "text-red-600" : "text-green-600", bg: (stats?.demandesEnRetard ?? 0) > 0 ? "bg-red-50" : "bg-green-50", trend: (stats?.demandesEnRetard ?? 0) > 0 ? "Nécessitent une action" : "Aucun retard" },
     { label: "Délai moyen",       value: stats?.delaiMoyen != null ? `${stats.delaiMoyen}j` : "—", icon: TrendingUp, color: "text-indigo-600", bg: "bg-indigo-50", trend: "Temps moyen de traitement" },
-    { label: "Conversations NLP", value: stats?.totalConversations || 0,     icon: MessageSquare, color: "text-purple-600", bg: "bg-purple-50", trend: "Interactions chatbot" },
+    { label: "Conversations NLP", value: stats?.totalConversations || 0, icon: MessageSquare, color: "text-purple-600", bg: "bg-purple-50", trend: "Interactions chatbot" },
   ];
 
   const _handleStatutChange = async (id: string, statut: DemandeLog["statut"]) => {
