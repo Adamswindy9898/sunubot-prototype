@@ -76,7 +76,32 @@ export async function POST(req: NextRequest) {
 
     // Recherche par numéro DEM-XXXX ou par téléphone
     const isTel = /^(\+221|221)?[0-9]{9,}$/.test(numero_suivi.replace(/\s/g, ""));
+    const isECNumero = /^EC-/i.test(numero_suivi.trim());
     let demande = await rechercherDemande(numero_suivi);
+
+    // Si EC-XXXX → recherche dans la table Citoyen (inscription état civil)
+    if (!demande && isECNumero) {
+      const prisma = (await import("@/lib/prisma")).default;
+      const citoyen = await prisma.citoyen.findFirst({
+        where: { numero_acte: { contains: numero_suivi.trim() } },
+      });
+      if (citoyen) {
+        return NextResponse.json({
+          success: true,
+          demande: {
+            numero_suivi: citoyen.numero_acte,
+            nom: citoyen.nom,
+            prenom: citoyen.prenom,
+            type_document: "Inscription État Civil",
+            statut: "valide",
+            statut_label: "Inscrit — Acte enregistré",
+            date_soumission: new Date().toISOString().split("T")[0],
+            date_prevue: new Date().toISOString().split("T")[0],
+            lieu_retrait: `Centre d'État Civil de ${citoyen.lieu_naissance || citoyen.commune}`,
+          },
+        });
+      }
+    }
 
     // Si pas trouvé par référence et ressemble à un tel → chercher dans les données
     if (!demande && isTel) {
