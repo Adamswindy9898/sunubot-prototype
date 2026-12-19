@@ -1077,16 +1077,21 @@ export default function Home() {
           (intent === "demande_document" && domaine === "etat_civil") ||
           intent === "acte_naissance" ||
           intent === "acte_naissance_wolof" ||
-          lowerMsg.match(/\b(kart becceg|kart takk|kart dee)\b/) ||
+          hasWolofDocKeyword ||
+          lowerMsg.match(/\b(kart becceg|kàrt bëccëg|kart takk|kart dee)\b/) ||
           lowerMsg.match(/\b(extrait|acte de naissance|acte naissance|certificat.*naissance|copie.*acte|mon acte|acte.*mariage|acte.*deces|certificat.*nationalite)\b/)
         );
       // Suivi : numéro DEM seul dans le message → suivi direct
       const isDEMNumero = messageText.match(/^DEM-\d{4}-\d{3}/i) || messageText.trim().match(/^DEM-\d{4}-\d{3}$/i);
+      // Mots wolof explicites de demande de document → jamais traités comme suivi
+      const hasWolofDocKeyword = !!lowerMsg.match(/\b(kart becceg|kàrt bëccëg|kart takk|kàrt takk|kart dee|kàrt dee|begg.*kart|dama begg.*kart|begg kayit)\b/);
       const isSuiviRequest =
-        intent === "suivi_demande" ||
-        intent === "suivi" ||
-        !!isDEMNumero ||
-        lowerMsg.match(/\b(topp|topp sama demande|suivre|suivi|ou en est|etat.*demande)\b/);
+        !hasWolofDocKeyword && (
+          intent === "suivi_demande" ||
+          intent === "suivi" ||
+          !!isDEMNumero ||
+          !!lowerMsg.match(/\b(topp|topp sama demande|suivre|suivi|ou en est|etat.*demande)\b/)
+        );
       const isSearchByNumero = messageText.match(/N-\d{4}-\d{3}-[A-Z]{3}/i) || messageText.match(/DEM-\d{4}-\d{3}/i);
       const isServiceNumero = messageText.match(/NIN-\d{4}-\d{3}/i) || messageText.match(/CSS-\d{4}-\d{3}/i) || messageText.match(/BRS-\d{4}-\d{3}/i) || messageText.match(/CMU-\d{4}-\d{3}/i);
 
