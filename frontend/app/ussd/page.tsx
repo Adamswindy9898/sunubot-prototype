@@ -259,7 +259,7 @@ function getServiceFromKey(key: string): { service: string; type: string } {
   return { service: "ETAT_CIVIL", type: "document" };
 }
 
-async function soumettreViaAPI(tel: string, service: string, type: string): Promise<string> {
+async function soumettreViaAPI(tel: string, service: string, type: string, region = ""): Promise<string> {
   try {
     const res = await fetch("/api/formulaire", {
       method: "POST",
@@ -269,13 +269,12 @@ async function soumettreViaAPI(tel: string, service: string, type: string): Prom
         nom: "USSD",
         prenom: "Citoyen",
         type_document: type,
-        donnees: { telephone: tel, source: "USSD_*123#", service },
+        donnees: { telephone: tel, source: "USSD_*123#", service, region, lieu_naissance: region },
       }),
     });
     const data = await res.json();
     if (data.success) return data.demande.numero_suivi;
   } catch {}
-  // Fallback local
   return `DEM-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 999) + 1).padStart(3, "0")}`;
 }
 
@@ -329,19 +328,43 @@ export default function USSDPage() {
     const nextKey = currentMenu.input.next(val);
     setCurrentInput("");
 
-    // Si téléphone → soumettre à l'API
+    // Si téléphone → demander la région avant de soumettre
     if (nextKey.includes("_tel_")) {
       const tel = nextKey.split("_tel_")[1];
-      const { service, type } = getServiceFromKey(currentKey);
+      const regionMenuKey = `region_${currentKey}_${tel}`;
+      setDynamicMenus(prev => ({
+        ...prev,
+        [regionMenuKey]: {
+          text: "CON Votre region:\n1.Dakar 2.Thies\n3.St-Louis 4.Diourbel\n5.Louga 6.Fatick\n7.Kaolack 8.Kaffrine\n9.Tambacounda 10.Kedougou\n11.Kolda 12.Sedhiou\n13.Ziguinchor 14.Matam",
+          input: { label: "Region (1-14)", next: (reg) => `submit_${currentKey}_${tel}_${reg}` },
+        },
+      }));
+      setSession(prev => [...prev, regionMenuKey]);
+    }
+    // Si soumission avec région
+    else if (nextKey.startsWith("submit_")) {
+      const parts = nextKey.split("_");
+      // submit_{serviceKey}_{tel}_{regionNum}
+      const regionNum = parts[parts.length - 1];
+      const tel = parts[parts.length - 2];
+      const serviceKey = parts.slice(1, parts.length - 2).join("_");
+      const REGIONS_USSD: Record<string, string> = {
+        "1":"Dakar","2":"Thies","3":"Saint-Louis","4":"Diourbel",
+        "5":"Louga","6":"Fatick","7":"Kaolack","8":"Kaffrine",
+        "9":"Tambacounda","10":"Kedougou","11":"Kolda","12":"Sedhiou",
+        "13":"Ziguinchor","14":"Matam",
+      };
+      const region = REGIONS_USSD[regionNum] || "Inconnu";
+      const { service, type } = getServiceFromKey(serviceKey);
       setLoading(true);
       setSession(prev => [...prev, "LOADING"]);
-      const reference = await soumettreViaAPI(tel, service, type);
+      const reference = await soumettreViaAPI(tel, service, type, region);
       setLoading(false);
       const confirmKey = `confirm_${reference}_${tel}`;
       setDynamicMenus(prev => ({
         ...prev,
         [confirmKey]: {
-          text: `END Demande enregistree!\n\nReference: ${reference}\nService: ${service}\nTelephone: ${tel}\n\nSMS envoye au ${tel}\n\nRetrait au guichet\navec votre CNI +\nce numero.\n\nSunuBot - sunubot.sn`,
+          text: `END Demande enregistree!\n\nReference: ${reference}\nService: ${service}\nRegion: ${region}\nTelephone: ${tel}\n\nSMS envoye au ${tel}\n\nRetrait au guichet\navec votre CNI +\nce numero.\n\nSunuBot - sunubot.sn`,
         },
       }));
       setSession(prev => [...prev.filter(k => k !== "LOADING"), confirmKey]);
