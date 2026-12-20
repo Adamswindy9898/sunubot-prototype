@@ -417,9 +417,46 @@ export default function WhatsAppPage() {
       return;
     }
 
+    const lower = text.toLowerCase();
+
+    // ── Détection Wolof locale (mêmes règles que le chat web) ──────────────
+    const isKartBecceg = /\b(kart becceg|kàrt bëccëg|begg.*kart|dama begg.*kart|sama kart)\b/.test(lower);
+    const isKartTakk   = /\b(kart takk|kàrt takk)\b/.test(lower);
+    const isKartDee    = /\b(kart dee|kàrt dee)\b/.test(lower);
+    const isNINEA      = /\b(ninea|dama begg ninea|entreprise.*immatricul)\b/.test(lower);
+    const isCNSS       = /\b(bind.*cnss|cnss.*bind|inscrire.*cnss)\b/.test(lower);
+    const isSuivi      = /\b(topp|topp sama demande|suivre|suivi)\b/.test(lower);
+
+    setIsTyping(true);
+
+    // Shortcut Wolof → flow direct sans attendre le NLP
+    if (isKartBecceg) {
+      setTimeout(() => { setIsTyping(false); addBotMessage(FLOWS.doc_naissance); }, 500);
+      return;
+    }
+    if (isKartTakk) {
+      setTimeout(() => { setIsTyping(false); addBotMessage(FLOWS.doc_mariage); }, 500);
+      return;
+    }
+    if (isKartDee) {
+      setTimeout(() => { setIsTyping(false); addBotMessage(FLOWS.doc_deces); }, 500);
+      return;
+    }
+    if (isNINEA) {
+      setTimeout(() => { setIsTyping(false); addBotMessage(FLOWS.flow_ninea); }, 500);
+      return;
+    }
+    if (isCNSS) {
+      setTimeout(() => { setIsTyping(false); addBotMessage(FLOWS.flow_cnss_inscription); }, 500);
+      return;
+    }
+    if (isSuivi) {
+      setTimeout(() => { setIsTyping(false); addBotMessage(FLOWS.flow_suivi); }, 500);
+      return;
+    }
+
     // Détecter si c'est un flow
     const flowKey = Object.keys(FLOWS).find(k => k === text);
-    setIsTyping(true);
 
     // Numéro de suivi — appel API réel
     if (text.match(/^(DEM|BRS|CSS|CMU|NIN|DEC|EC|REF)-/i)) {
