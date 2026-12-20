@@ -115,25 +115,33 @@ export async function getContribuableByNinea(ninea: string): Promise<Contribuabl
 }
 
 export async function inscrireContribuable(donnees: {
-  nom: string; prenom: string; activite: string;
-  type: "personne_physique" | "personne_morale"; adresse: string; telephone: string;
+  nom: string; prenom?: string; activite: string;
+  type?: "personne_physique" | "personne_morale"; adresse?: string; telephone: string;
 }): Promise<Contribuable> {
+  // Extraire nom/prenom si prenom manquant (ex: "DIOP Moussa" → nom=DIOP, prenom=Moussa)
+  const d = donnees as unknown as Record<string, string>;
+  const nomParts = donnees.nom.trim().split(" ");
+  const nomFinal = nomParts[0] || donnees.nom;
+  const prenomFinal = donnees.prenom || nomParts.slice(1).join(" ") || "Gérant";
+  const typeFinal = donnees.type || (d.type?.includes("morale") ? "personne_morale" : "personne_physique") as "personne_physique" | "personne_morale";
+  const adresseFinal = donnees.adresse || d.commune_residence || d.lieu_naissance || "Sénégal";
+
   const count = await prisma.serviceRecord.count({ where: { type: "dgid" } });
   const ninea = `NIN-2024-${String(count + 1).padStart(3, "0")}`;
 
   const r = await prisma.serviceRecord.create({
     data: {
       type: "dgid", reference: ninea,
-      nom: donnees.nom.toUpperCase(), prenom: donnees.prenom,
+      nom: nomFinal.toUpperCase(), prenom: prenomFinal,
       telephone: donnees.telephone,
       data: JSON.stringify({
-        type: donnees.type, activite: donnees.activite,
-        regime_fiscal: "CGU", adresse: donnees.adresse,
+        type: typeFinal, activite: donnees.activite,
+        regime_fiscal: "CGU", adresse: adresseFinal,
         centre_fiscal: "CDI Dakar", chiffre_affaires: "Non déclaré",
-        region: (donnees as unknown as Record<string,string>).region || (donnees as unknown as Record<string,string>).region_residence || "",
-        commune_residence: (donnees as unknown as Record<string,string>).commune_residence || (donnees as unknown as Record<string,string>).lieu_naissance || "",
+        region: d.region || d.region_residence || "",
+        commune_residence: d.commune_residence || d.lieu_naissance || "",
         telephone: donnees.telephone || "",
-        email: (donnees as unknown as Record<string,string>).email || "",
+        email: d.email || "",
       }),
       statut: "actif",
     },
@@ -141,8 +149,8 @@ export async function inscrireContribuable(donnees: {
 
   return {
     id: r.id, ninea, nom: r.nom, prenom: r.prenom,
-    type: donnees.type, activite: donnees.activite,
-    regime_fiscal: "CGU", adresse: donnees.adresse,
+    type: typeFinal, activite: donnees.activite,
+    regime_fiscal: "CGU", adresse: adresseFinal,
     telephone: donnees.telephone, centre_fiscal: "CDI Dakar",
     date_inscription: r.createdAt.toISOString().split("T")[0],
     statut: "actif", chiffre_affaires: "Non déclaré",
