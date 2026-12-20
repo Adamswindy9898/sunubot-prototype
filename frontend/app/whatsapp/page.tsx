@@ -463,17 +463,41 @@ export default function WhatsAppPage() {
       return;
     }
 
-    setTimeout(() => {
+    // Si c'est un flow connu → afficher directement
+    if (flowKey) {
+      setTimeout(() => { setIsTyping(false); addBotMessage(FLOWS[flowKey]); }, 600);
+      return;
+    }
+
+    // Texte libre → appel NLP (mBERT + Mistral, Wolof/FR)
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text }),
+      });
+      const data = await res.json();
       setIsTyping(false);
-      if (flowKey) {
-        addBotMessage(FLOWS[flowKey]);
-      } else {
-        addBotMessage({
-          text: `Je vous ai bien reçu 🇸🇳\n\nPour mieux vous aider, choisissez une option dans le menu :`,
-          buttons: FLOWS.welcome.buttons,
-        });
-      }
-    }, 800 + Math.random() * 600);
+
+      // Si l'intent correspond à un flow → afficher le flow + réponse NLP
+      const intentToFlow: Record<string, string> = {
+        "demande_document": "flow_document",
+        "inscription": "flow_inscription",
+        "suivi_demande": "flow_suivi",
+      };
+      const flowMatch = intentToFlow[data.intent || ""];
+
+      addBotMessage({
+        text: data.response || "Je vous ai bien reçu 🇸🇳",
+        buttons: flowMatch ? FLOWS[flowMatch]?.buttons : FLOWS.welcome.buttons,
+      });
+    } catch {
+      setIsTyping(false);
+      addBotMessage({
+        text: `Je vous ai bien reçu 🇸🇳\n\nPour mieux vous aider, choisissez une option :`,
+        buttons: FLOWS.welcome.buttons,
+      });
+    }
   };
 
   const handleFormSubmit = async (service: string, data: Record<string, string>) => {
