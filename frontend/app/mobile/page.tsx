@@ -305,6 +305,7 @@ function ServicesScreen({ onNavigate, compte, onSubmitted }: { onNavigate: (s: S
         { id: "telephone", label: "📱 Téléphone", placeholder: "77 123 45 67" },
         { id: "nom", label: "Nom du gérant", placeholder: "Ex: DIOP Moussa" },
         { id: "activite", label: "Secteur d'activité", placeholder: "Ex: Commerce, BTP..." },
+        { id: "lieu_naissance", label: "Commune de l'entreprise", placeholder: "Choisir..." },
       ],
     },
     {
@@ -313,6 +314,7 @@ function ServicesScreen({ onNavigate, compte, onSubmitted }: { onNavigate: (s: S
         { id: "telephone", label: "📱 Téléphone", placeholder: "77 123 45 67" },
         { id: "nom", label: "Nom complet", placeholder: "Ex: DIOP Moussa" },
         { id: "secteur", label: "Salarié ou Employeur", placeholder: "Ex: Salarié..." },
+        { id: "lieu_naissance", label: "Commune de résidence", placeholder: "Choisir..." },
       ],
     },
     {
@@ -322,6 +324,7 @@ function ServicesScreen({ onNavigate, compte, onSubmitted }: { onNavigate: (s: S
         { id: "nom", label: "Nom complet", placeholder: "Ex: DIOP Moussa" },
         { id: "universite", label: "Université", placeholder: "Ex: UIDT, UCAD..." },
         { id: "filiere", label: "Filière", placeholder: "Ex: Informatique..." },
+        { id: "lieu_naissance", label: "Commune de résidence", placeholder: "Choisir..." },
       ],
     },
   ];
