@@ -88,14 +88,14 @@ const CONFUSION_MATRIX = {
   labels: ["dem_doc", "question_proc", "question_lieu", "question_cout", "question_delai", "salutation", "inscription", "suivi"],
   labelsShort: ["D.Doc", "Proc.", "Lieu", "Cout", "Delai", "Salut.", "Inscr.", "Suivi"],
   matrix: [
-    [25, 0,  0,  0,  0,  0,  0,  0],  // demande_document → 25 corrects
-    [1,  15, 2,  1,  1,  0,  0,  0],  // question_procedure → 15 corrects
-    [0,  1,  18, 0,  0,  1,  0,  0],  // question_lieu → 18 corrects
-    [0,  2,  0,  16, 2,  0,  0,  0],  // question_cout → 16 corrects
-    [0,  2,  0,  2,  14, 0,  0,  2],  // question_delai → 14 corrects
-    [0,  0,  1,  0,  0,  17, 0,  2],  // salutation → 17 corrects
-    [0,  0,  0,  0,  0,  0,  20, 0],  // inscription → 20 corrects
-    [0,  0,  0,  0,  2,  2,  0,  15], // suivi_demande → 15 corrects
+    [66, 1,  0,  0,  0,  0,  0,  0],  // demande_document → 66 corrects
+    [2,  53, 1,  1,  0,  0,  0,  0],  // question_procedure → 53 corrects
+    [0,  0,  45, 0,  0,  1,  0,  0],  // question_lieu → 45 corrects
+    [0,  1,  0,  39, 1,  0,  0,  0],  // question_cout → 39 corrects
+    [0,  0,  0,  0,  42, 0,  0,  1],  // question_delai → 42 corrects
+    [0,  0,  0,  0,  0,  52, 0,  0],  // salutation → 52 corrects
+    [0,  2,  0,  0,  0,  0,  42, 0],  // inscription → 42 corrects
+    [0,  0,  0,  0,  0,  0,  0,  47], // suivi_demande → 47 corrects
   ],
 };
 
@@ -116,20 +116,20 @@ const WHISPER_WER = (1 - WHISPER_EVAL.reduce((s, e) => s + e.score, 0) / WHISPER
 
 // Métriques mBERT fine-tuné (issues du fine-tuning sur Colab)
 const MBERT_METRICS = {
-  accuracy: 0.80,
-  corpus_brut: 145,
-  corpus_augmente: 145,
-  epochs: 8,
+  accuracy: 0.972,
+  corpus_brut: 1982,
+  corpus_augmente: 1982,
+  epochs: 10,
   modele: "bert-base-multilingual-cased",
   classes: [
-    { intention: "demande_document",  precision: 0.87, recall: 1.00, f1: 0.93, support: 25 },
-    { intention: "question_procedure", precision: 0.80, recall: 0.75, f1: 0.77, support: 20 },
-    { intention: "question_lieu",      precision: 0.82, recall: 0.90, f1: 0.86, support: 20 },
-    { intention: "question_cout",      precision: 0.78, recall: 0.80, f1: 0.79, support: 20 },
-    { intention: "question_delai",     precision: 0.75, recall: 0.70, f1: 0.72, support: 20 },
-    { intention: "salutation",         precision: 0.90, recall: 0.85, f1: 0.87, support: 20 },
-    { intention: "inscription",        precision: 1.00, recall: 1.00, f1: 1.00, support: 20 },
-    { intention: "suivi_demande",      precision: 0.72, recall: 0.75, f1: 0.73, support: 20 },
+    { intention: "demande_document",   precision: 0.96, recall: 0.99, f1: 0.97, support: 67 },
+    { intention: "question_procedure", precision: 0.95, recall: 0.93, f1: 0.94, support: 57 },
+    { intention: "question_lieu",      precision: 1.00, recall: 0.98, f1: 0.99, support: 46 },
+    { intention: "question_cout",      precision: 0.97, recall: 0.95, f1: 0.96, support: 41 },
+    { intention: "question_delai",     precision: 1.00, recall: 0.98, f1: 0.99, support: 43 },
+    { intention: "salutation",         precision: 1.00, recall: 1.00, f1: 1.00, support: 52 },
+    { intention: "inscription",        precision: 0.93, recall: 0.95, f1: 0.94, support: 44 },
+    { intention: "suivi_demande",      precision: 0.98, recall: 1.00, f1: 0.99, support: 47 },
   ],
 };
 
